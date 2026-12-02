@@ -554,3 +554,194 @@ async fn admin_api_auth_and_world_controls() {
         tetra_core::WeatherKind::ColdMist
     );
 }
+
+#[tokio::test]
+async fn public_status_endpoint_is_verbose_and_redacts_sensitive_fields() {
+    use axum::body::{to_bytes, Body};
+    use axum::http::{header, Request, StatusCode};
+    use tetra_server::refresh_public_status;
+    use tower::ServiceExt;
+
+    let cfg = ServerConfig {
+        bind_addr: "127.0.0.1:0".into(),
+        world_seed: 4207374,
+        db_path: ":memory:".into(),
+        day_time_scale: 3.0,
+        dev_mode: true,
+        web_dir: None,
+        admin_bind_addr: None,
+        admin_pubkey_hex: None,
+        admin_device_id: None,
+    };
+
+    let state = AppState::init(cfg).unwrap();
+    let app = build_router(state.clone());
+
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let srv_state = state.clone();
+    let srv = tokio::spawn(async move {
+        axum::serve(listener, build_router(srv_state)).await.unwrap();
+    });
+
+    let phrase =
+        phrase_to_string(&generate_phrase([11, 22, 33, 44, 55, 66, 77, 88, 99, 101, 111, 121]));
+    let account_id = derive_account_id(&phrase);
+    let auth_key = derive_auth_key(&phrase);
+
+    let url = format!("ws://{addr}/ws");
+    let (ws, _) = connect_async(&url).await.unwrap();
+    let (mut tx, mut rx) = ws.split();
+
+    tx.send(Message::Text(
+        serde_json::to_string(&ClientMsg::Join {
+            name: "<script>\u{202E}Astrid\x07".into(),
+            region: RegionChoice::MolstadtOutskirts,
+            disposition: Disposition::Analytical,
+            account_id: Some(account_id.clone()),
+            auth_key_hex: Some(auth_key.clone()),
+            appearance: None,
+        })
+        .unwrap()
+        .into(),
+    ))
+    .await
+    .unwrap();
+
+    let joined_char = loop {
+        if let ServerMsg::Welcome { character, .. } = recv_msg(&mut rx).await {
+            break character;
+        }
+    };
+
+    let target_chunk = joined_char.pos.chunk_coord();
+    let (lx, lz) = ChunkCoord::local_tile(joined_char.pos.x, joined_char.pos.z);
+    tx.send(Message::Text(
+        serde_json::to_string(&ClientMsg::PlaceEdit {
+            coord: target_chunk,
+            lx,
+            lz,
+            kind: StructureKind::LanternPost,
+        })
+        .unwrap()
+        .into(),
+    ))
+    .await
+    .unwrap();
+
+    loop {
+        if let ServerMsg::ChunkPatched { .. } = recv_msg(&mut rx).await {
+            break;
+        }
+    }
+
+    refresh_public_status(&state, true).await;
+
+    // 1. Allowed origin gets verbose status without PII/coords
+    let resp = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/status")
+                .header(header::ORIGIN, "https://tetra.falcontechnix.com")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+    assert_eq!(
+        resp.headers()
+            .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
+            .and_then(|v| v.to_str().ok()),
+        Some("https://tetra.falcontechnix.com")
+    );
+
+    let body_bytes = to_bytes(resp.into_body(), 1024 * 1024).await.unwrap();
+    let raw_json = String::from_utf8(body_bytes.to_vec()).unwrap();
+    assert!(!raw_json.contains(&account_id));
+    assert!(!raw_json.contains(&auth_key));
+    assert!(!raw_json.contains(&joined_char.id));
+    assert!(!raw_json.contains("\"home_pos\""));
+    assert!(!raw_json.contains("\"salt_hex\""));
+    assert!(!raw_json.contains("\"verifier_hash\""));
+    assert!(!raw_json.contains("\"x\":"));
+    assert!(!raw_json.contains("\"z\":"));
+    assert!(!raw_json.contains('\u{202E}'));
+    assert!(!raw_json.contains('\x07'));
+
+    let parsed: serde_json::Value = serde_json::from_str(&raw_json).unwrap();
+    assert_eq!(parsed["online_players"].as_array().unwrap().len(), 1);
+    let p0 = &parsed["online_players"][0];
+    assert_eq!(p0["name"].as_str().unwrap(), "<script>Astrid");
+    assert!(p0["district"].as_str().is_some());
+    assert!(p0["health_pct"].as_f64().is_some());
+    assert!(p0["slope_deg"].as_f64().is_some());
+    assert_eq!(parsed["faces"].as_array().unwrap().len(), 4);
+    assert!(!parsed["npcs"].as_array().unwrap().is_empty());
+    assert!(parsed["world_ops"]["structures_total"].as_u64().unwrap() >= 1);
+
+    // 2. Disallowed CORS origin is not reflected or wildcarded
+    let bad_cors = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/status")
+                .header(header::ORIGIN, "https://evil.example")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(bad_cors.status(), StatusCode::OK);
+    let acao = bad_cors
+        .headers()
+        .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
+        .and_then(|v| v.to_str().ok());
+    assert!(acao.is_none());
+
+    // 3. Public router keeps /admin routes disabled (404)
+    let admin_html = app
+        .clone()
+        .oneshot(Request::builder().uri("/admin").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(admin_html.status(), StatusCode::NOT_FOUND);
+
+    let admin_api = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/admin/overview")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(admin_api.status(), StatusCode::NOT_FOUND);
+
+    // 4. Rate limiter trips 429 when bursting >60 requests from one IP
+    let mut got_429 = false;
+    for _ in 0..65 {
+        let r = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/status")
+                    .header("cf-connecting-ip", "203.0.113.77")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        if r.status() == StatusCode::TOO_MANY_REQUESTS {
+            got_429 = true;
+            break;
+        }
+    }
+    assert!(got_429, "Expected rate limiter to return 429 on burst");
+
+    drop(tx);
+    drop(rx);
+    srv.abort();
+}

@@ -4,7 +4,11 @@ use std::fs;
 use std::path::Path;
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
-use tetra_core::{hash_verifier, CharacterSheet, ChunkCoord, ChunkDelta, Face};
+use tetra_core::{
+    hash_verifier, sample_tetra_gravity, CharacterSheet, ChunkCoord, ChunkDelta, Face,
+    StructureKind,
+};
+use tetra_worldgen::{classify_district, WorldGenerator};
 use uuid::Uuid;
 
 #[derive(Debug, Clone)]
@@ -41,6 +45,56 @@ pub struct ChunkAdminRow {
     pub edits_count: usize,
     pub deforms_count: usize,
     pub updated_at: i64,
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct PublicCitizenRow {
+    pub name: String,
+    pub level: u32,
+    pub social_class: String,
+    pub saint: String,
+    pub trade: String,
+    pub face: String,
+    pub district: String,
+    pub created_at_unix: i64,
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct PublicFallenRow {
+    pub name: String,
+    pub saint: String,
+    pub level: u32,
+    pub face: String,
+    pub cause_of_death: String,
+    pub died_at_unix: Option<i64>,
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct PublicWorldOps {
+    pub modified_chunks_total: u64,
+    pub chunks_innangaard: u64,
+    pub chunks_chasma: u64,
+    pub chunks_perata: u64,
+    pub chunks_neder: u64,
+    pub structures_total: u64,
+    pub active_generators: u64,
+    pub active_auto_miners: u64,
+    pub ore_refineries: u64,
+    pub shelters_and_lanterns: u64,
+    pub blueprints_in_progress: u64,
+    pub mined_veins_total: u64,
+    pub terrain_deforms_total: u64,
+    pub corpse_markers_total: u64,
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct PublicDbStats {
+    pub registered_accounts: u64,
+    pub living_citizens: u64,
+    pub fallen_citizens: u64,
+    pub recent_living: Vec<PublicCitizenRow>,
+    pub recent_fallen: Vec<PublicFallenRow>,
+    pub world_ops: PublicWorldOps,
 }
 
 pub struct WorldStore {
@@ -554,5 +608,211 @@ impl WorldStore {
         let bytes = fs::read(&tmp).map_err(|e| format!("read snapshot: {e}"));
         let _ = fs::remove_file(&tmp);
         bytes
+    }
+
+    /// Aggregates privacy-safe, coordinate-free world and citizen telemetry from SQLite.
+    pub fn load_public_db_stats(&self, gen: &WorldGenerator) -> Result<PublicDbStats, String> {
+        let conn = self.conn.lock().map_err(|_| "sqlite mutex poisoned")?;
+
+        let registered_accounts: i64 = conn
+            .query_row("SELECT COUNT(*) FROM accounts", [], |row| row.get(0))
+            .map_err(|e| format!("count accounts: {e}"))?;
+        let living_citizens: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM characters WHERE alive = 1",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(|e| format!("count living characters: {e}"))?;
+        let fallen_citizens: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM characters WHERE alive = 0",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(|e| format!("count fallen characters: {e}"))?;
+
+        let mut recent_living = Vec::new();
+        {
+            let mut stmt = conn
+                .prepare(
+                    "SELECT name, sheet_json, created_at
+                     FROM characters
+                     WHERE alive = 1
+                     ORDER BY created_at DESC
+                     LIMIT 12",
+                )
+                .map_err(|e| format!("prepare recent_living: {e}"))?;
+            let rows = stmt
+                .query_map([], |row| {
+                    let db_name: String = row.get(0)?;
+                    let json: String = row.get(1)?;
+                    let created_at_unix: i64 = row.get(2)?;
+                    Ok((db_name, json, created_at_unix))
+                })
+                .map_err(|e| format!("query recent_living: {e}"))?;
+            for r in rows {
+                let (db_name, json, created_at_unix) =
+                    r.map_err(|e| format!("row recent_living: {e}"))?;
+                let parsed: Option<CharacterSheet> = serde_json::from_str(&json).ok();
+                if let Some(sheet) = parsed {
+                    let g = sample_tetra_gravity(sheet.pos.face, sheet.pos.x, sheet.pos.z);
+                    let h = gen.sample_ground_height(sheet.pos.face, sheet.pos.x, sheet.pos.z);
+                    let district = classify_district(
+                        sheet.pos.face,
+                        sheet.pos.x,
+                        sheet.pos.z,
+                        h,
+                        g.dist_to_edge_m,
+                        g.in_breach_seam,
+                    );
+                    recent_living.push(PublicCitizenRow {
+                        name: sheet.name,
+                        level: sheet.level,
+                        social_class: sheet.social_class.label().to_string(),
+                        saint: sheet.saint.short_title().to_string(),
+                        trade: sheet.trade,
+                        face: sheet.pos.face.display_name().to_string(),
+                        district: district.label().to_string(),
+                        created_at_unix,
+                    });
+                } else {
+                    recent_living.push(PublicCitizenRow {
+                        name: db_name,
+                        level: 1,
+                        social_class: "Unknown".to_string(),
+                        saint: "Unassigned".to_string(),
+                        trade: "Citizen".to_string(),
+                        face: "Innangaard".to_string(),
+                        district: "Unknown".to_string(),
+                        created_at_unix,
+                    });
+                }
+            }
+        }
+
+        let mut recent_fallen = Vec::new();
+        {
+            let mut stmt = conn
+                .prepare(
+                    "SELECT name, cause_of_death, sheet_json, died_at
+                     FROM characters
+                     WHERE alive = 0
+                     ORDER BY COALESCE(died_at, created_at) DESC
+                     LIMIT 8",
+                )
+                .map_err(|e| format!("prepare recent_fallen: {e}"))?;
+            let rows = stmt
+                .query_map([], |row| {
+                    let db_name: String = row.get(0)?;
+                    let db_cause: Option<String> = row.get(1)?;
+                    let json: String = row.get(2)?;
+                    let died_at_unix: Option<i64> = row.get(3)?;
+                    Ok((db_name, db_cause, json, died_at_unix))
+                })
+                .map_err(|e| format!("query recent_fallen: {e}"))?;
+            for r in rows {
+                let (db_name, db_cause, json, died_at_unix) =
+                    r.map_err(|e| format!("row recent_fallen: {e}"))?;
+                let parsed: Option<CharacterSheet> = serde_json::from_str(&json).ok();
+                recent_fallen.push(PublicFallenRow {
+                    name: parsed
+                        .as_ref()
+                        .map(|s| s.name.clone())
+                        .unwrap_or(db_name),
+                    saint: parsed
+                        .as_ref()
+                        .map(|s| s.saint.short_title().to_string())
+                        .unwrap_or_else(|| "Unassigned".to_string()),
+                    level: parsed.as_ref().map(|s| s.level).unwrap_or(1),
+                    face: parsed
+                        .as_ref()
+                        .map(|s| s.pos.face.display_name().to_string())
+                        .unwrap_or_else(|| "Innangaard".to_string()),
+                    cause_of_death: db_cause
+                        .or_else(|| parsed.and_then(|s| s.cause_of_death))
+                        .unwrap_or_else(|| "Unknown cause".to_string()),
+                    died_at_unix,
+                });
+            }
+        }
+
+        let mut world_ops = PublicWorldOps::default();
+        {
+            let mut stmt = conn
+                .prepare("SELECT face, delta_blob FROM chunk_deltas")
+                .map_err(|e| format!("prepare chunk_deltas summary: {e}"))?;
+            let mut rows = stmt
+                .query([])
+                .map_err(|e| format!("query chunk_deltas summary: {e}"))?;
+            while let Some(row) = rows
+                .next()
+                .map_err(|e| format!("row chunk_deltas summary: {e}"))?
+            {
+                let face_key: String = row.get(0).map_err(|e| format!("face col: {e}"))?;
+                let blob: Vec<u8> = row.get(1).map_err(|e| format!("blob col: {e}"))?;
+
+                world_ops.modified_chunks_total += 1;
+                match Face::from_db_key(&face_key) {
+                    Some(Face::Innangaard) => world_ops.chunks_innangaard += 1,
+                    Some(Face::Chasma) => world_ops.chunks_chasma += 1,
+                    Some(Face::Perata) => world_ops.chunks_perata += 1,
+                    Some(Face::Neder) => world_ops.chunks_neder += 1,
+                    None => {}
+                }
+
+                if let Ok(delta) = ChunkDelta::decompress_bytes(&blob) {
+                    world_ops.terrain_deforms_total +=
+                        (delta.height_deltas.len() + delta.voxel_ops.len()) as u64;
+                    for edit in &delta.edits {
+                        match edit.kind {
+                            StructureKind::MinedVilhaelmite => {
+                                world_ops.mined_veins_total += 1;
+                            }
+                            StructureKind::CorpseMarker { .. } => {
+                                world_ops.corpse_markers_total += 1;
+                            }
+                            StructureKind::DugPit => {}
+                            StructureKind::VilhaelmiteGenerator { active, .. } => {
+                                world_ops.structures_total += 1;
+                                if active {
+                                    world_ops.active_generators += 1;
+                                }
+                            }
+                            StructureKind::AutoMiner { active, .. } => {
+                                world_ops.structures_total += 1;
+                                if active {
+                                    world_ops.active_auto_miners += 1;
+                                }
+                            }
+                            StructureKind::OreRefinery { .. } => {
+                                world_ops.structures_total += 1;
+                                world_ops.ore_refineries += 1;
+                            }
+                            StructureKind::BlackoutShelter | StructureKind::LanternPost => {
+                                world_ops.structures_total += 1;
+                                world_ops.shelters_and_lanterns += 1;
+                            }
+                            StructureKind::Blueprint { .. } => {
+                                world_ops.structures_total += 1;
+                                world_ops.blueprints_in_progress += 1;
+                            }
+                            _ => {
+                                world_ops.structures_total += 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Ok(PublicDbStats {
+            registered_accounts: registered_accounts.max(0) as u64,
+            living_citizens: living_citizens.max(0) as u64,
+            fallen_citizens: fallen_citizens.max(0) as u64,
+            recent_living,
+            recent_fallen,
+            world_ops,
+        })
     }
 }

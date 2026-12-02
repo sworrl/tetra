@@ -1,7 +1,13 @@
 use crate::config::ServerConfig;
-use crate::storage::{WorldMeta, WorldStore};
+use crate::status::{
+    build_public_status_bytes, IpRateLimiter, PublicClientBuildInfo, StatusInputs,
+};
+use crate::storage::{PublicDbStats, WorldMeta, WorldStore};
+use axum::body::Bytes;
 use std::collections::{HashMap, HashSet};
-use std::sync::Arc;
+use std::sync::atomic::AtomicUsize;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 use tetra_core::{
     ActivityLevel, CharacterSheet, ChunkCoord, ChunkDelta, ClockConfig, Face, NpcSnapshot,
     PlayerSnapshot, ServerMsg, TetraClock, WeatherState,
@@ -14,6 +20,7 @@ pub struct ConnectedPlayer {
     pub sheet: CharacterSheet,
     pub activity: ActivityLevel,
     pub last_moved_ms: u64,
+    pub connected_at_unix: i64,
     pub sent_chunks: HashSet<ChunkCoord>,
     pub tx: mpsc::UnboundedSender<ServerMsg>,
 }
@@ -23,13 +30,19 @@ pub struct AppState {
     pub seed: u64,
     pub gen: WorldGenerator,
     pub store: Arc<WorldStore>,
+    pub started_at: Instant,
+    pub peak_online: AtomicUsize,
     pub clock: RwLock<TetraClock>,
     pub weather: RwLock<WeatherState>,
     pub global_vilhaelmite_pct: RwLock<f32>,
     pub chunks: RwLock<HashMap<ChunkCoord, ChunkDelta>>,
     pub players: RwLock<HashMap<String, ConnectedPlayer>>,
     pub npcs: RwLock<Vec<NpcAgent>>,
-    pub admin_nonces: std::sync::Mutex<HashMap<String, i64>>,
+    pub admin_nonces: Mutex<HashMap<String, i64>>,
+    pub public_db_stats: RwLock<PublicDbStats>,
+    pub public_status_json: RwLock<Arc<Bytes>>,
+    pub client_build_cache: Mutex<Option<(u64, u64, PublicClientBuildInfo)>>,
+    pub rate_limiter: Arc<IpRateLimiter>,
 }
 
 impl AppState {
@@ -48,18 +61,41 @@ impl AppState {
         };
         let gen = WorldGenerator::new(meta.seed);
         let npcs = spawn_world_npcs(meta.seed, &gen);
+        let npc_snaps: Vec<NpcSnapshot> = npcs.iter().map(|n| n.snap.clone()).collect();
+        let db_stats = store.load_public_db_stats(&gen).unwrap_or_default();
+
+        let initial_bytes = build_public_status_bytes(StatusInputs {
+            seed: meta.seed,
+            uptime_secs: 0,
+            peak_online_session: 0,
+            clock,
+            weather,
+            global_vilhaelmite_pct: meta.global_vilhaelmite_pct,
+            gen: &gen,
+            npcs: &npc_snaps,
+            db_stats: &db_stats,
+            online_players: Vec::new(),
+            online_names_lower: HashSet::new(),
+            client_build: None,
+        });
 
         Ok(Arc::new(Self {
             seed: meta.seed,
             gen,
             store,
+            started_at: Instant::now(),
+            peak_online: AtomicUsize::new(0),
             clock: RwLock::new(clock),
             weather: RwLock::new(weather),
             global_vilhaelmite_pct: RwLock::new(meta.global_vilhaelmite_pct),
             chunks: RwLock::new(HashMap::new()),
             players: RwLock::new(HashMap::new()),
             npcs: RwLock::new(npcs),
-            admin_nonces: std::sync::Mutex::new(HashMap::new()),
+            admin_nonces: Mutex::new(HashMap::new()),
+            public_db_stats: RwLock::new(db_stats),
+            public_status_json: RwLock::new(Arc::new(initial_bytes)),
+            client_build_cache: Mutex::new(None),
+            rate_limiter: Arc::new(IpRateLimiter::new(60, Duration::from_secs(10), 4096)),
             config,
         }))
     }

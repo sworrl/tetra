@@ -24,6 +24,28 @@ pub enum DistrictKind {
     NederAbyss,
 }
 
+impl DistrictKind {
+    pub fn label(self) -> &'static str {
+        match self {
+            DistrictKind::ThePeak => "The Peak",
+            DistrictKind::AsterholmCouncil => "Asterholm Council",
+            DistrictKind::MolstadtPlaza => "Molstadt Plaza",
+            DistrictKind::MolstadtGrid => "Molstadt Grid",
+            DistrictKind::LowerThirdSlums => "Lower Third Slums",
+            DistrictKind::VegabRailYard => "VEGAB Rail Yard",
+            DistrictKind::FjellvikOutpost => "Fjellvik Outpost",
+            DistrictKind::BreakthroughPass => "Breakthrough Pass",
+            DistrictKind::DesertHighway => "Desert Highway",
+            DistrictKind::BorealRidge => "Boreal Ridge",
+            DistrictKind::OlympusEdgeWall => "Olympus Edge Wall",
+            DistrictKind::ChasmaCompound => "Chasma Compound",
+            DistrictKind::ChasmaWasteland => "Chasma Wasteland",
+            DistrictKind::PerataUnexplored => "Perata Unexplored",
+            DistrictKind::NederAbyss => "Neder Abyss",
+        }
+    }
+}
+
 pub const PEAK_CENTER: (f32, f32) = (0.0, 9_400.0);
 pub const PEAK_RADIUS: f32 = 180.0;
 

@@ -4,6 +4,9 @@ tetra.example.com {
     header {
         Cross-Origin-Opener-Policy "same-origin"
         Cross-Origin-Embedder-Policy "require-corp"
+        Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' wss://tetra.example.com https://tetra.example.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
     }
 
     handle /ws {
@@ -11,6 +14,10 @@ tetra.example.com {
     }
 
     handle /health {
+        reverse_proxy 127.0.0.1:8080
+    }
+
+    handle /api/status {
         reverse_proxy 127.0.0.1:8080
     }
 

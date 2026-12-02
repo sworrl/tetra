@@ -3,16 +3,19 @@ use crate::admin::{
     admin_export_db_handler, admin_overview_handler, admin_player_action_handler,
 };
 use crate::state::{AppState, ConnectedPlayer};
+use crate::status::{extract_client_ip, refresh_public_status, unix_now_secs};
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
-use axum::extract::State;
-use axum::http::{header, HeaderValue, StatusCode};
-use axum::response::IntoResponse;
+use axum::extract::{ConnectInfo, Extension, State};
+use axum::http::{header, HeaderMap, HeaderValue, Method, StatusCode};
+use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use futures_util::{SinkExt, StreamExt};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
+use std::net::SocketAddr;
 use std::path::Path;
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tetra_core::{
@@ -58,12 +61,23 @@ struct AuthLoginResponse {
 }
 
 pub fn build_router(state: Arc<AppState>) -> Router {
+    let cors = CorsLayer::new()
+        .allow_origin([
+            HeaderValue::from_static("https://tetra.falcontechnix.com"),
+            HeaderValue::from_static("https://falcontechnix.com"),
+            HeaderValue::from_static("http://localhost:8080"),
+            HeaderValue::from_static("http://127.0.0.1:8080"),
+        ])
+        .allow_methods([Method::GET, Method::POST, Method::OPTIONS])
+        .allow_headers([header::CONTENT_TYPE]);
+
     let mut app = Router::new()
         .route("/health", get(health_handler))
+        .route("/api/status", get(public_status_handler))
         .route("/api/auth/login", post(auth_login_handler))
         .route("/ws", get(ws_handler))
         .with_state(state.clone())
-        .layer(CorsLayer::permissive());
+        .layer(cors);
 
     if let Some(ref web_dir) = state.config.web_dir {
         if Path::new(web_dir).exists() {
@@ -96,7 +110,30 @@ pub fn build_admin_router(state: Arc<AppState>) -> Router {
         .with_state(state)
 }
 
-async fn health_handler(State(state): State<Arc<AppState>>) -> Json<HealthResponse> {
+fn rate_limited_response() -> Response {
+    (
+        StatusCode::TOO_MANY_REQUESTS,
+        [
+            (header::RETRY_AFTER, "5"),
+            (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+        ],
+        Json(serde_json::json!({
+            "status": "error",
+            "message": "Rate limit exceeded"
+        })),
+    )
+        .into_response()
+}
+
+async fn health_handler(
+    headers: HeaderMap,
+    peer: Option<Extension<ConnectInfo<SocketAddr>>>,
+    State(state): State<Arc<AppState>>,
+) -> Response {
+    let client_ip = extract_client_ip(&headers, peer.map(|Extension(c)| c.0));
+    if !state.rate_limiter.check_and_record(client_ip) {
+        return rate_limited_response();
+    }
     let clock = *state.clock.read().await;
     let online_players = state.players.read().await.len();
     let global_vilhaelmite_pct = *state.global_vilhaelmite_pct.read().await;
@@ -108,6 +145,32 @@ async fn health_handler(State(state): State<Arc<AppState>>) -> Json<HealthRespon
         online_players,
         global_vilhaelmite_pct,
     })
+    .into_response()
+}
+
+async fn public_status_handler(
+    headers: HeaderMap,
+    peer: Option<Extension<ConnectInfo<SocketAddr>>>,
+    State(state): State<Arc<AppState>>,
+) -> Response {
+    let client_ip = extract_client_ip(&headers, peer.map(|Extension(c)| c.0));
+    if !state.rate_limiter.check_and_record(client_ip) {
+        return rate_limited_response();
+    }
+    let bytes = state.public_status_json.read().await.clone();
+    (
+        StatusCode::OK,
+        [
+            (header::CONTENT_TYPE, "application/json; charset=utf-8"),
+            (
+                header::CACHE_CONTROL,
+                "public, max-age=2, stale-while-revalidate=5",
+            ),
+            (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+        ],
+        (*bytes).clone(),
+    )
+        .into_response()
 }
 
 async fn auth_login_handler(
@@ -302,10 +365,12 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
                             sheet: sheet.clone(),
                             activity: ActivityLevel::Resting,
                             last_moved_ms: 0,
+                            connected_at_unix: unix_now_secs(),
                             sent_chunks: HashSet::new(),
                             tx: out_tx.clone(),
                         },
                     );
+                    state.peak_online.fetch_max(guard.len(), Ordering::Relaxed);
                 }
 
                 let clock = *state.clock.read().await;
@@ -323,6 +388,7 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
                 });
 
                 sync_neighbor_chunks(&state, &pid, center).await;
+                refresh_public_status(&state, true).await;
                 state
                     .broadcast(ServerMsg::SystemLog {
                         message: format!("{} ({}) entered the shard.", sheet.name, sheet.saint.short_title()),
@@ -975,10 +1041,12 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
                             sheet: new_sheet.clone(),
                             activity: ActivityLevel::Resting,
                             last_moved_ms: 0,
+                            connected_at_unix: unix_now_secs(),
                             sent_chunks: HashSet::new(),
                             tx: out_tx.clone(),
                         },
                     );
+                    state.peak_online.fetch_max(guard.len(), Ordering::Relaxed);
                 }
                 player_id = Some(new_pid.clone());
                 let clock = *state.clock.read().await;
@@ -995,15 +1063,19 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
                     npcs,
                 });
                 sync_neighbor_chunks(&state, &new_pid, center).await;
+                refresh_public_status(&state, true).await;
             }
         }
     }
 
     if let Some(pid) = player_id {
-        let mut guard = state.players.write().await;
-        if let Some(removed) = guard.remove(&pid) {
-            let _ = state.store.save_character(&removed.sheet);
+        {
+            let mut guard = state.players.write().await;
+            if let Some(removed) = guard.remove(&pid) {
+                let _ = state.store.save_character(&removed.sheet);
+            }
         }
+        refresh_public_status(&state, false).await;
     }
     writer_task.abort();
 }
@@ -1183,6 +1255,7 @@ pub fn spawn_tick_loop(state: Arc<AppState>) -> tokio::task::JoinHandle<()> {
                 });
             }
 
+            let had_deaths = !death_events.is_empty();
             for (cause, corpse_pos, coord, edit) in death_events {
                 let _ = state.get_or_load_chunk(coord).await;
                 let ver = {
@@ -1209,6 +1282,9 @@ pub fn spawn_tick_loop(state: Arc<AppState>) -> tokio::task::JoinHandle<()> {
                         coord,
                     })
                     .await;
+            }
+            if had_deaths {
+                refresh_public_status(&state, true).await;
             }
 
             if tick_counter % 50 == 0 {
@@ -1271,6 +1347,12 @@ pub fn spawn_tick_loop(state: Arc<AppState>) -> tokio::task::JoinHandle<()> {
                         npcs,
                     })
                     .await;
+            }
+
+            if tick_counter == 1 || tick_counter % 150 == 0 {
+                refresh_public_status(&state, true).await;
+            } else if tick_counter % 20 == 0 {
+                refresh_public_status(&state, false).await;
             }
         }
     })

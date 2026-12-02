@@ -51,14 +51,21 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             admin_dev
         );
         tokio::try_join!(
-            axum::serve(public_listener, public_app),
+            axum::serve(
+                public_listener,
+                public_app.into_make_service_with_connect_info::<SocketAddr>()
+            ),
             axum::serve(admin_listener, admin_app)
         )?;
     } else {
         tracing::warn!(
             "private admin listener disabled (requires TETRA_ADMIN_BIND, TETRA_ADMIN_DEVICE_ID, valid TETRA_ADMIN_PUBKEY)"
         );
-        axum::serve(public_listener, public_app).await?;
+        axum::serve(
+            public_listener,
+            public_app.into_make_service_with_connect_info::<SocketAddr>(),
+        )
+        .await?;
     }
     Ok(())
 }

@@ -17,6 +17,7 @@ No ads, no pay-to-play, no microtransactions.
 - **Pre-Player Life History, Home Quarters, and Physical Maps (`character.rs`)**: New citizens roll an adult age (`22..=52`), customizable skeleton proportions and look attributes, a district home address (`home_pos`, `home_label`), and background-based map access (`No Physical Map`, `RegionalMap`, or `VegabSurveyMap`). Lower-class citizens start with lived memory of their block and have to craft (`1 Cloth + 1 Timber`) or loot a `RegionalMap` to chart wider areas.
 - **Autonomous NPCs and Reactive Portraits (`npc.rs` + `faces.rs`)**: Lore NPCs patrol their sectors, shelter indoors during Mörker or storms, carry lanterns, stop and turn toward you when speaking (`F`), and show a reactive painted portrait that tracks your cursor, blinks, changes expression, and animates speech.
 - **Zero-PII 12-Word Accounts and Private Admin App (`tetra-admin`)**: Accounts use a local 12-word recovery phrase (`data/local_identity.txt` on desktop, `localStorage` on web) hashed locally with SHA-256. Public `/admin` HTTP routes are disabled; server administration runs over an isolated SSH tunnel in `tetra-admin`, protected by Windows DPAPI and per-request Ed25519 + nonce signatures.
+- **Live Shard Telemetry Dashboard (`/api/status` + `web/`)**: Rate-limited public JSON endpoint exposing live Tetra clock, weather, 4-face temperatures, NPC counts/districts, coordinate-free world ops, and Windows client SHA-256 metadata for the status page at `web/index.html`.
 
 ## Quickstart (Local)
 
@@ -64,9 +65,10 @@ TETRA_PLAYER_NAME="Astrid Holm" cargo run -p tetra-client
 - `crates/tetra-core`: Coordinates, tetrahedral gravity, `TetraClock`, `WeatherState`, `BlueprintTarget`, `StructureKind`, FNV RPG + `HumanoidAppearance` types, Zomboid inventory/recipes, SCUM metabolism, chunk deltas, WebSocket protocol, and Ed25519 admin auth.
 - `crates/tetra-worldgen`: Deterministic geomorphology (`biomes.rs`), districts (`districts.rs`), volumetric SDF caves (`sdf.rs`), and modular walk-in interiors (`interiors.rs`).
 - `crates/tetra-sim`: Character backstory/home roller, spawn gating, SCUM metabolism, NPC patrol/conversation state machine, shallow water sim, spatial radiation, modular deconstruction, and industrial automation ticks.
-- `crates/tetra-server`: Axum WebSocket server, `10 Hz` simulation loop, `12s` industrial tick, SQLite WAL persistence, static WebUI hosting, and private loopback admin listener (`TETRA_ADMIN_BIND`).
+- `crates/tetra-server`: Axum WebSocket server, `10 Hz` simulation loop, `12s` industrial tick, SQLite WAL persistence, static WebUI hosting, `/api/status` public telemetry (`status.rs`), and private loopback admin listener (`TETRA_ADMIN_BIND`).
 - `crates/tetra-client`: Bevy `0.15.3` + `avian3d` + `bevy_egui` 3D desktop and WASM client, articulated humanoid rigs, reactive NPC portraits, and fog-of-war map UI.
 - `crates/tetra-admin`: Local desktop operator tool sealed with Windows DPAPI + Ed25519 signing over an isolated SSH tunnel.
+- `web/`: Public landing page and live shard telemetry frontend (`index.html`, `assets/shard-status.js`, `assets/styles.css`).
 - `deploy/`: Systemd unit, Docker Compose, Caddyfile, and SteamPipe templates under `deploy/steam/` (pending Jeffiot's licensing sign-off).
 
 ## Licensing and Attribution

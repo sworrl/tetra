@@ -5,147 +5,156 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tetra | Survival &amp; Industrial Sim</title>
   <link rel="icon" href="favicon.png" />
-  <style>
-    :root {
-      --bg: #0b0d10;
-      --panel: rgba(16, 19, 23, 0.92);
-      --border: #2c3139;
-      --text: #d6d0c4;
-      --muted: #8a8e96;
-      --ochre: #c89646;
-      --ochre-hover: #dca856;
-      --steel: #4f7888;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      min-height: 100%;
-      background: radial-gradient(circle at 60% 25%, #161b21 0%, #090b0e 78%);
-      color: var(--text);
-      font-family: "IBM Plex Mono", "Fira Code", Consolas, monospace;
-      line-height: 1.55;
-    }
-    main {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 40px 20px 64px;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-    .hero {
-      border: 1px solid var(--border);
-      background: var(--panel);
-      overflow: hidden;
-    }
-    .hero img {
-      display: block;
-      width: 100%;
-      max-height: 360px;
-      object-fit: cover;
-      filter: saturate(0.75) contrast(1.06);
-      border-bottom: 1px solid var(--border);
-    }
-    .hero-body {
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    h1 {
-      font-size: 28px;
-      letter-spacing: 0.14em;
-      color: #e4ded2;
-    }
-    .tagline {
-      color: var(--muted);
-      font-size: 13px;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 6px;
-    }
-    .btn {
-      display: inline-block;
-      padding: 11px 18px;
-      font-family: inherit;
-      font-size: 13px;
-      text-decoration: none;
-      border: 1px solid var(--border);
-      cursor: pointer;
-    }
-    .btn-primary {
-      background: var(--ochre);
-      border-color: var(--ochre);
-      color: #0b0d10;
-      font-weight: 700;
-    }
-    .btn-primary:hover { background: var(--ochre-hover); }
-    .btn-secondary {
-      background: #14181e;
-      color: var(--text);
-    }
-    .btn-secondary:hover { background: #1d232b; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-    }
-    .card {
-      border: 1px solid var(--border);
-      background: var(--panel);
-      padding: 18px;
-      font-size: 13px;
-    }
-    .card h2 {
-      font-size: 13px;
-      letter-spacing: 0.08em;
-      color: var(--ochre);
-      margin-bottom: 8px;
-      text-transform: uppercase;
-    }
-    .status-line {
-      color: var(--muted);
-      font-size: 12px;
-    }
-    .status-ok { color: #78b88a; }
-    footer {
-      border-top: 1px solid var(--border);
-      padding-top: 16px;
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    a { color: #b8c2cc; }
-    a:hover { color: #ffffff; }
-  </style>
+  <link rel="stylesheet" href="assets/styles.css" />
+  <script src="assets/shard-status.js" defer></script>
 </head>
 <body>
   <main>
     <section class="hero">
-      <img src="assets/tetra-hero.png" alt="Tetra Innangaard Road" />
+      <div class="hero-media">
+        <img src="assets/tetra-hero.png" alt="Tetra Innangaard Road" />
+        <div class="hero-fade" aria-hidden="true"></div>
+      </div>
       <div class="hero-body">
-        <h1>T E T R A</h1>
-        <p class="tagline">
-          Four faces. Cold gravity. Live multiplayer survival simulation, deformable earthworks,
-          and VEGAB Vilhaelmite logistics set on Jeffiot's Tetrahedron.
-        </p>
-        <div class="actions">
-          <a class="btn btn-primary" href="/downloads/Tetra.exe" download>
-            Download Latest Tetra.exe (Windows x64)
-          </a>
-          <a class="btn btn-secondary" href="https://github.com/sworrl/tetra" target="_blank" rel="noopener">
-            Source Code on GitHub (sworrl/tetra)
-          </a>
+        <div class="hero-top">
+          <div>
+            <h1>T E T R A</h1>
+            <p class="tagline">
+              Four faces. Cold gravity. Live multiplayer survival simulation, deformable earthworks,
+              and VEGAB Vilhaelmite logistics set on Jeffiot's Tetrahedron.
+            </p>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary" href="/downloads/Tetra.exe" download>
+              Download Latest Tetra.exe (Windows x64)
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/sworrl/tetra" target="_blank" rel="noopener">
+              Source Code on GitHub (sworrl/tetra)
+            </a>
+          </div>
         </div>
-        <div id="shard-status" class="status-line">
-          Checking live shard status... (Browser WebGL build paused; desktop build connects live to wss://tetra.falcontechnix.com/ws)
+
+        <div id="client-build-bar" class="build-bar" aria-live="polite">
+          <span class="build-label">CLIENT BINARY</span>
+          <span id="build-meta" class="build-meta">Verifying Tetra.exe release metadata...</span>
+          <div class="build-hash-wrap">
+            <code id="build-sha" class="build-sha">SHA-256 pending</code>
+            <button type="button" id="copy-sha-btn" class="btn-mini" disabled>Copy SHA-256</button>
+          </div>
         </div>
       </div>
+    </section>
+
+    <section class="telemetry-deck" aria-label="Live Shard Telemetry">
+      <header class="status-strip">
+        <div class="status-strip-left">
+          <span id="status-dot" class="status-dot status-dot-pending" aria-hidden="true"></span>
+          <span id="status-headline" class="status-headline">CHECKING LIVE SHARD</span>
+          <span id="status-version" class="meta-chip">v--</span>
+          <span id="status-uptime" class="meta-chip">Up --</span>
+          <span id="status-seed" class="meta-chip">Seed --</span>
+          <span id="status-cadence" class="meta-chip">10 Hz sim / 12s VEGAB</span>
+        </div>
+        <div class="status-strip-right">
+          <span id="status-rtt" class="meta-chip">RTT -- ms</span>
+          <span id="status-updated" class="meta-chip">Updated --</span>
+          <button type="button" id="copy-ws-btn" class="btn-mini" title="Copy WebSocket endpoint">Copy WS URL</button>
+          <button type="button" id="toggle-poll-btn" class="btn-mini" aria-pressed="true">Auto 5s</button>
+          <button type="button" id="refresh-btn" class="btn-mini">Refresh</button>
+        </div>
+      </header>
+
+      <div id="status-alert" class="status-alert" hidden role="status"></div>
+
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">Calendar &amp; Season</span>
+            <span id="kpi-season-pill" class="season-pill">--</span>
+          </div>
+          <div id="kpi-clock-main" class="kpi-primary">Year -- &middot; Day --</div>
+          <div id="kpi-clock-sub" class="kpi-sub">Local --:-- &middot; --x scale</div>
+          <progress id="kpi-season-progress" class="bcu-progress progress-ochre" value="0" max="100"></progress>
+          <div id="kpi-clock-foot" class="kpi-foot">-- days to season shift</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">Vilhaelmite Reserve</span>
+            <span id="kpi-lights-pill" class="meta-chip">Lights --</span>
+          </div>
+          <div id="kpi-vil-pct" class="kpi-primary">--.--%</div>
+          <div id="kpi-vil-sub" class="kpi-sub">Global extractable seam balance</div>
+          <progress id="kpi-vil-progress" class="bcu-progress progress-green" value="0" max="100"></progress>
+          <div id="kpi-vil-foot" class="kpi-foot">-- miners &middot; -- refineries &middot; -- gens</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">Population</span>
+            <span id="kpi-peak-pill" class="meta-chip">Peak --</span>
+          </div>
+          <div id="kpi-pop-online" class="kpi-primary">-- Online</div>
+          <div id="kpi-pop-sub" class="kpi-sub">-- living citizens &middot; -- accounts</div>
+          <div id="kpi-pop-bars" class="kpi-split-stats">
+            <span>Fallen: <strong id="kpi-pop-fallen">--</strong></span>
+            <span>NPCs: <strong id="kpi-pop-npcs">--</strong></span>
+          </div>
+          <div id="kpi-pop-foot" class="kpi-foot">Lanterns lit: --</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">Atmosphere &amp; World</span>
+            <span id="kpi-holiday-pill" class="meta-chip">Standard Day</span>
+          </div>
+          <div id="kpi-weather-label" class="kpi-primary">--</div>
+          <div id="kpi-weather-sub" class="kpi-sub">Wind --% &middot; Sun --x &middot; Fog --</div>
+          <div class="kpi-split-stats">
+            <span>Chunks: <strong id="kpi-world-chunks">--</strong></span>
+            <span>Structs: <strong id="kpi-world-structs">--</strong></span>
+          </div>
+          <div id="kpi-weather-foot" class="kpi-foot">Terrain edits: --</div>
+        </article>
+      </div>
+
+      <section class="panel-block" aria-label="Tetrahedron Faces">
+        <div class="panel-head">
+          <h2>Four Faces Telemetry</h2>
+          <span class="panel-note">Ambient surface conditions, active occupancy, and persisted chunk edits per face</span>
+        </div>
+        <div id="faces-grid" class="faces-grid"></div>
+      </section>
+
+      <section class="panel-block" aria-label="Online Players">
+        <div class="panel-head">
+          <h2>Active BCU Transponders <span id="online-count-badge" class="count-pill">0</span></h2>
+          <span class="panel-note">Live vitals, metabolic load, gravity tilt, and coarse district (zero PII or exact coordinates)</span>
+        </div>
+        <div id="online-players-body"></div>
+      </section>
+
+      <section class="panel-block" aria-label="Shard Registries and World Operations">
+        <div class="tablist" role="tablist" aria-label="Shard Telemetry Views">
+          <button type="button" role="tab" id="tab-citizens" class="tab-btn" aria-selected="true" aria-controls="panel-citizens">
+            Citizen Registry (<span id="tab-count-citizens">0</span>)
+          </button>
+          <button type="button" role="tab" id="tab-npcs" class="tab-btn" aria-selected="false" aria-controls="panel-npcs">
+            Autonomous NPCs (<span id="tab-count-npcs">0</span>)
+          </button>
+          <button type="button" role="tab" id="tab-ops" class="tab-btn" aria-selected="false" aria-controls="panel-ops">
+            VEGAB Industrial &amp; World Ops
+          </button>
+          <button type="button" role="tab" id="tab-fallen" class="tab-btn" aria-selected="false" aria-controls="panel-fallen">
+            Fallen Memorial (<span id="tab-count-fallen">0</span>)
+          </button>
+        </div>
+
+        <div id="panel-citizens" class="tab-panel" role="tabpanel" aria-labelledby="tab-citizens"></div>
+        <div id="panel-npcs" class="tab-panel" role="tabpanel" aria-labelledby="tab-npcs" hidden></div>
+        <div id="panel-ops" class="tab-panel" role="tabpanel" aria-labelledby="tab-ops" hidden></div>
+        <div id="panel-fallen" class="tab-panel" role="tabpanel" aria-labelledby="tab-fallen" hidden></div>
+      </section>
     </section>
 
     <section class="grid">
@@ -159,8 +168,8 @@
       <div class="card">
         <h2>Controls Overview</h2>
         <p>
-          Mouse look, Scroll pace (`Creep..Run`), `C` crouch, `X` prone, `Space` stand/jump,
-          `B` ghost blueprints, `F` interact/collect, `LMB` dig/use slot, `Tab` BCU terminal, `M` RTS map.
+          Mouse look, Scroll pace (<code>Creep..Run</code>), <code>C</code> crouch, <code>X</code> prone, <code>Space</code> stand/jump,
+          <code>B</code> ghost blueprints, <code>F</code> interact/collect, <code>LMB</code> dig/use slot, <code>Tab</code> BCU terminal, <code>M</code> RTS map.
         </p>
       </div>
       <div class="card">
@@ -181,21 +190,5 @@
       </span>
     </footer>
   </main>
-
-  <script>
-    fetch("/health")
-      .then((r) => r.json())
-      .then((d) => {
-        const el = document.getElementById("shard-status");
-        el.innerHTML =
-          '<span class="status-ok">LIVE SHARD ONLINE</span>' +
-          ` | Season: ${d.season} (Day ${d.day}) | Players: ${d.online_players}` +
-          ` | Global Vilhaelmite: ${Number(d.global_vilhaelmite_pct).toFixed(2)}%`;
-      })
-      .catch(() => {
-        document.getElementById("shard-status").textContent =
-          "Shard telemetry unavailable right now. Use SOLO OFFLINE SEED inside Tetra.exe if unreachable.";
-      });
-  </script>
 </body>
 </html>
