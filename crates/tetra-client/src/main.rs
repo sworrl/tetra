@@ -464,6 +464,9 @@ fn chart_explored_ground(
 }
 
 fn main() {
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = rustls::crypto::ring::default_provider().install_default();
+
     let seed = 4_207_374;
     let gen = WorldGenerator::new(seed);
     let profile = net::JoinProfile::load_or_default();

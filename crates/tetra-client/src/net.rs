@@ -219,6 +219,7 @@ pub struct NetClient {
     pub connected: bool,
     pub offline_mode: bool,
     pub joined: bool,
+    pub last_error: Option<String>,
 }
 
 impl NetClient {
@@ -230,6 +231,7 @@ impl NetClient {
             connected: false,
             offline_mode: true,
             joined: false,
+            last_error: None,
         }
     }
 
@@ -237,16 +239,19 @@ impl NetClient {
         self.url = url.clone();
         self.connected = false;
         self.joined = false;
+        self.last_error = None;
         match ewebsock::connect(&url, ewebsock::Options::default()) {
             Ok((sender, receiver)) => {
                 self.sender = Some(sender);
                 self.receiver = Some(receiver);
                 self.offline_mode = false;
             }
-            Err(_) => {
+            Err(err) => {
+                warn!("WebSocket connect failed ({url}): {err}");
                 self.sender = None;
                 self.receiver = None;
                 self.offline_mode = true;
+                self.last_error = Some(err);
             }
         }
     }
@@ -313,6 +318,7 @@ pub fn poll_network(
             WsEvent::Opened => {
                 net.connected = true;
                 net.offline_mode = false;
+                net.last_error = None;
                 logs.push(format!("Connected to {}", net.url));
                 if !net.joined {
                     net.send(&ClientMsg::Join {
@@ -326,11 +332,22 @@ pub fn poll_network(
                     net.joined = true;
                 }
             }
-            WsEvent::Closed | WsEvent::Error(_) => {
+            WsEvent::Closed => {
                 if net.connected || !net.offline_mode {
                     net.connected = false;
                     net.offline_mode = true;
-                    logs.push("Server unreachable; running local single-seed simulation.".into());
+                    logs.push("Shard connection closed; running local single-seed simulation.".into());
+                }
+            }
+            WsEvent::Error(err) => {
+                warn!("WebSocket error ({}): {err}", net.url);
+                if net.connected || !net.offline_mode {
+                    net.connected = false;
+                    net.offline_mode = true;
+                    net.last_error = Some(err.clone());
+                    logs.push(format!(
+                        "Shard connection error: {err}; running local simulation."
+                    ));
                 }
             }
             WsEvent::Message(WsMessage::Text(text)) => {
@@ -524,5 +541,48 @@ fn handle_server_msg(
         ServerMsg::SystemLog { message } | ServerMsg::Error { message } => {
             logs.push(message);
         }
+    }
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rustls_ring_provider_installs_cleanly() {
+        let _ = rustls::crypto::ring::default_provider().install_default();
+        assert!(rustls::crypto::CryptoProvider::get_default().is_some());
+    }
+
+    #[test]
+    #[ignore = "connects to live shard at wss://tetra.falcontechnix.com/ws"]
+    fn live_wss_handshake_opens() {
+        let _ = rustls::crypto::ring::default_provider().install_default();
+        let (_tx, rx) = ewebsock::connect(
+            "wss://tetra.falcontechnix.com/ws",
+            ewebsock::Options::default(),
+        )
+        .expect("ewebsock::connect should start");
+
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(8);
+        let mut opened = false;
+        while std::time::Instant::now() < deadline {
+            while let Some(ev) = rx.try_recv() {
+                match ev {
+                    WsEvent::Opened => {
+                        opened = true;
+                        break;
+                    }
+                    WsEvent::Error(e) => panic!("WSS error: {e}"),
+                    WsEvent::Closed => panic!("WSS closed before opening"),
+                    WsEvent::Message(_) => {}
+                }
+            }
+            if opened {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(25));
+        }
+        assert!(opened, "timed out waiting for WsEvent::Opened");
     }
 }

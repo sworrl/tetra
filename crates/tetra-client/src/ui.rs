@@ -392,7 +392,11 @@ fn spawn_local_character(
 
     if live {
         net.reconnect(profile.server_url.clone());
-        logs.push(format!("Connecting to {}...", profile.server_url));
+        if let Some(ref err) = net.last_error {
+            logs.push(format!("Shard connection error: {err}; running local simulation."));
+        } else {
+            logs.push(format!("Connecting to {}...", profile.server_url));
+        }
     } else {
         net.offline_mode = true;
         net.connected = false;
@@ -1022,10 +1026,20 @@ fn render_hud_minimal(
                     .size(12.0)
                     .color(egui::Color32::from_rgba_unmultiplied(208, 206, 198, 200)),
                 );
-                if !net.connected {
+                if net.connected {
                     r.small(
-                        egui::RichText::new("  [SOLO]")
-                            .color(egui::Color32::from_rgb(132, 136, 142)),
+                        egui::RichText::new("  [ONLINE]")
+                            .color(egui::Color32::from_rgb(122, 194, 134)),
+                    );
+                } else if !net.offline_mode {
+                    r.small(
+                        egui::RichText::new("  [CONNECTING]")
+                            .color(egui::Color32::from_rgb(214, 192, 108)),
+                    );
+                } else {
+                    r.small(
+                        egui::RichText::new("  [LOCAL]")
+                            .color(egui::Color32::from_rgb(214, 146, 86)),
                     );
                 }
             });

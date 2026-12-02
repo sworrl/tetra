@@ -196,6 +196,8 @@ pub fn player_physics_control(
     cam_cfg: Res<crate::camera::GameCamera>,
     ctrl: Res<crate::camera::ControlSettings>,
     ui_block: Res<crate::ui::UiInputCaptured>,
+    gen_res: Res<crate::WorldGenRes>,
+    chunks: Res<crate::terrain::ChunkRegistry>,
     mut movement: ResMut<MovementState>,
     mut build_mode: ResMut<BuildModeState>,
     mut jump_cd: ResMut<JumpCooldown>,
@@ -331,17 +333,46 @@ pub fn player_physics_control(
 
     if wants_move {
         let dir = wish.normalize();
-        vel.x = dir.x * max_speed;
-        vel.z = dir.z * max_speed;
+        let target_x = dir.x * max_speed;
+        let target_z = dir.z * max_speed;
+        let accel = (dt * 14.0).min(1.0);
+        vel.x += (target_x - vel.x) * accel;
+        vel.z += (target_z - vel.z) * accel;
         player_state.activity = if movement.sprinting || movement.pace_level >= 3 {
             ActivityLevel::Exerting
         } else {
             ActivityLevel::Walking
         };
     } else {
-        vel.x *= 0.76;
-        vel.z *= 0.76;
+        let decel = (dt * 12.0).min(1.0);
+        vel.x *= 1.0 - decel;
+        vel.z *= 1.0 - decel;
         player_state.activity = ActivityLevel::Resting;
+    }
+
+    let ops = crate::terrain::collect_nearby_voxel_ops(
+        &chunks.deltas,
+        player_state.sheet.pos.face,
+        tf.translation.x,
+        tf.translation.z,
+    );
+    let (foot_sdf, _) = sample_world_sdf(
+        &gen_res.0,
+        player_state.sheet.pos.face,
+        tf.translation.x,
+        tf.translation.y - 0.92,
+        tf.translation.z,
+        &ops,
+    );
+    let near_ground = foot_sdf > -0.15 && foot_sdf < 0.42;
+
+    if jump_cd.0 <= 0.0 && near_ground {
+        if vel.y > 0.0 {
+            vel.y = 0.0;
+        }
+        if wants_move && foot_sdf > 0.04 {
+            vel.y = vel.y.min(-1.5);
+        }
     }
 
     let body_yaw = (-cam_cfg.yaw.sin()).atan2(-cam_cfg.yaw.cos());
@@ -351,7 +382,7 @@ pub fn player_physics_control(
     if keys.just_pressed(KeyCode::Space) {
         if movement.stance != Stance::Standing {
             movement.stance = Stance::Standing;
-        } else if jump_cd.0 <= 0.0 && vel.y.abs() < 1.3 {
+        } else if jump_cd.0 <= 0.0 && (near_ground || vel.y.abs() < 1.3) {
             vel.y = 6.0;
             jump_cd.0 = 0.45;
         }
@@ -432,12 +463,11 @@ pub fn enforce_solid_terrain_integrity(
                     pen_pt = Vec3::new(tf.translation.x, py, tf.translation.z);
                 }
             }
-            if max_pen > 0.005 {
+            if max_pen > 0.35 {
                 let n = Vec3::from_array(sample_sdf_gradient(
                     &gen_res.0, face, pen_pt.x, pen_pt.y, pen_pt.z, &ops,
                 ));
-                let push = max_pen + 0.04;
-                // Bias gently upward on walkable slopes so raised mounds lift player cleanly on top
+                let push = max_pen;
                 if n.y > 0.35 {
                     tf.translation.y += (push / n.y.max(0.5)).min(push + 0.45);
                 } else {
