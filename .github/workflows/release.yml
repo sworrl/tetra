@@ -1,0 +1,90 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release -p tetra-client -p tetra-server
+      - run: |
+          mkdir dist-win
+          Copy-Item target/release/tetra-client.exe dist-win/
+          Copy-Item target/release/tetra-server.exe dist-win/
+          Compress-Archive -Path dist-win/* -DestinationPath tetra-windows-x86_64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tetra-windows-x86_64
+          path: tetra-windows-x86_64.zip
+
+  linux-deb:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libudev-dev libx11-dev libxkbcommon-dev libwayland-dev pkg-config
+          cargo install cargo-deb
+      - run: cargo deb -p tetra-client
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tetra-linux-deb
+          path: target/debian/*.deb
+
+  macos-dmg:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release -p tetra-client
+      - run: |
+          mkdir -p Tetra.app/Contents/MacOS Tetra.app/Contents/Resources Tetra.iconset
+          cp target/release/tetra-client Tetra.app/Contents/MacOS/tetra-client
+          cp assets/branding/icons/tetra-32.png Tetra.iconset/icon_32x32.png
+          cp assets/branding/icons/tetra-64.png Tetra.iconset/icon_32x32@2x.png
+          cp assets/branding/icons/tetra-128.png Tetra.iconset/icon_128x128.png
+          cp assets/branding/icons/tetra-256.png Tetra.iconset/icon_128x128@2x.png
+          cp assets/branding/icons/tetra-256.png Tetra.iconset/icon_256x256.png
+          cp assets/branding/icons/tetra-512.png Tetra.iconset/icon_256x256@2x.png
+          cp assets/branding/icons/tetra-512.png Tetra.iconset/icon_512x512.png
+          iconutil -c icns Tetra.iconset -o Tetra.app/Contents/Resources/tetra.icns
+          cat << 'EOF' > Tetra.app/Contents/Info.plist
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>CFBundleExecutable</key><string>tetra-client</string>
+            <key>CFBundleIconFile</key><string>tetra.icns</string>
+            <key>CFBundleIdentifier</key><string>net.falcontechnix.tetra</string>
+            <key>CFBundleName</key><string>Tetra</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleVersion</key><string>0.1.0</string>
+          </dict></plist>
+          EOF
+          hdiutil create -volname "Tetra" -srcfolder Tetra.app -ov -format UDZO tetra-macos.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tetra-macos-dmg
+          path: tetra-macos.dmg
+
+  webui-wasm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - run: cargo install trunk
+      - run: |
+          cd crates/tetra-client
+          trunk build --release --dist ../../dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tetra-webui-wasm
+          path: dist/

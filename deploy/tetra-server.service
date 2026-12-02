@@ -1,0 +1,22 @@
+[Unit]
+Description=Tetra Authoritative Simulation Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tetra
+Group=tetra
+WorkingDirectory=/var/lib/tetra
+ExecStart=/usr/local/bin/tetra-server
+Environment=TETRA_BIND=127.0.0.1:8080
+Environment=TETRA_DB=/var/lib/tetra/tetra.db
+Environment=TETRA_WEB_DIR=/opt/tetra/web
+Environment=RUST_LOG=info
+Restart=always
+RestartSec=3
+MemoryMax=512M
+CPUQuota=200%
+
+[Install]
+WantedBy=multi-user.target

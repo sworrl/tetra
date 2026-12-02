@@ -1,0 +1,46 @@
+[package]
+name = "tetra-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Tetrahedral life and survival simulator client"
+
+[features]
+default = []
+steam = []
+
+[dependencies]
+tetra-core.workspace = true
+tetra-worldgen.workspace = true
+tetra-sim.workspace = true
+fast-surface-nets.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+bevy.workspace = true
+avian3d.workspace = true
+bevy_egui.workspace = true
+ewebsock.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+avian3d = { version = "0.2.1", default-features = false, features = ["3d", "f32", "parry-f32", "collider-from-mesh", "parallel"] }
+ewebsock = { version = "0.8.0", features = ["tls"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+bevy = { version = "0.15.3", features = ["webgl2"] }
+getrandom.workspace = true
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = ["Window", "Location", "Storage"] }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[package.metadata.deb]
+maintainer = "Justin Earl"
+section = "games"
+priority = "optional"
+assets = [
+    ["target/release/tetra-client", "usr/bin/", "755"],
+    ["../../assets/branding/icons/tetra-256.png", "usr/share/icons/hicolor/256x256/apps/tetra.png", "644"],
+    ["../../deploy/tetra.desktop", "usr/share/applications/tetra.desktop", "644"],
+]

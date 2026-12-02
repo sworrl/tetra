@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Tetra
+Comment=Tetrahedral life and survival simulator
+Exec=tetra-client
+Icon=tetra
+Terminal=false
+Categories=Game;Simulation;RolePlaying;
+Keywords=tetra;survival;rpg;simulation;

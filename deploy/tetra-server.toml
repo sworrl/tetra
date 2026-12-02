@@ -1,0 +1,6 @@
+bind_addr = "0.0.0.0:8080"
+world_seed = 4207374
+db_path = "/var/lib/tetra/tetra.db"
+day_time_scale = 3.0
+dev_mode = true
+web_dir = "/opt/tetra/web"

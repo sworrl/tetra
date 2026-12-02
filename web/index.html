@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tetra | Survival &amp; Industrial Sim</title>
+  <link rel="icon" href="favicon.png" />
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --panel: rgba(16, 19, 23, 0.92);
+      --border: #2c3139;
+      --text: #d6d0c4;
+      --muted: #8a8e96;
+      --ochre: #c89646;
+      --ochre-hover: #dca856;
+      --steel: #4f7888;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at 60% 25%, #161b21 0%, #090b0e 78%);
+      color: var(--text);
+      font-family: "IBM Plex Mono", "Fira Code", Consolas, monospace;
+      line-height: 1.55;
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .hero {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      overflow: hidden;
+    }
+    .hero img {
+      display: block;
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      filter: saturate(0.75) contrast(1.06);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    h1 {
+      font-size: 28px;
+      letter-spacing: 0.14em;
+      color: #e4ded2;
+    }
+    .tagline {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 11px 18px;
+      font-family: inherit;
+      font-size: 13px;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--ochre);
+      border-color: var(--ochre);
+      color: #0b0d10;
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: var(--ochre-hover); }
+    .btn-secondary {
+      background: #14181e;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #1d232b; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 18px;
+      font-size: 13px;
+    }
+    .card h2 {
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: var(--ochre);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .status-line {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .status-ok { color: #78b88a; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    a { color: #b8c2cc; }
+    a:hover { color: #ffffff; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <img src="assets/tetra-hero.png" alt="Tetra Innangaard Road" />
+      <div class="hero-body">
+        <h1>T E T R A</h1>
+        <p class="tagline">
+          Four faces. Cold gravity. Live multiplayer survival simulation, deformable earthworks,
+          and VEGAB Vilhaelmite logistics set on Jeffiot's Tetrahedron.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/downloads/Tetra.exe" download>
+            Download Latest Tetra.exe (Windows x64)
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/sworrl/tetra" target="_blank" rel="noopener">
+            Source Code on GitHub (sworrl/tetra)
+          </a>
+        </div>
+        <div id="shard-status" class="status-line">
+          Checking live shard status... (Browser WebGL build paused; desktop build connects live to wss://tetra.falcontechnix.com/ws)
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Desktop Playtest</h2>
+        <p>
+          Download and run <code>Tetra.exe</code> directly on Windows (standalone binary, no installer).
+          Generate or recover a zero-PII 12-word phrase in Account Settings to keep one citizen across machines.
+        </p>
+      </div>
+      <div class="card">
+        <h2>Controls Overview</h2>
+        <p>
+          Mouse look, Scroll pace (`Creep..Run`), `C` crouch, `X` prone, `Space` stand/jump,
+          `B` ghost blueprints, `F` interact/collect, `LMB` dig/use slot, `Tab` BCU terminal, `M` RTS map.
+        </p>
+      </div>
+      <div class="card">
+        <h2>World &amp; Canon</h2>
+        <p>
+          Innangaard blends European stucco/concrete blocks with long empty dry highways.
+          Chasma is harsh red rock and VEGAB oil-rig barracks mined for Vilhaelmite across the Breakthrough Seam.
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      <span>Code: GNU AGPLv3 | Lore &amp; derived art: Jeffiot (CC BY-NC 4.0)</span>
+      <span>
+        <a href="https://github.com/sworrl/tetra" target="_blank" rel="noopener">github.com/sworrl/tetra</a>
+        &middot;
+        <a href="https://jeffiot.net/tetra" target="_blank" rel="noopener">jeffiot.net/tetra</a>
+      </span>
+    </footer>
+  </main>
+
+  <script>
+    fetch("/health")
+      .then((r) => r.json())
+      .then((d) => {
+        const el = document.getElementById("shard-status");
+        el.innerHTML =
+          '<span class="status-ok">LIVE SHARD ONLINE</span>' +
+          ` | Season: ${d.season} (Day ${d.day}) | Players: ${d.online_players}` +
+          ` | Global Vilhaelmite: ${Number(d.global_vilhaelmite_pct).toFixed(2)}%`;
+      })
+      .catch(() => {
+        document.getElementById("shard-status").textContent =
+          "Shard telemetry unavailable right now. Use SOLO OFFLINE SEED inside Tetra.exe if unreachable.";
+      });
+  </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/tetra-core",
+    "crates/tetra-worldgen",
+    "crates/tetra-sim",
+    "crates/tetra-server",
+    "crates/tetra-client",
+    "crates/tetra-admin",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+
+[workspace.dependencies]
+tetra-core = { path = "crates/tetra-core" }
+tetra-worldgen = { path = "crates/tetra-worldgen" }
+tetra-sim = { path = "crates/tetra-sim" }
+
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+flate2 = "1.1"
+fast-surface-nets = "0.2.1"
+noise = "0.9"
+sha2 = "0.10"
+ed25519-dalek = "2"
+hex = "0.4"
+eframe = "0.31"
+ureq = { version = "2", default-features = false, features = ["json"] }
+uuid = { version = "1.11", features = ["v4", "serde", "js"] }
+getrandom = { version = "0.2", features = ["js"] }
+bevy = "0.15.3"
+avian3d = { version = "0.2.1", default-features = false, features = ["3d", "f32", "parry-f32", "collider-from-mesh"] }
+bevy_egui = "0.33.0"
+ewebsock = "0.8.0"
+tokio = { version = "1", features = ["full"] }
+axum = { version = "0.8", features = ["ws"] }
+tower-http = { version = "0.6", features = ["fs", "cors", "set-header"] }
+futures-util = "0.3"
+rusqlite = { version = "0.32", features = ["bundled"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+toml = "0.8"
+tokio-tungstenite = "0.30"
