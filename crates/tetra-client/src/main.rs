@@ -1,4 +1,5 @@
 mod camera;
+mod deform;
 mod faces;
 mod lighting;
 mod models;
@@ -580,6 +581,10 @@ fn main() {
             terrain::apply_pending_piece_removals,
             lighting::sync_clunk_lights,
             physics::enforce_humanoid_separation.after(physics::player_physics_control),
+            physics::handle_physical_toss.after(ui::render_ui),
+            deform::sync_building_structural_integrity,
+            deform::process_deformable_impacts,
+            deform::tick_debris_lifetimes,
             models::sync_local_player_appearance,
             chart_explored_ground,
         ),

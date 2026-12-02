@@ -12,7 +12,7 @@ No ads, no pay-to-play, no microtransactions.
 ## Current Features
 
 - **1:1 Apex-North Triangular World (`tetra-worldgen`)**: `6000m` face radius pointing north at `(0, +12000m)` and spanning `20.78 km` across the southern base. Multi-biome terrain shapes `The Peak`, `Asterholm`, `Molstadt`, `Lower Third`, the excavated `Fjellvik Spire` quarry and cableway, `VEGAB Rail`, `Breakthrough Pass`, and `Chasma` oil-rig mining compounds, ringed by `850m`-wide edge mountain ridges.
-- **Volumetric Digging and Zero-Clipping Physics (`tetra-client` + `avian3d`)**: 3D voxel/SDF digging (`LMB` carves caves and tunnels; `Shift+LMB` packs solid mounds) paired with `fast-surface-nets` trimesh colliders, SDF depenetration, cellular water flow, tetrahedral edge gravity tilt, static prop and building colliders, horizontal player/NPC separation capsules, and Tiberian-Sun-style `AutoMiner` / `OreRefinery` supply grids.
+- **Volumetric Digging, Node-Beam Structural Collapse, and Soft-Body Deformation (`structural.rs` + `deform.rs`)**: 3D voxel/SDF digging (`LMB` carves caves; `Shift+LMB` packs mounds) paired with `fast-surface-nets` trimesh colliders, static prop and building colliders, and a BeamNG-style material/load solver (`Concrete`, `Timber`, `Steel`, `StuccoBrick`, `Glass`, `ScrapSheet`). Removing or smashing ground-floor supports (`[V]` or `[LMB]`) or excavating foundation corners makes upper building bays visibly sag, tilt, detach, dent vertices on collision, and shatter into tumbling physics debris. Press `[T]` to toss real deformable physical items.
 - **Walk-In Interiors and Deconstruction (`interiors.rs`)**: All six building types (`EuroTenement`, `BrutalistBlock`, `AsterholmVilla`, `SlumShanty`, `OldHouse`, `VegabBarracks`) generate hollow walk-in ground floors with modular wall panels, window walls, door frames, interior partitions, beds, stoves, lockers, shelves, and work tables. You can search containers (`F`), rest or warm up, place interior blueprints, and tear down pieces (`V`) synced across multiplayer chunks.
 - **Pre-Player Life History, Home Quarters, and Physical Maps (`character.rs`)**: New citizens roll an adult age (`22..=52`), customizable skeleton proportions and look attributes, a district home address (`home_pos`, `home_label`), and background-based map access (`No Physical Map`, `RegionalMap`, or `VegabSurveyMap`). Lower-class citizens start with lived memory of their block and have to craft (`1 Cloth + 1 Timber`) or loot a `RegionalMap` to chart wider areas.
 - **Autonomous NPCs and Reactive Portraits (`npc.rs` + `faces.rs`)**: Lore NPCs patrol their sectors, shelter indoors during Mörker or storms, carry lanterns, stop and turn toward you when speaking (`F`), and show a reactive painted portrait that tracks your cursor, blinks, changes expression, and animates speech.
@@ -52,7 +52,8 @@ TETRA_PLAYER_NAME="Astrid Holm" cargo run -p tetra-client
 - `Enter` (or `F5`): Toggle 1st-person / 3rd-person camera
 - `F`: Contextual interact (talk to NPCs, drink from pumps, search shelves/lockers, rest on beds, warm by stoves, extract Vilhälmite, feed blueprints, empty Auto-Miner / Ore Refinery hoppers)
 - `V`: Deconstruct targeted interior wall, window, partition, or furniture piece into salvage
-- `Left Mouse`: Use active quickslot (`1 Tool`: carve `-1.0m` or `Shift+LMB` pack mound `+1.0m`; `2 Water`; `3 Ration`; `4 Flare`; `5 Lantern`) or place blueprint
+- `T`: Toss a physical deformable item (or timber test crate) along look direction
+- `Left Mouse`: Use active quickslot (`1 Tool`: dent/smash structures or objects, carve `-1.0m`, or `Shift+LMB` pack mound `+1.0m`; `2 Water`; `3 Ration`; `4 Flare`; `5 Lantern`) or place blueprint
 - `B`: Toggle Blueprint Ghost Build Mode (`R` cycles piece type)
 - `G`: Toss a lit flare canister along look direction
 - `L`: Toggle belt/hand lantern
@@ -64,9 +65,9 @@ TETRA_PLAYER_NAME="Astrid Holm" cargo run -p tetra-client
 
 - `crates/tetra-core`: Coordinates, tetrahedral gravity, `TetraClock`, `WeatherState`, `BlueprintTarget`, `StructureKind`, FNV RPG + `HumanoidAppearance` types, Zomboid inventory/recipes, SCUM metabolism, chunk deltas, WebSocket protocol, and Ed25519 admin auth.
 - `crates/tetra-worldgen`: Deterministic geomorphology (`biomes.rs`), districts (`districts.rs`), volumetric SDF caves (`sdf.rs`), and modular walk-in interiors (`interiors.rs`).
-- `crates/tetra-sim`: Character backstory/home roller, spawn gating, SCUM metabolism, NPC patrol/conversation state machine, shallow water sim, spatial radiation, modular deconstruction, and industrial automation ticks.
+- `crates/tetra-sim`: Character backstory/home roller, spawn gating, SCUM metabolism, NPC patrol/conversation state machine, shallow water sim, spatial radiation, modular deconstruction, Node-Beam structural load solver (`structural.rs`), and industrial automation ticks.
 - `crates/tetra-server`: Axum WebSocket server, `10 Hz` simulation loop, `12s` industrial tick, SQLite WAL persistence, static WebUI hosting, `/api/status` public telemetry (`status.rs`), and private loopback admin listener (`TETRA_ADMIN_BIND`).
-- `crates/tetra-client`: Bevy `0.15.3` + `avian3d` + `bevy_egui` 3D desktop and WASM client, articulated humanoid rigs, reactive NPC portraits, and fog-of-war map UI.
+- `crates/tetra-client`: Bevy `0.15.3` + `avian3d` + `bevy_egui` 3D desktop and WASM client, articulated humanoid rigs, live soft-body mesh deformation & collapsing building physics (`deform.rs`), reactive NPC portraits, and fog-of-war map UI.
 - `crates/tetra-admin`: Local desktop operator tool sealed with Windows DPAPI + Ed25519 signing over an isolated SSH tunnel.
 - `web/`: Public landing page and live shard telemetry frontend (`index.html`, `assets/shard-status.js`, `assets/styles.css`).
 - `deploy/`: Systemd unit, Docker Compose, Caddyfile, and SteamPipe templates under `deploy/steam/` (pending Jeffiot's licensing sign-off).

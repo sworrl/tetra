@@ -5,6 +5,7 @@ pub mod dialogue;
 pub mod gravity_move;
 pub mod npc;
 pub mod radiation;
+pub mod structural;
 pub mod survival;
 pub mod water;
 
@@ -15,6 +16,7 @@ pub use dialogue::*;
 pub use gravity_move::*;
 pub use npc::*;
 pub use radiation::*;
+pub use structural::*;
 pub use survival::*;
 pub use water::*;
 
@@ -351,5 +353,57 @@ mod tests {
         assert!(!sheet.home_label.is_empty());
         assert!(!sheet.backstory.is_empty());
         assert!(!sheet.known_zones.is_empty());
+    }
+
+    #[test]
+    fn node_beam_truss_plastically_deforms_steel_and_fractures_concrete() {
+        let mut steel = StructuralTruss::default();
+        let s0 = steel.add_node([0.0, 2.0, 0.0], 10.0, true);
+        let s1 = steel.add_node([0.0, 0.0, 0.0], 20.0, false);
+        let b_steel = steel.add_beam(s0, s1, StructMaterial::Steel, 1.0);
+        steel.apply_impulse([0.0, 0.0, 0.0], 1.0, [0.0, -90.0, 0.0]);
+        for _ in 0..40 {
+            let _ = steel.step(0.016, [0.0, -9.81, 0.0], 4);
+        }
+        assert!(steel.beams[b_steel].intact, "ductile steel should yield before breaking");
+        assert!(
+            steel.beams[b_steel].plastic_deform > 0.0,
+            "steel should keep permanent plastic stretch"
+        );
+
+        let mut concrete = StructuralTruss::default();
+        let c0 = concrete.add_node([0.0, 2.0, 0.0], 10.0, true);
+        let c1 = concrete.add_node([0.0, 0.0, 0.0], 20.0, false);
+        concrete.add_beam(c0, c1, StructMaterial::Concrete, 1.0);
+        concrete.apply_impulse([0.0, 0.0, 0.0], 1.0, [0.0, -220.0, 0.0]);
+        let mut broken = 0usize;
+        for _ in 0..40 {
+            broken += concrete.step(0.016, [0.0, -9.81, 0.0], 4).len();
+        }
+        assert!(broken > 0, "brittle concrete should fracture under high impulse");
+        assert_eq!(concrete.intact_beam_count(), 0);
+    }
+
+    #[test]
+    fn building_support_solver_sags_then_collapses_when_ground_walls_removed() {
+        let mut solver = BuildingSupportSolver::default();
+        solver.register_support(1, -2.5, -2.0, 2.5, 0.3, 1.0);
+        solver.register_support(2, 2.5, -2.0, 2.5, 0.3, 1.0);
+        solver.register_support(3, -2.5, 2.0, 2.5, 0.3, 1.0);
+        solver.register_support(4, 2.5, 2.0, 2.5, 0.3, 1.0);
+
+        let initial = solver.evaluate();
+        assert!(!initial.collapsed);
+        assert_eq!(initial.sag_m, 0.0);
+
+        solver.set_piece_intact(3, false);
+        let weakened = solver.evaluate();
+        assert!(!weakened.collapsed);
+        assert!(weakened.sag_m > 0.0);
+
+        solver.set_piece_intact(4, false);
+        let failed = solver.evaluate();
+        assert!(failed.collapsed);
+        assert!(failed.unsupported_quadrants >= 2);
     }
 }

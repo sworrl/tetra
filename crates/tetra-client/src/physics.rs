@@ -122,6 +122,14 @@ pub enum InteractKind {
     BreakBoulder,
     MineVilhaelmite,
     ScavengeHouse,
+    PickupItem {
+        entity: Entity,
+        item: ItemKind,
+    },
+    LooseDeformable {
+        entity: Entity,
+        label: &'static str,
+    },
     InteriorPiece {
         coord: ChunkCoord,
         piece_id: u32,
@@ -690,6 +698,10 @@ pub fn scan_interact_target(
     gen_res: Res<crate::WorldGenRes>,
     chunks: Res<crate::terrain::ChunkRegistry>,
     q_pieces: Query<(Entity, &GlobalTransform, &crate::terrain::InteriorPieceTag)>,
+    q_loose: Query<
+        (Entity, &GlobalTransform, &crate::deform::DeformableBody),
+        Without<crate::terrain::InteriorPieceTag>,
+    >,
     mut target: ResMut<InteractTarget>,
 ) {
     target.kind = None;
@@ -887,7 +899,7 @@ pub fn scan_interact_target(
                 | PropKind::CableCarPylon
                 | PropKind::PowerPole => continue,
             };
-            let score = dist - align * 1.5;
+            let score = dist - align * 1.5 + if ik == InteractKind::ScavengeHouse { 1.4 } else { 0.0 };
             if score < best_score {
                 best_score = score;
                 target.kind = Some(ik);
@@ -925,10 +937,37 @@ pub fn scan_interact_target(
             });
             target.coord = tag.coord;
             target.prompt = if tag.kind.is_interactable() {
-                format!("[F] Use / Search {lbl}  |  [V] Deconstruct {lbl}")
+                format!("[F] Use/Search {lbl}  |  [V] Dismantle  |  [LMB] Smash/Dent")
             } else {
-                format!("[V] Deconstruct {lbl}")
+                format!("[V] Dismantle {lbl}  |  [LMB] Smash/Dent {lbl}")
             };
+        }
+    }
+
+    // 3c) Scan loose physical crates, tossed items & collapsed rubble bays
+    for (ent, gtf, body) in &q_loose {
+        let to = gtf.translation() - eye;
+        let dist = to.length();
+        if dist > 4.2 || dist < 0.25 {
+            continue;
+        }
+        let align = look.dot(to / dist);
+        if align < 0.70 {
+            continue;
+        }
+        let score = dist - align * 1.55;
+        if score < best_score {
+            best_score = score;
+            if let Some(item) = body.pickup_item {
+                target.kind = Some(InteractKind::PickupItem { entity: ent, item });
+                target.prompt = format!("[F] Pick Up {}  |  [LMB] Smash", item.label());
+            } else {
+                target.kind = Some(InteractKind::LooseDeformable {
+                    entity: ent,
+                    label: body.material.label(),
+                });
+                target.prompt = format!("[LMB] Smash / Dent {}", body.material.label());
+            }
         }
     }
 
@@ -958,6 +997,23 @@ pub struct InteractGate<'w> {
     pub ui_block: Res<'w, crate::ui::UiInputCaptured>,
     pub offline_npcs: ResMut<'w, crate::OfflineNpcs>,
     pub scavenged: ResMut<'w, ScavengedPieces>,
+    pub assets: Res<'w, crate::models::ModelAssets>,
+}
+
+#[derive(bevy::ecs::system::SystemParam)]
+pub struct DeformToolCtx<'w, 's> {
+    pub meshes: ResMut<'w, Assets<Mesh>>,
+    pub q_deform: Query<
+        'w,
+        's,
+        (
+            &'static GlobalTransform,
+            &'static Mesh3d,
+            &'static MeshMaterial3d<StandardMaterial>,
+            &'static mut crate::deform::DeformableBody,
+            Option<&'static RigidBody>,
+        ),
+    >,
 }
 
 pub fn handle_contextual_interact(
@@ -966,7 +1022,6 @@ pub fn handle_contextual_interact(
     mouse_buttons: Res<ButtonInput<MouseButton>>,
     gate: InteractGate,
     cam_cfg: Res<crate::camera::GameCamera>,
-    assets: Res<crate::models::ModelAssets>,
     gen_res: Res<crate::WorldGenRes>,
     mut ui: ResMut<crate::ui::UiState>,
     mut movement: ResMut<MovementState>,
@@ -976,6 +1031,7 @@ pub fn handle_contextual_interact(
     mut player_state: ResMut<crate::LocalPlayerState>,
     mut chunks: ResMut<crate::terrain::ChunkRegistry>,
     mut logs: ResMut<crate::ui::TerminalLog>,
+    mut deform_ctx: DeformToolCtx,
 ) {
     if *gate.screen != crate::ui::ScreenState::Playing
         || !gate.cursor_locked.0
@@ -1201,7 +1257,17 @@ pub fn handle_contextual_interact(
                         }
                     }
                 }
-                InteractKind::DigGround => {
+                InteractKind::PickupItem { entity, item } => {
+                    match player_state.sheet.inventory.add_item(*item, 1) {
+                        Ok(()) => {
+                            commands.entity(*entity).despawn_recursive();
+                            logs.push(format!("Picked up 1x {}.", item.label()));
+                        }
+                        Err(e) => logs.push(e),
+                    }
+                    return;
+                }
+                InteractKind::LooseDeformable { .. } | InteractKind::DigGround => {
                     movement.swing_anim = 1.0;
                 }
             }
@@ -1283,6 +1349,43 @@ pub fn handle_contextual_interact(
                             logs.push("Extracted 1x Raw Vilhaelmite.".into());
                         }
                     }
+                } else if let Some(
+                    InteractKind::InteriorPiece { entity, .. }
+                    | InteractKind::PickupItem { entity, .. }
+                    | InteractKind::LooseDeformable { entity, .. },
+                ) = target.kind
+                {
+                    let total_yaw = cam_cfg.yaw + cam_cfg.freelook_yaw;
+                    let total_pitch = (cam_cfg.pitch + cam_cfg.freelook_pitch).clamp(-1.3, 1.3);
+                    let look = Vec3::new(
+                        -total_yaw.sin() * total_pitch.cos(),
+                        total_pitch.sin(),
+                        -total_yaw.cos() * total_pitch.cos(),
+                    )
+                    .normalize_or_zero();
+                    let p = player_state.sheet.pos;
+                    let hit_pt = Vec3::new(p.x, p.y + cam_cfg.eye_height, p.z) + look * 1.9;
+                    if let Ok((gtf, mesh_h, mat_h, mut body, rb_opt)) =
+                        deform_ctx.q_deform.get_mut(entity)
+                    {
+                        let is_static = matches!(rb_opt, Some(RigidBody::Static));
+                        let (broke, msg) = crate::deform::strike_deformable_entity(
+                            &mut commands,
+                            &mut deform_ctx.meshes,
+                            entity,
+                            hit_pt,
+                            look,
+                            gtf,
+                            &mesh_h.0,
+                            &mat_h.0,
+                            &mut body,
+                            is_static,
+                        );
+                        if broke && is_static {
+                            commands.entity(entity).remove::<crate::terrain::InteriorPieceTag>();
+                        }
+                        logs.push(msg.to_string());
+                    }
                 } else {
                     let shift = keys.pressed(KeyCode::ShiftLeft) || keys.pressed(KeyCode::ShiftRight);
                     let pt = if shift {
@@ -1358,7 +1461,7 @@ pub fn handle_contextual_interact(
                 spawn_flare_from_player(
                     &mut commands,
                     &cam_cfg,
-                    &assets,
+                    &gate.assets,
                     &player_state.sheet.pos,
                     &mut logs,
                 );
@@ -1368,4 +1471,61 @@ pub fn handle_contextual_interact(
             }
         }
     }
+}
+
+/// `[T]` tosses a real deformable physical item or timber test crate along the look ray.
+pub fn handle_physical_toss(
+    mut commands: Commands,
+    keys: Res<ButtonInput<KeyCode>>,
+    screen: Res<crate::ui::ScreenState>,
+    cursor_locked: Res<crate::camera::CursorLocked>,
+    ui_block: Res<crate::ui::UiInputCaptured>,
+    cam_cfg: Res<crate::camera::GameCamera>,
+    assets: Res<crate::models::ModelAssets>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut player_state: ResMut<crate::LocalPlayerState>,
+    mut logs: ResMut<crate::ui::TerminalLog>,
+) {
+    if *screen != crate::ui::ScreenState::Playing
+        || !cursor_locked.0
+        || ui_block.keyboard
+        || !player_state.sheet.metabolism.alive
+        || !keys.just_pressed(KeyCode::KeyT)
+    {
+        return;
+    }
+
+    let candidate = [
+        ItemKind::RawVilhaelmite,
+        ItemKind::ScrapMetal,
+        ItemKind::Timber,
+        ItemKind::CleanWater,
+    ]
+    .into_iter()
+    .find(|k| player_state.sheet.inventory.consume_item(*k, 1));
+
+    let total_yaw = cam_cfg.yaw + cam_cfg.freelook_yaw;
+    let total_pitch = (cam_cfg.pitch + cam_cfg.freelook_pitch + 0.14).clamp(-1.0, 1.2);
+    let forward = Vec3::new(
+        -total_yaw.sin() * total_pitch.cos(),
+        total_pitch.sin(),
+        -total_yaw.cos() * total_pitch.cos(),
+    )
+    .normalize_or_zero();
+    let p = player_state.sheet.pos;
+    let spawn_pos = Vec3::new(p.x, p.y + cam_cfg.eye_height, p.z) + forward * 1.1;
+    let throw_vel = forward * 11.5 + Vec3::Y * 2.2;
+
+    crate::deform::spawn_tossed_physical_item(
+        &mut commands,
+        &mut meshes,
+        &assets,
+        spawn_pos,
+        throw_vel,
+        candidate,
+    );
+    logs.push(match candidate {
+        Some(item) => format!("Tossed physical {} ([F] retrieve, [LMB] smash).", item.label()),
+        None => "Tossed deformable timber crate ([LMB] smash).".to_string(),
+    });
 }

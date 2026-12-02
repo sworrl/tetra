@@ -16,7 +16,11 @@ use tetra_worldgen::{
     FJELLVIK_SPIRE_CENTER, PEAK_CENTER,
 };
 
+use crate::deform::{
+    build_deformable_box_mesh, BuildingStructuralRoot, BuildingUpperSection, DeformableBody,
+};
 use crate::models::ModelAssets;
+use tetra_sim::{BuildingSupportSolver, StructMaterial};
 
 pub const VOXEL_XZ: f32 = TILE_SIZE;
 pub const VOXEL_Y: f32 = 1.5;
@@ -381,8 +385,36 @@ fn spawn_building_box(
     }
 }
 
+struct GroundFloorBuildResult {
+    ceil_h: f32,
+    width: f32,
+    depth: f32,
+    solver: BuildingSupportSolver,
+    ground_pieces: Vec<(u32, Entity)>,
+    interior_light: Entity,
+}
+
+fn spawn_deformable_box_on_entity(
+    ec: &mut EntityCommands,
+    meshes: &mut Assets<Mesh>,
+    mat: Handle<StandardMaterial>,
+    size: Vec3,
+    struct_mat: StructMaterial,
+    fracturable: bool,
+) {
+    let mesh = build_deformable_box_mesh(size, 3);
+    ec.insert((
+        Mesh3d(meshes.add(mesh)),
+        MeshMaterial3d(mat),
+        RigidBody::Static,
+        Collider::cuboid(size.x, size.y, size.z),
+        DeformableBody::new(size, struct_mat, fracturable),
+    ));
+}
+
 fn spawn_interior_ground_floor(
     parent: &mut ChildBuilder,
+    meshes: &mut Assets<Mesh>,
     assets: &ModelAssets,
     coord: ChunkCoord,
     kind: PropKind,
@@ -393,42 +425,75 @@ fn spawn_interior_ground_floor(
     lz: u8,
     delta: Option<&ChunkDelta>,
     wall_mat: Handle<StandardMaterial>,
-) -> Option<f32> {
+    wall_struct_mat: StructMaterial,
+) -> Option<GroundFloorBuildResult> {
     let plan = generate_building_interior(prop_hash, kind, lx, lz)?;
     let ceil_h = plan.ceiling_h;
 
     // Soft interior lamp so room layout & doorways read clearly at any hour
-    parent.spawn((
-        PointLight {
-            color: Color::srgb(0.98, 0.78, 0.48),
-            intensity: 42_000.0,
-            range: 9.5,
-            shadows_enabled: false,
-            ..default()
-        },
-        Transform::from_translation(pos + Vec3::new(0.0, ceil_h - 0.35, 0.0)),
-    ));
+    let interior_light = parent
+        .spawn((
+            PointLight {
+                color: Color::srgb(0.98, 0.78, 0.48),
+                intensity: 42_000.0,
+                range: 9.5,
+                shadows_enabled: false,
+                ..default()
+            },
+            Transform::from_translation(pos + Vec3::new(0.0, ceil_h - 0.35, 0.0)),
+        ))
+        .id();
+
+    let mut solver = BuildingSupportSolver::default();
+    let mut ground_pieces = Vec::new();
 
     for piece in &plan.pieces {
+        let is_bearing = matches!(
+            piece.kind,
+            InteriorPieceKind::WallPanel
+                | InteriorPieceKind::WindowWall
+                | InteriorPieceKind::DoorFrame
+                | InteriorPieceKind::InteriorPartition
+        );
+        if is_bearing {
+            let weight = if piece.kind == InteriorPieceKind::InteriorPartition {
+                0.7
+            } else {
+                1.0
+            };
+            solver.register_support(
+                piece.piece_id,
+                piece.local_pos[0],
+                piece.local_pos[2],
+                piece.size[0],
+                piece.size[2],
+                weight,
+            );
+        }
+
         if delta.map(|d| d.is_piece_removed(piece.piece_id)).unwrap_or(false) {
+            if is_bearing {
+                solver.set_piece_intact(piece.piece_id, false);
+            }
             continue;
         }
         let p_rot = rot * Quat::from_rotation_y(piece.yaw_rad);
         let p_pos = pos + rot * Vec3::from_array(piece.local_pos);
         let sz = Vec3::from_array(piece.size);
 
-        parent
-            .spawn((
-                InteriorPieceTag {
-                    coord,
-                    piece_id: piece.piece_id,
-                    kind: piece.kind,
-                },
-                Transform::from_translation(p_pos).with_rotation(p_rot),
-                Visibility::Inherited,
-            ))
-            .with_children(|p| match piece.kind {
-                InteriorPieceKind::FloorSlab => {
+        let mut ec = parent.spawn((
+            InteriorPieceTag {
+                coord,
+                piece_id: piece.piece_id,
+                kind: piece.kind,
+            },
+            Transform::from_translation(p_pos).with_rotation(p_rot),
+            Visibility::Inherited,
+        ));
+
+        match piece.kind {
+            InteriorPieceKind::FloorSlab => {
+                ec.with_children(|p| {
                     spawn_building_box(
                         p,
                         assets.concrete_mat.clone(),
@@ -438,39 +503,33 @@ fn spawn_interior_ground_floor(
                         sz,
                         true,
                     );
-                }
-                InteriorPieceKind::WallPanel | InteriorPieceKind::InteriorPartition => {
-                    let mat = if piece.kind == InteriorPieceKind::InteriorPartition {
-                        assets.timber_mat.clone()
-                    } else {
-                        wall_mat.clone()
-                    };
-                    spawn_building_box(
-                        p,
-                        mat,
-                        assets.unit_cube.clone(),
-                        Vec3::ZERO,
-                        Quat::IDENTITY,
-                        sz,
-                        true,
-                    );
-                }
-                InteriorPieceKind::WindowWall => {
-                    // Solid structural collider + visual glazed transom opening
-                    spawn_building_box(
-                        p,
-                        wall_mat.clone(),
-                        assets.unit_cube.clone(),
-                        Vec3::new(0.0, -sz.y * 0.30, 0.0),
-                        Quat::IDENTITY,
-                        Vec3::new(sz.x, sz.y * 0.40, sz.z),
-                        true,
-                    );
+                });
+            }
+            InteriorPieceKind::WallPanel | InteriorPieceKind::InteriorPartition => {
+                let (mat, sm) = if piece.kind == InteriorPieceKind::InteriorPartition {
+                    (assets.timber_mat.clone(), StructMaterial::Timber)
+                } else {
+                    (wall_mat.clone(), wall_struct_mat)
+                };
+                spawn_deformable_box_on_entity(&mut ec, meshes, mat, sz, sm, true);
+            }
+            InteriorPieceKind::WindowWall => {
+                // Lower wall sill on the piece entity itself so denting/knock-loose affects the whole panel
+                let sill_sz = Vec3::new(sz.x, sz.y * 0.42, sz.z);
+                spawn_deformable_box_on_entity(
+                    &mut ec,
+                    meshes,
+                    wall_mat.clone(),
+                    sill_sz,
+                    wall_struct_mat,
+                    true,
+                );
+                ec.with_children(|p| {
                     spawn_building_box(
                         p,
                         wall_mat.clone(),
                         assets.unit_cube.clone(),
-                        Vec3::new(0.0, sz.y * 0.35, 0.0),
+                        Vec3::new(0.0, sz.y * 0.52, 0.0),
                         Quat::IDENTITY,
                         Vec3::new(sz.x, sz.y * 0.30, sz.z),
                         true,
@@ -479,21 +538,44 @@ fn spawn_interior_ground_floor(
                         p,
                         assets.glass_curtain_mat.clone(),
                         assets.unit_cube.clone(),
-                        Vec3::new(0.0, 0.05, 0.0),
+                        Vec3::new(0.0, sz.y * 0.24, 0.0),
                         Quat::IDENTITY,
                         Vec3::new((sz.x - 0.14).max(0.4), sz.y * 0.30, (sz.z * 0.35).max(0.06)),
                         true,
                     );
-                }
-                InteriorPieceKind::DoorFrame => {
-                    // Left jamb, right jamb, upper lintel -> 1.30m clear x 2.35m tall walkable opening
-                    let jamb_w = 0.10;
-                    let half_span = (sz.x * 0.5 - jamb_w * 0.5).max(0.2);
+                });
+                ec.insert(Transform::from_translation(
+                    p_pos - Vec3::Y * (sz.y * 0.28),
+                )
+                .with_rotation(p_rot));
+            }
+            InteriorPieceKind::DoorFrame => {
+                // Lintel header at top on piece entity + open 1.30m x 2.35m doorway jambs as children
+                let lintel_h = (sz.y - 2.35).max(0.28);
+                let lintel_sz = Vec3::new(sz.x, lintel_h, sz.z + 0.04);
+                let jamb_w = 0.10;
+                let half_span = (sz.x * 0.5 - jamb_w * 0.5).max(0.2);
+                spawn_deformable_box_on_entity(
+                    &mut ec,
+                    meshes,
+                    wall_mat.clone(),
+                    lintel_sz,
+                    wall_struct_mat,
+                    true,
+                );
+                ec.insert(
+                    Transform::from_translation(
+                        p_pos + Vec3::Y * (sz.y * 0.5 - lintel_h * 0.5),
+                    )
+                    .with_rotation(p_rot),
+                );
+                ec.with_children(|p| {
+                    let drop_y = -(sz.y * 0.5 - lintel_h * 0.5);
                     spawn_building_box(
                         p,
                         assets.timber_mat.clone(),
                         assets.unit_cube.clone(),
-                        Vec3::new(-half_span, 0.0, 0.0),
+                        Vec3::new(-half_span, drop_y, 0.0),
                         Quat::IDENTITY,
                         Vec3::new(jamb_w, sz.y, sz.z + 0.04),
                         true,
@@ -502,85 +584,64 @@ fn spawn_interior_ground_floor(
                         p,
                         assets.timber_mat.clone(),
                         assets.unit_cube.clone(),
-                        Vec3::new(half_span, 0.0, 0.0),
+                        Vec3::new(half_span, drop_y, 0.0),
                         Quat::IDENTITY,
                         Vec3::new(jamb_w, sz.y, sz.z + 0.04),
                         true,
                     );
-                    let lintel_h = (sz.y - 2.35).max(0.28);
-                    spawn_building_box(
-                        p,
-                        wall_mat.clone(),
-                        assets.unit_cube.clone(),
-                        Vec3::new(0.0, sz.y * 0.5 - lintel_h * 0.5, 0.0),
-                        Quat::IDENTITY,
-                        Vec3::new(sz.x, lintel_h, sz.z + 0.04),
-                        true,
-                    );
-                }
-                InteriorPieceKind::WoodShelf => {
-                    spawn_building_box(
-                        p,
-                        assets.timber_mat.clone(),
-                        assets.unit_cube.clone(),
-                        Vec3::ZERO,
-                        Quat::IDENTITY,
-                        sz,
-                        true,
-                    );
-                }
-                InteriorPieceKind::MetalLocker => {
-                    spawn_building_box(
-                        p,
-                        assets.vegab_steel_mat.clone(),
-                        assets.unit_cube.clone(),
-                        Vec3::ZERO,
-                        Quat::IDENTITY,
-                        sz,
-                        true,
-                    );
-                }
-                InteriorPieceKind::BedFrame => {
-                    spawn_building_box(
-                        p,
-                        assets.timber_mat.clone(),
-                        assets.unit_cube.clone(),
-                        Vec3::new(0.0, -0.08, 0.0),
-                        Quat::IDENTITY,
-                        Vec3::new(sz.x, sz.y * 0.55, sz.z),
-                        true,
-                    );
+                });
+            }
+            InteriorPieceKind::WoodShelf | InteriorPieceKind::WorkTable | InteriorPieceKind::KitchenCounter => {
+                spawn_deformable_box_on_entity(
+                    &mut ec,
+                    meshes,
+                    assets.timber_mat.clone(),
+                    sz,
+                    StructMaterial::Timber,
+                    true,
+                );
+            }
+            InteriorPieceKind::MetalLocker => {
+                spawn_deformable_box_on_entity(
+                    &mut ec,
+                    meshes,
+                    assets.vegab_steel_mat.clone(),
+                    sz,
+                    StructMaterial::Steel,
+                    true,
+                );
+            }
+            InteriorPieceKind::BedFrame => {
+                spawn_deformable_box_on_entity(
+                    &mut ec,
+                    meshes,
+                    assets.timber_mat.clone(),
+                    Vec3::new(sz.x, sz.y * 0.65, sz.z),
+                    StructMaterial::Timber,
+                    true,
+                );
+                ec.with_children(|p| {
                     spawn_building_box(
                         p,
                         assets.terracotta_mat.clone(),
                         assets.unit_cube.clone(),
-                        Vec3::new(0.0, 0.14, 0.0),
+                        Vec3::new(0.0, sz.y * 0.36, 0.0),
                         Quat::IDENTITY,
-                        Vec3::new(sz.x * 0.94, sz.y * 0.38, sz.z * 0.90),
+                        Vec3::new(sz.x * 0.94, sz.y * 0.36, sz.z * 0.90),
                         false,
                     );
-                }
-                InteriorPieceKind::WorkTable | InteriorPieceKind::KitchenCounter => {
-                    spawn_building_box(
-                        p,
-                        assets.timber_mat.clone(),
-                        assets.unit_cube.clone(),
-                        Vec3::ZERO,
-                        Quat::IDENTITY,
-                        sz,
-                        true,
-                    );
-                }
-                InteriorPieceKind::StoveHeater => {
-                    spawn_building_box(
-                        p,
-                        assets.dark_iron_mat.clone(),
-                        assets.unit_cube.clone(),
-                        Vec3::ZERO,
-                        Quat::IDENTITY,
-                        sz,
-                        true,
-                    );
+                });
+            }
+            InteriorPieceKind::StoveHeater => {
+                spawn_deformable_box_on_entity(
+                    &mut ec,
+                    meshes,
+                    assets.dark_iron_mat.clone(),
+                    sz,
+                    StructMaterial::Steel,
+                    true,
+                );
+                ec.with_children(|p| {
                     spawn_building_box(
                         p,
                         assets.lantern_glow_mat.clone(),
@@ -590,15 +651,80 @@ fn spawn_interior_ground_floor(
                         Vec3::new(sz.x * 0.45, sz.y * 0.25, 0.06),
                         false,
                     );
-                }
-            });
+                });
+            }
+        }
+
+        if piece.kind != InteriorPieceKind::FloorSlab {
+            ground_pieces.push((piece.piece_id, ec.id()));
+        }
     }
 
-    Some(ceil_h)
+    Some(GroundFloorBuildResult {
+        ceil_h,
+        width: plan.width,
+        depth: plan.depth,
+        solver,
+        ground_pieces,
+        interior_light,
+    })
+}
+
+fn spawn_collapsible_upper_bays(
+    parent: &mut ChildBuilder,
+    meshes: &mut Assets<Mesh>,
+    face: Face,
+    origin: Vec3,
+    rot: Quat,
+    gf: GroundFloorBuildResult,
+    bays: Vec<(Vec3, Vec3, StructMaterial, Handle<StandardMaterial>)>,
+) {
+    let mut upper_sections = Vec::with_capacity(bays.len());
+    parent
+        .spawn((
+            Transform::from_translation(origin).with_rotation(rot),
+            Visibility::Inherited,
+        ))
+        .with_children(|root_p| {
+            for (local_pos, size, struct_mat, mat_handle) in bays {
+                let mesh = build_deformable_box_mesh(size, 3);
+                let sec_ent = root_p
+                    .spawn((
+                        BuildingUpperSection {
+                            base_local_pos: local_pos,
+                            size,
+                            material: struct_mat,
+                            mat_handle: mat_handle.clone(),
+                        },
+                        Mesh3d(meshes.add(mesh)),
+                        MeshMaterial3d(mat_handle),
+                        RigidBody::Static,
+                        Collider::cuboid(size.x, size.y, size.z),
+                        DeformableBody::new(size, struct_mat, true),
+                        Transform::from_translation(local_pos),
+                    ))
+                    .id();
+                upper_sections.push(sec_ent);
+            }
+        })
+        .insert(BuildingStructuralRoot {
+            face,
+            origin,
+            rot,
+            width: gf.width,
+            depth: gf.depth,
+            solver: gf.solver,
+            collapsed: false,
+            upper_sections,
+            ground_pieces: gf.ground_pieces,
+            interior_light: Some(gf.interior_light),
+            check_timer: 0.0,
+        });
 }
 
 fn spawn_prop_3d(
     parent: &mut ChildBuilder,
+    meshes: &mut Assets<Mesh>,
     assets: &ModelAssets,
     coord: ChunkCoord,
     lx: u8,
@@ -779,17 +905,16 @@ fn spawn_prop_3d(
         }
         PropKind::EuroTenement => {
             // Sweden + Italy stucco apartment house with hollow walk-in Zomboid ground floor
+            // and modular collapsible upper bays
             let stories = 3 + ((prop_hash >> 12) % 3) as usize;
-            let total_h = stories as f32 * 3.1;
-            let w = 6.2 + ((prop_hash >> 4) % 3) as f32 * 0.6;
-            let d = 5.2 + ((prop_hash >> 6) % 2) as f32 * 0.6;
             let wall_mat = match (prop_hash >> 2) % 3 {
                 0 => assets.euro_ochre_mat.clone(),
                 1 => assets.euro_sage_mat.clone(),
                 _ => assets.euro_rose_mat.clone(),
             };
-            let ceil_h = spawn_interior_ground_floor(
+            if let Some(gf) = spawn_interior_ground_floor(
                 parent,
+                meshes,
                 assets,
                 coord,
                 kind,
@@ -800,55 +925,58 @@ fn spawn_prop_3d(
                 lz,
                 delta,
                 wall_mat.clone(),
-            )
-            .unwrap_or(3.2);
-            let upper_h = (total_h - ceil_h).max(2.8);
-            // Upper stories starting cleanly above walk-in ceiling
-            spawn_building_box(
-                parent,
-                wall_mat,
-                assets.unit_cube.clone(),
-                pos + Vec3::new(0.0, ceil_h + upper_h * 0.5, 0.0),
-                cardinal_rot,
-                Vec3::new(w, upper_h, d),
-                true,
-            );
-            parent.spawn((
-                Mesh3d(assets.cone_mesh.clone()),
-                MeshMaterial3d(assets.terracotta_mat.clone()),
-                Transform::from_translation(pos + Vec3::new(0.0, ceil_h + upper_h + 1.0, 0.0))
-                    .with_rotation(cardinal_rot * Quat::from_rotation_y(std::f32::consts::FRAC_PI_4))
-                    .with_scale(Vec3::new(w * 1.18, 2.1, d * 1.18)),
-            ));
-            parent.spawn((
-                Mesh3d(assets.unit_cube.clone()),
-                MeshMaterial3d(assets.concrete_mat.clone()),
-                Transform::from_translation(
-                    pos + cardinal_rot * Vec3::new(-w * 0.25, ceil_h + upper_h + 1.4, -d * 0.2),
-                )
-                .with_rotation(cardinal_rot)
-                .with_scale(Vec3::new(0.55, 1.8, 0.55)),
-            ));
-            for s in 1..stories {
-                parent.spawn((
-                    Mesh3d(assets.unit_cube.clone()),
-                    MeshMaterial3d(assets.dark_iron_mat.clone()),
-                    Transform::from_translation(
-                        pos + cardinal_rot * Vec3::new(0.0, ceil_h + 0.1 + (s - 1) as f32 * 3.1, d * 0.5 + 0.35),
-                    )
-                    .with_rotation(cardinal_rot)
-                    .with_scale(Vec3::new(2.6, 0.24, 0.7)),
+                StructMaterial::StuccoBrick,
+            ) {
+                let mut bays = Vec::new();
+                // Clean concrete ceiling soffit (fixes window-texture underside)
+                bays.push((
+                    Vec3::new(0.0, gf.ceil_h + 0.14, 0.0),
+                    Vec3::new(gf.width + 0.16, 0.28, gf.depth + 0.16),
+                    StructMaterial::Concrete,
+                    assets.concrete_mat.clone(),
                 ));
+                let bay_w = gf.width * 0.5;
+                for s in 1..stories {
+                    let cy = gf.ceil_h + 0.28 + (s as f32 - 0.5) * 3.0;
+                    for sx in [-bay_w * 0.5, bay_w * 0.5] {
+                        bays.push((
+                            Vec3::new(sx, cy, 0.0),
+                            Vec3::new(bay_w, 3.0, gf.depth),
+                            StructMaterial::StuccoBrick,
+                            wall_mat.clone(),
+                        ));
+                    }
+                    bays.push((
+                        Vec3::new(0.0, cy - 1.35, gf.depth * 0.5 + 0.35),
+                        Vec3::new(2.6, 0.24, 0.7),
+                        StructMaterial::Steel,
+                        assets.dark_iron_mat.clone(),
+                    ));
+                }
+                let roof_y = gf.ceil_h + 0.28 + (stories as f32 - 1.0) * 3.0;
+                bays.push((
+                    Vec3::new(0.0, roof_y + 0.55, 0.0),
+                    Vec3::new(gf.width * 1.06, 1.1, gf.depth * 1.06),
+                    StructMaterial::Timber,
+                    assets.terracotta_mat.clone(),
+                ));
+                spawn_collapsible_upper_bays(
+                    parent,
+                    meshes,
+                    face,
+                    pos,
+                    cardinal_rot,
+                    gf,
+                    bays,
+                );
             }
         }
         PropKind::BrutalistBlock => {
-            // Berlin raw-concrete contradictory block with hollow walk-in ground lobby/unit
+            // Berlin raw-concrete contradictory block with hollow walk-in ground unit
             let stories = 4 + ((prop_hash >> 10) % 4) as usize;
-            let total_h = stories as f32 * 3.1;
-            let w = 7.4;
-            let d = 5.6;
-            let ceil_h = spawn_interior_ground_floor(
+            if let Some(gf) = spawn_interior_ground_floor(
                 parent,
+                meshes,
                 assets,
                 coord,
                 kind,
@@ -859,46 +987,51 @@ fn spawn_prop_3d(
                 lz,
                 delta,
                 assets.brutalist_facade_mat.clone(),
-            )
-            .unwrap_or(3.2);
-            let upper_h = (total_h - ceil_h).max(3.1);
-            spawn_building_box(
-                parent,
-                assets.brutalist_facade_mat.clone(),
-                assets.unit_cube.clone(),
-                pos + Vec3::new(0.0, ceil_h + upper_h * 0.5, 0.0),
-                cardinal_rot,
-                Vec3::new(w, upper_h, d),
-                true,
-            );
-            spawn_building_box(
-                parent,
-                assets.concrete_mat.clone(),
-                assets.unit_cube.clone(),
-                pos + cardinal_rot * Vec3::new(w * 0.34, total_h * 0.5 + 0.8, -d * 0.5 - 0.35),
-                cardinal_rot,
-                Vec3::new(1.8, total_h + 1.6, 0.7),
-                false,
-            );
-            parent.spawn((
-                Mesh3d(assets.unit_cube.clone()),
-                MeshMaterial3d(assets.rust_tin_mat.clone()),
-                Transform::from_translation(pos + cardinal_rot * Vec3::new(-1.1, ceil_h + upper_h + 0.65, 0.0))
-                    .with_rotation(cardinal_rot)
-                    .with_scale(Vec3::new(2.8, 1.3, 2.4)),
-            ));
-            parent.spawn((
-                Mesh3d(assets.pole_cyl.clone()),
-                MeshMaterial3d(assets.dark_iron_mat.clone()),
-                Transform::from_translation(pos + cardinal_rot * Vec3::new(1.5, ceil_h + upper_h + 2.1, -0.8))
-                    .with_scale(Vec3::new(0.12, 4.2, 0.12)),
-            ));
+                StructMaterial::Concrete,
+            ) {
+                let mut bays = Vec::new();
+                bays.push((
+                    Vec3::new(0.0, gf.ceil_h + 0.15, 0.0),
+                    Vec3::new(gf.width + 0.14, 0.30, gf.depth + 0.14),
+                    StructMaterial::Concrete,
+                    assets.concrete_mat.clone(),
+                ));
+                let bay_w = gf.width * 0.5;
+                for s in 1..stories {
+                    let cy = gf.ceil_h + 0.30 + (s as f32 - 0.5) * 3.0;
+                    for sx in [-bay_w * 0.5, bay_w * 0.5] {
+                        bays.push((
+                            Vec3::new(sx, cy, 0.0),
+                            Vec3::new(bay_w, 3.0, gf.depth),
+                            StructMaterial::Concrete,
+                            assets.brutalist_facade_mat.clone(),
+                        ));
+                    }
+                }
+                let roof_y = gf.ceil_h + 0.30 + (stories as f32 - 1.0) * 3.0;
+                bays.push((
+                    Vec3::new(-1.0, roof_y + 0.65, 0.0),
+                    Vec3::new(2.8, 1.3, 2.4),
+                    StructMaterial::Steel,
+                    assets.rust_tin_mat.clone(),
+                ));
+                spawn_collapsible_upper_bays(
+                    parent,
+                    meshes,
+                    face,
+                    pos,
+                    cardinal_rot,
+                    gf,
+                    bays,
+                );
+            }
         }
         PropKind::AsterholmVilla => {
             // Upper-third white limestone + reflective glass council pavilion with walk-in foyer
-            let total_h = 6.8 + ((prop_hash >> 12) % 3) as f32 * 2.8;
-            let ceil_h = spawn_interior_ground_floor(
+            let stories = 2 + ((prop_hash >> 12) % 2) as usize;
+            if let Some(gf) = spawn_interior_ground_floor(
                 parent,
+                meshes,
                 assets,
                 coord,
                 kind,
@@ -909,37 +1042,50 @@ fn spawn_prop_3d(
                 lz,
                 delta,
                 assets.asterholm_marble_mat.clone(),
-            )
-            .unwrap_or(3.3);
-            let upper_h = (total_h - ceil_h).max(2.6);
-            spawn_building_box(
-                parent,
-                assets.asterholm_marble_mat.clone(),
-                assets.unit_cube.clone(),
-                pos + Vec3::new(0.0, ceil_h + upper_h * 0.5, 0.0),
-                cardinal_rot,
-                Vec3::new(7.4, upper_h, 6.2),
-                true,
-            );
-            parent.spawn((
-                Mesh3d(assets.unit_cube.clone()),
-                MeshMaterial3d(assets.glass_curtain_mat.clone()),
-                Transform::from_translation(pos + Vec3::new(0.0, ceil_h + upper_h * 0.5, 0.0))
-                    .with_rotation(cardinal_rot)
-                    .with_scale(Vec3::new(7.55, upper_h * 0.65, 6.35)),
-            ));
-            parent.spawn((
-                Mesh3d(assets.unit_cube.clone()),
-                MeshMaterial3d(assets.asterholm_marble_mat.clone()),
-                Transform::from_translation(pos + Vec3::new(0.0, ceil_h + upper_h + 0.25, 0.0))
-                    .with_rotation(cardinal_rot)
-                    .with_scale(Vec3::new(8.2, 0.45, 7.0)),
-            ));
+                StructMaterial::Concrete,
+            ) {
+                let mut bays = Vec::new();
+                bays.push((
+                    Vec3::new(0.0, gf.ceil_h + 0.14, 0.0),
+                    Vec3::new(gf.width + 0.18, 0.28, gf.depth + 0.18),
+                    StructMaterial::Concrete,
+                    assets.asterholm_marble_mat.clone(),
+                ));
+                let bay_w = gf.width * 0.5;
+                for s in 1..=stories {
+                    let cy = gf.ceil_h + 0.28 + (s as f32 - 0.5) * 2.8;
+                    for sx in [-bay_w * 0.5, bay_w * 0.5] {
+                        bays.push((
+                            Vec3::new(sx, cy, 0.0),
+                            Vec3::new(bay_w, 2.8, gf.depth),
+                            StructMaterial::Concrete,
+                            assets.asterholm_marble_mat.clone(),
+                        ));
+                    }
+                }
+                let roof_y = gf.ceil_h + 0.28 + stories as f32 * 2.8;
+                bays.push((
+                    Vec3::new(0.0, roof_y + 0.24, 0.0),
+                    Vec3::new(8.2, 0.48, 7.0),
+                    StructMaterial::Concrete,
+                    assets.asterholm_marble_mat.clone(),
+                ));
+                spawn_collapsible_upper_bays(
+                    parent,
+                    meshes,
+                    face,
+                    pos,
+                    cardinal_rot,
+                    gf,
+                    bays,
+                );
+            }
         }
         PropKind::SlumShanty => {
-            // Walk-in corrugated iron + weathered timber dwelling
-            let ceil_h = spawn_interior_ground_floor(
+            // Walk-in corrugated iron + weathered timber dwelling with collapsible tin roof
+            if let Some(gf) = spawn_interior_ground_floor(
                 parent,
+                meshes,
                 assets,
                 coord,
                 kind,
@@ -950,21 +1096,24 @@ fn spawn_prop_3d(
                 lz,
                 delta,
                 assets.rust_tin_mat.clone(),
-            )
-            .unwrap_or(2.8);
-            parent.spawn((
-                Mesh3d(assets.unit_cube.clone()),
-                MeshMaterial3d(assets.timber_mat.clone()),
-                Transform::from_translation(pos + cardinal_rot * Vec3::new(0.0, ceil_h + 0.10, 0.0))
-                    .with_rotation(cardinal_rot * Quat::from_rotation_x(0.10))
-                    .with_scale(Vec3::new(4.8, 0.20, 4.3)),
-            ));
-            parent.spawn((
-                Mesh3d(assets.pole_cyl.clone()),
-                MeshMaterial3d(assets.dark_iron_mat.clone()),
-                Transform::from_translation(pos + cardinal_rot * Vec3::new(1.5, ceil_h + 0.65, -0.7))
-                    .with_scale(Vec3::new(0.22, 1.3, 0.22)),
-            ));
+                StructMaterial::ScrapSheet,
+            ) {
+                let bays = vec![(
+                    Vec3::new(0.0, gf.ceil_h + 0.12, 0.0),
+                    Vec3::new(gf.width + 0.4, 0.22, gf.depth + 0.4),
+                    StructMaterial::ScrapSheet,
+                    assets.timber_mat.clone(),
+                )];
+                spawn_collapsible_upper_bays(
+                    parent,
+                    meshes,
+                    face,
+                    pos,
+                    cardinal_rot,
+                    gf,
+                    bays,
+                );
+            }
         }
         PropKind::FornFemChurch => {
             // Mölstadt five-spired cathedral honoring Milena, Phobos, Vlad, Valeda & The Fifth
@@ -1168,8 +1317,9 @@ fn spawn_prop_3d(
         }
         PropKind::OldHouse => {
             // Walk-in weathered Nordic wood-and-plaster waystation / Fjellvik cottage
-            let ceil_h = spawn_interior_ground_floor(
+            if let Some(gf) = spawn_interior_ground_floor(
                 parent,
+                meshes,
                 assets,
                 coord,
                 kind,
@@ -1180,20 +1330,30 @@ fn spawn_prop_3d(
                 lz,
                 delta,
                 assets.plaster_mat.clone(),
-            )
-            .unwrap_or(3.0);
-            parent.spawn((
-                Mesh3d(assets.cone_mesh.clone()),
-                MeshMaterial3d(assets.terracotta_mat.clone()),
-                Transform::from_translation(pos + Vec3::new(0.0, ceil_h + 0.9, 0.0))
-                    .with_rotation(cardinal_rot * Quat::from_rotation_y(std::f32::consts::FRAC_PI_4))
-                    .with_scale(Vec3::new(5.8, 1.8, 5.2)),
-            ));
+                StructMaterial::Timber,
+            ) {
+                let bays = vec![(
+                    Vec3::new(0.0, gf.ceil_h + 0.45, 0.0),
+                    Vec3::new(gf.width + 0.5, 0.90, gf.depth + 0.5),
+                    StructMaterial::Timber,
+                    assets.terracotta_mat.clone(),
+                )];
+                spawn_collapsible_upper_bays(
+                    parent,
+                    meshes,
+                    face,
+                    pos,
+                    cardinal_rot,
+                    gf,
+                    bays,
+                );
+            }
         }
         PropKind::VegabBarracks => {
-            // Walk-in VEGAB modular mining dormitory
-            let ceil_h = spawn_interior_ground_floor(
+            // Walk-in VEGAB modular mining dormitory with collapsible steel deck
+            if let Some(gf) = spawn_interior_ground_floor(
                 parent,
+                meshes,
                 assets,
                 coord,
                 kind,
@@ -1204,23 +1364,24 @@ fn spawn_prop_3d(
                 lz,
                 delta,
                 assets.vegab_steel_mat.clone(),
-            )
-            .unwrap_or(3.0);
-            spawn_building_box(
-                parent,
-                assets.vegab_steel_mat.clone(),
-                assets.unit_cube.clone(),
-                pos + Vec3::new(0.0, ceil_h + 0.16, 0.0),
-                cardinal_rot,
-                Vec3::new(5.8, 0.32, 4.6),
-                false,
-            );
-            parent.spawn((
-                Mesh3d(assets.pole_cyl.clone()),
-                MeshMaterial3d(assets.dark_iron_mat.clone()),
-                Transform::from_translation(pos + cardinal_rot * Vec3::new(-1.6, ceil_h + 1.4, -1.0))
-                    .with_scale(Vec3::new(0.14, 2.4, 0.14)),
-            ));
+                StructMaterial::Steel,
+            ) {
+                let bays = vec![(
+                    Vec3::new(0.0, gf.ceil_h + 0.16, 0.0),
+                    Vec3::new(gf.width + 0.3, 0.32, gf.depth + 0.3),
+                    StructMaterial::Steel,
+                    assets.vegab_steel_mat.clone(),
+                )];
+                spawn_collapsible_upper_bays(
+                    parent,
+                    meshes,
+                    face,
+                    pos,
+                    cardinal_rot,
+                    gf,
+                    bays,
+                );
+            }
         }
         PropKind::RoadSign => {
             parent.spawn((
@@ -1926,6 +2087,7 @@ pub fn stream_chunks_and_water(
                     );
                     spawn_prop_3d(
                         parent,
+                        &mut meshes,
                         &assets,
                         c,
                         prop.lx,
