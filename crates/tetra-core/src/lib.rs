@@ -5,6 +5,7 @@ pub mod coords;
 pub mod delta;
 pub mod gravity;
 pub mod items;
+pub mod lore;
 pub mod metabolism;
 pub mod npc;
 pub mod protocol;
@@ -18,6 +19,7 @@ pub use coords::*;
 pub use delta::*;
 pub use gravity::*;
 pub use items::*;
+pub use lore::*;
 pub use metabolism::*;
 pub use npc::*;
 pub use protocol::*;
@@ -178,5 +180,36 @@ mod tests {
         assert_eq!(WeatherKind::ColdMist.sun_mult(), 0.0);
         assert!(WeatherKind::ColdMist.precipitation_rate() > 0.0);
         assert!(WeatherKind::SmogBreak.precipitation_rate() > 0.0);
+    }
+
+    #[test]
+    fn lore_compendium_entries_are_valid_and_canon_consistent() {
+        let entries = lore_compendium();
+        assert!(entries.len() >= 25);
+        let mut ids = std::collections::HashSet::new();
+        let mut has_canon = false;
+        let mut has_comm = false;
+        let mut has_post = false;
+        for entry in entries {
+            assert!(ids.insert(entry.id), "duplicate lore id: {}", entry.id);
+            assert!(!entry.title.trim().is_empty());
+            assert!(!entry.attribution.trim().is_empty());
+            assert!(!entry.summary.trim().is_empty());
+            assert!(!entry.details.trim().is_empty());
+            assert!(!entry.summary.contains('\u{2014}'));
+            assert!(!entry.details.contains('\u{2014}'));
+            match entry.tier {
+                LoreTier::OfficialCanon => has_canon = true,
+                LoreTier::CommunitySubCanon => has_comm = true,
+                LoreTier::PostulatedGameLore => has_post = true,
+            }
+        }
+        assert!(has_canon && has_comm && has_post);
+        let religion = entries
+            .iter()
+            .find(|e| e.id == "canon-fornfemism-saints")
+            .expect("canon Fornfemism entry missing");
+        assert!(religion.title.contains("Fornfemism"));
+        assert!(religion.summary.contains("Forn"));
     }
 }

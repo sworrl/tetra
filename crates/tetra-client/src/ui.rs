@@ -81,6 +81,7 @@ pub enum MenuTab {
     CraftBuild,
     Citizen,
     MapOps,
+    Codex,
     SystemDev,
 }
 
@@ -99,6 +100,9 @@ pub struct UiState {
     pub npc_talk_timer: f32,
     pub map_full_triangle: bool,
     pub hero_tex_id: Option<egui::TextureId>,
+    pub codex_search: String,
+    pub codex_category: Option<tetra_core::LoreCategory>,
+    pub codex_tier: Option<tetra_core::LoreTier>,
 }
 
 impl Default for UiState {
@@ -117,6 +121,9 @@ impl Default for UiState {
             npc_talk_timer: 0.0,
             map_full_triangle: false,
             hero_tex_id: None,
+            codex_search: String::new(),
+            codex_category: None,
+            codex_tier: None,
         }
     }
 }
@@ -214,6 +221,9 @@ pub fn render_ui(
             } else if keys.just_pressed(KeyCode::KeyM) {
                 b.ui.panel_open = !(b.ui.panel_open && b.ui.tab == MenuTab::MapOps);
                 b.ui.tab = MenuTab::MapOps;
+            } else if keys.just_pressed(KeyCode::KeyJ) {
+                b.ui.panel_open = !(b.ui.panel_open && b.ui.tab == MenuTab::Codex);
+                b.ui.tab = MenuTab::Codex;
             } else if keys.just_pressed(KeyCode::Escape) {
                 if b.ui.active_npc_id.is_some() {
                     disengage_active_npc(&mut b.ui, &mut net, &mut b.offline_npcs);
@@ -1263,6 +1273,7 @@ fn render_bcu_overlay(
                     (MenuTab::CraftBuild, "CRAFT & BUILD"),
                     (MenuTab::Citizen, "CITIZEN"),
                     (MenuTab::MapOps, "MAP & OPS [M]"),
+                    (MenuTab::Codex, "CODEX [J]"),
                     (MenuTab::SystemDev, "SYSTEM / DEV"),
                 ] {
                     r.selectable_value(&mut ui.tab, tab, label);
@@ -1458,6 +1469,9 @@ fn render_bcu_overlay(
                 MenuTab::MapOps => {
                     render_tactical_ops_map(s, ui, world_state, player_state, chunks, gen_res);
                 }
+                MenuTab::Codex => {
+                    render_lore_codex(s, ui);
+                }
                 MenuTab::SystemDev => {
                     s.strong("Dev & World Overrides");
                     s.horizontal(|r| {
@@ -1512,6 +1526,125 @@ fn render_bcu_overlay(
             });
         });
     ui.panel_open = open && !close_now;
+}
+
+fn render_lore_codex(w: &mut egui::Ui, ui_state: &mut UiState) {
+    w.strong("TETRA LORE & ATTRIBUTION COMPENDIUM");
+    w.small(
+        "Official Jeffiot canon, attributed Discord sub-canon (CC BY-NC 4.0), and open postulated proposals.",
+    );
+    w.add_space(6.0);
+
+    w.horizontal(|r| {
+        r.label("Search:");
+        r.add(
+            egui::TextEdit::singleline(&mut ui_state.codex_search)
+                .desired_width(240.0)
+                .hint_text("Filter title, place, faction, author..."),
+        );
+        if !ui_state.codex_search.is_empty() && r.button("Clear").clicked() {
+            ui_state.codex_search.clear();
+        }
+    });
+    w.add_space(4.0);
+
+    w.horizontal_wrapped(|r| {
+        r.small("Tier:");
+        if r.selectable_label(ui_state.codex_tier.is_none(), "ALL").clicked() {
+            ui_state.codex_tier = None;
+        }
+        for &tier in tetra_core::LoreTier::ALL {
+            if r.selectable_label(ui_state.codex_tier == Some(tier), tier.label())
+                .clicked()
+            {
+                ui_state.codex_tier = Some(tier);
+            }
+        }
+    });
+
+    w.horizontal_wrapped(|r| {
+        r.small("Topic:");
+        if r.selectable_label(ui_state.codex_category.is_none(), "ALL")
+            .clicked()
+        {
+            ui_state.codex_category = None;
+        }
+        for &cat in tetra_core::LoreCategory::ALL {
+            if r.selectable_label(ui_state.codex_category == Some(cat), cat.label())
+                .clicked()
+            {
+                ui_state.codex_category = Some(cat);
+            }
+        }
+    });
+
+    let all_entries = tetra_core::lore_compendium();
+    let needle = ui_state.codex_search.trim().to_ascii_lowercase();
+    let matches: Vec<&tetra_core::LoreEntry> = all_entries
+        .iter()
+        .filter(|e| {
+            if let Some(t) = ui_state.codex_tier {
+                if e.tier != t {
+                    return false;
+                }
+            }
+            if let Some(c) = ui_state.codex_category {
+                if e.category != c {
+                    return false;
+                }
+            }
+            if needle.is_empty() {
+                return true;
+            }
+            e.title.to_ascii_lowercase().contains(&needle)
+                || e.attribution.to_ascii_lowercase().contains(&needle)
+                || e.summary.to_ascii_lowercase().contains(&needle)
+                || e.details.to_ascii_lowercase().contains(&needle)
+                || e.category.label().to_ascii_lowercase().contains(&needle)
+        })
+        .collect();
+
+    w.add_space(4.0);
+    w.small(format!(
+        "Showing {} / {} entries  |  Full archive: docs/LORE-COMPENDIUM.md & /lore/",
+        matches.len(),
+        all_entries.len()
+    ));
+    w.separator();
+
+    for entry in matches {
+        let tier_color = match entry.tier {
+            tetra_core::LoreTier::OfficialCanon => egui::Color32::from_rgb(226, 184, 116),
+            tetra_core::LoreTier::CommunitySubCanon => egui::Color32::from_rgb(122, 198, 178),
+            tetra_core::LoreTier::PostulatedGameLore => egui::Color32::from_rgb(142, 178, 224),
+        };
+        egui::Frame::NONE
+            .fill(egui::Color32::from_rgba_unmultiplied(18, 22, 28, 220))
+            .stroke(egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(46, 54, 64)))
+            .inner_margin(egui::Margin::symmetric(10, 8))
+            .show(w, |c| {
+                c.horizontal_wrapped(|h| {
+                    h.strong(entry.title);
+                    h.label(
+                        egui::RichText::new(format!("[{}]", entry.tier.label()))
+                            .size(11.0)
+                            .color(tier_color),
+                    );
+                    h.small(format!("({})", entry.category.label()));
+                });
+                c.small(format!("Source: {}", entry.attribution));
+                c.add_space(3.0);
+                c.label(entry.summary);
+                c.add_space(2.0);
+                c.small(entry.details);
+            });
+        w.add_space(6.0);
+    }
+
+    w.separator();
+    w.small(
+        "World & lore: Jeffiot (jeffiot.net/tetra) + Jeffiot Clubhouse Discord contributors under CC BY-NC 4.0. Suggest additions/fixes on github.com/sworrl/tetra.",
+    );
 }
 
 fn render_tactical_ops_map(

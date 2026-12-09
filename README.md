@@ -17,8 +17,7 @@ We are pushing toward a cohesive **playable alpha before January 1, 2027** and m
 - **Full contributor guide**: [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Milestone plan**: [ROADMAP.md](ROADMAP.md)
 - **3D / 2D / Audio spec**: [docs/ASSET-SPEC.md](docs/ASSET-SPEC.md)
-- **Lore & survival design questions**: [docs/LORE-AND-DESIGN.md](docs/LORE-AND-DESIGN.md)
-- **Discord community lore & attribution archive**: [docs/COMMUNITY-LORE.md](docs/COMMUNITY-LORE.md) and [CREDITS.md](CREDITS.md)
+- **Lore Compendium & Attribution**: [docs/LORE-COMPENDIUM.md](docs/LORE-COMPENDIUM.md) (mirrored in-game via `J` / `BCU -> CODEX`), [docs/COMMUNITY-LORE.md](docs/COMMUNITY-LORE.md), [docs/LORE-AND-DESIGN.md](docs/LORE-AND-DESIGN.md), and [CREDITS.md](CREDITS.md)
 
 Top active needs right now:
 1. **3D Modelers**: Tier 1 low-poly building shells (skyline density) and Tier 2 modular walk-in houses with hinged doors and props in `.glb` (`1 unit = 1m`).
@@ -74,8 +73,8 @@ TETRA_PLAYER_NAME="Astrid Holm" cargo run -p tetra-client
 - `B`: Toggle Blueprint Ghost Build Mode (`R` cycles piece type)
 - `G`: Toss a lit flare canister along look direction
 - `L`: Toggle belt/hand lantern
-- `Tab` / `I`: Toggle BCU Terminal (`Inventory`, `Metabolism`, `Craft & Build`, `Citizen`, `Map & Ops`, `System / Dev`)
-- `M`: Open Sector and 1:1 Triangle Map directly
+- `Tab` / `I`: Toggle BCU Terminal (`Inventory`, `Metabolism`, `Craft & Build`, `Citizen`, `Map & Ops`, `Codex`, `System / Dev`)
+- `M` / `J`: Open Tactical Map (`M`) or Lore Compendium (`J`) directly
 - `Esc`: Disengage dialogue / Exit Build Mode / Close BCU / Open Pause Menu
 
 ## Workspace Map
@@ -86,7 +85,7 @@ TETRA_PLAYER_NAME="Astrid Holm" cargo run -p tetra-client
 - `crates/tetra-server`: Axum WebSocket server, `10 Hz` simulation loop, `12s` industrial tick, SQLite WAL persistence, static WebUI hosting, `/api/status` public telemetry (`status.rs`), and private loopback admin listener (`TETRA_ADMIN_BIND`).
 - `crates/tetra-client`: Bevy `0.15.3` + `avian3d` + `bevy_egui` 3D desktop and WASM client, articulated humanoid rigs, live soft-body mesh deformation & collapsing building physics (`deform.rs`), reactive NPC portraits, and fog-of-war map UI.
 - `crates/tetra-admin`: Local desktop operator tool sealed with Windows DPAPI + Ed25519 signing over an isolated SSH tunnel.
-- `docs/`: [ASSET-SPEC.md](docs/ASSET-SPEC.md), [LORE-AND-DESIGN.md](docs/LORE-AND-DESIGN.md), and [COMMUNITY-LORE.md](docs/COMMUNITY-LORE.md) (alongside [CONTRIBUTING.md](CONTRIBUTING.md), [ROADMAP.md](ROADMAP.md), and [CREDITS.md](CREDITS.md)).
+- `docs/`: [LORE-COMPENDIUM.md](docs/LORE-COMPENDIUM.md), [ASSET-SPEC.md](docs/ASSET-SPEC.md), [LORE-AND-DESIGN.md](docs/LORE-AND-DESIGN.md), and [COMMUNITY-LORE.md](docs/COMMUNITY-LORE.md) (alongside [CONTRIBUTING.md](CONTRIBUTING.md), [ROADMAP.md](ROADMAP.md), and [CREDITS.md](CREDITS.md)).
 - `web/`: Public landing page and live shard telemetry frontend (`index.html`, `assets/shard-status.js`, `assets/styles.css`).
 - `deploy/`: Systemd unit, Docker Compose, Caddyfile, and SteamPipe templates under `deploy/steam/` (pending Jeffiot's licensing sign-off).
 
