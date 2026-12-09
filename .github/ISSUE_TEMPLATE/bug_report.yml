@@ -1,0 +1,25 @@
+name: Playtest Bug Report
+description: Report a physics glitch, crash, multiplayer sync bug, or broken building in Tetra.exe
+title: "[Bug] "
+labels: ["playtest"]
+body:
+  - type: input
+    id: client_build
+    attributes:
+      label: Client / Server Mode
+      description: Were you [ONLINE] on wss://tetra.falcontechnix.com/ws or running [LOCAL]?
+      placeholder: "[ONLINE] Tetra.exe from 2026-12-08"
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Face & District
+      placeholder: "Innangaard / Molstadt Outskirts"
+  - type: textarea
+    id: repro
+    attributes:
+      label: What Happened & Steps to Reproduce
+      description: Tell us what you were doing right before the bug hit.
+    validations:
+      required: true

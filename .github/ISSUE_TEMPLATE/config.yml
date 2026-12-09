@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Contributing Guide & Open Roles
+    url: https://github.com/sworrl/tetra/blob/main/CONTRIBUTING.md
+    about: How to help with 3D/2D art, lore checks, game design, audio, or Rust code
+  - name: Live Shard & Windows Download
+    url: https://tetra.falcontechnix.com/
+    about: Check live shard telemetry or download the latest Tetra.exe build

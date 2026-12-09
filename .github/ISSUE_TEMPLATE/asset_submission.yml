@@ -1,0 +1,38 @@
+name: 3D Model, 2D Art, or Audio Contribution
+description: Share custom .glb models, interiors, portraits, posters, or sound effects for Tetra
+title: "[Asset] "
+labels: ["help wanted"]
+body:
+  - type: dropdown
+    id: asset_type
+    attributes:
+      label: Asset Type
+      options:
+        - Tier 1 Distant Building Shell (.glb)
+        - Tier 2 Modular Walk-In Building / Hinged Door (.glb)
+        - Interior Furniture / VEGAB Prop (.glb)
+        - 2D Portrait / Poster / Icon (.png)
+        - Ambient / SFX Audio (.ogg or .wav)
+    validations:
+      required: true
+  - type: input
+    id: credit_name
+    attributes:
+      label: Credit Name & Link for CREDITS.md
+      placeholder: "Your handle + portfolio/link"
+    validations:
+      required: true
+  - type: checkboxes
+    id: license_check
+    attributes:
+      label: Licensing Confirmation
+      options:
+        - label: This is my original work (compatible with CC BY-NC 4.0) and does NOT copy any X-marked excluded reference images from jeffiot.net/tetra.
+          required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Model Notes & Link / Attachments
+      description: Include scale (1 unit = 1m), triangle count, and attach a .zip/.glb or Drive link.
+    validations:
+      required: true

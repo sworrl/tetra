@@ -1,0 +1,24 @@
+name: Lore Check or Game Design Proposal
+description: Spot-check Jeffiot canon, suggest survival loop changes, Saint perks, or Achronia mechanics
+title: "[Lore/Design] "
+labels: ["lore", "game-design"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Canon Lore Correction / Missing Landmark
+        - Timekeeping / Calendar / Schedules
+        - Survival Loop / Progression / Crafting
+        - Saints / Factions / Vaagi
+        - Vilhalmite / Achronia Mechanics
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details & Canon Reference
+      description: Cite jeffiot.net/tetra or Discord canon notes where helpful.
+    validations:
+      required: true

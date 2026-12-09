@@ -9,6 +9,22 @@ Live server and Windows download: [tetra.falcontechnix.com](https://tetra.falcon
 
 No ads, no pay-to-play, no microtransactions.
 
+## Help Wanted / Open Roles
+
+We are pushing toward a cohesive **playable alpha before January 1, 2027** and most open needs do not require Rust code:
+
+- **Open tasks board**: [Help Wanted Issues](https://github.com/sworrl/tetra/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
+- **Full contributor guide**: [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Milestone plan**: [ROADMAP.md](ROADMAP.md)
+- **3D / 2D / Audio spec**: [docs/ASSET-SPEC.md](docs/ASSET-SPEC.md)
+- **Lore & survival design questions**: [docs/LORE-AND-DESIGN.md](docs/LORE-AND-DESIGN.md)
+
+Top active needs right now:
+1. **3D Modelers**: Tier 1 low-poly building shells (skyline density) and Tier 2 modular walk-in houses with hinged doors and props in `.glb` (`1 unit = 1m`).
+2. **2D Artists & Audio Designers**: World posters (`VEGAB`/`MEGAB`/`TTV`), portraits, and core wind/Mörker/clunk-light/mining SFX.
+3. **Lore Checkers & Game Designers**: Canon accuracy audit against [jeffiot.net/tetra](https://jeffiot.net/tetra), Saint alignment perks, Achronia symptoms, and tightening the 20-minute survival loop.
+4. **Rust / Bevy Devs & Playtesters**: `.glb` scene loading, hinged door interaction, and breaking things on `Tetra.exe`.
+
 ## Current Features
 
 - **1:1 Apex-North Triangular World (`tetra-worldgen`)**: `6000m` face radius pointing north at `(0, +12000m)` and spanning `20.78 km` across the southern base. Multi-biome terrain shapes `The Peak`, `Asterholm`, `Molstadt`, `Lower Third`, the excavated `Fjellvik Spire` quarry and cableway, `VEGAB Rail`, `Breakthrough Pass`, and `Chasma` oil-rig mining compounds, ringed by `850m`-wide edge mountain ridges.
@@ -69,6 +85,7 @@ TETRA_PLAYER_NAME="Astrid Holm" cargo run -p tetra-client
 - `crates/tetra-server`: Axum WebSocket server, `10 Hz` simulation loop, `12s` industrial tick, SQLite WAL persistence, static WebUI hosting, `/api/status` public telemetry (`status.rs`), and private loopback admin listener (`TETRA_ADMIN_BIND`).
 - `crates/tetra-client`: Bevy `0.15.3` + `avian3d` + `bevy_egui` 3D desktop and WASM client, articulated humanoid rigs, live soft-body mesh deformation & collapsing building physics (`deform.rs`), reactive NPC portraits, and fog-of-war map UI.
 - `crates/tetra-admin`: Local desktop operator tool sealed with Windows DPAPI + Ed25519 signing over an isolated SSH tunnel.
+- `docs/`: [ASSET-SPEC.md](docs/ASSET-SPEC.md) and [LORE-AND-DESIGN.md](docs/LORE-AND-DESIGN.md) contributor specs (alongside [CONTRIBUTING.md](CONTRIBUTING.md) and [ROADMAP.md](ROADMAP.md)).
 - `web/`: Public landing page and live shard telemetry frontend (`index.html`, `assets/shard-status.js`, `assets/styles.css`).
 - `deploy/`: Systemd unit, Docker Compose, Caddyfile, and SteamPipe templates under `deploy/steam/` (pending Jeffiot's licensing sign-off).
 
