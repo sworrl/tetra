@@ -52,6 +52,23 @@ pub struct InteriorPieceTag {
     pub kind: InteriorPieceKind,
 }
 
+#[derive(Component)]
+pub struct HingedDoor {
+    pub open: bool,
+    pub angle: f32,
+    pub target_angle: f32,
+}
+
+pub fn animate_hinged_doors(time: Res<Time>, mut q_doors: Query<(&mut HingedDoor, &mut Transform)>) {
+    let dt = time.delta_secs();
+    for (mut door, mut tf) in &mut q_doors {
+        if (door.angle - door.target_angle).abs() > 0.002 {
+            door.angle += (door.target_angle - door.angle) * (dt * 9.0).min(1.0);
+            tf.rotation = Quat::from_rotation_y(door.angle);
+        }
+    }
+}
+
 #[derive(Resource, Default)]
 pub struct PendingPieceRemovals(pub Vec<(ChunkCoord, u32)>);
 
@@ -303,6 +320,7 @@ fn build_voxel_chunk_mesh(
     mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
     mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
     mesh.insert_indices(Indices::U32(buffer.indices));
+    let _ = mesh.generate_tangents();
     Some(mesh)
 }
 
@@ -589,6 +607,30 @@ fn spawn_interior_ground_floor(
                         Vec3::new(jamb_w, sz.y, sz.z + 0.04),
                         true,
                     );
+                    let door_w = (sz.x - jamb_w * 2.0 - 0.04).max(0.92);
+                    let door_h = 2.26;
+                    let pivot_x = -half_span + jamb_w * 0.5;
+                    let pivot_y = drop_y - sz.y * 0.5 + door_h * 0.5;
+                    p.spawn((
+                        HingedDoor {
+                            open: false,
+                            angle: 0.0,
+                            target_angle: 0.0,
+                        },
+                        Transform::from_xyz(pivot_x, pivot_y, 0.0),
+                        Visibility::default(),
+                    ))
+                    .with_children(|door_p| {
+                        spawn_building_box(
+                            door_p,
+                            assets.terracotta_mat.clone(),
+                            assets.unit_cube.clone(),
+                            Vec3::new(door_w * 0.5, 0.0, 0.0),
+                            Quat::IDENTITY,
+                            Vec3::new(door_w, door_h, 0.08),
+                            true,
+                        );
+                    });
                 });
             }
             InteriorPieceKind::WoodShelf | InteriorPieceKind::WorkTable | InteriorPieceKind::KitchenCounter => {
@@ -1954,6 +1996,37 @@ pub fn spawn_and_sync_macro_landmarks(
                             .with_scale(Vec3::new(1_200.0, mh, 1_200.0)),
                     ));
                 }
+
+                // 4) Municipal Bloom/Morker Countdown Clock Monoliths (Molstadt Plaza & Lower Third)
+                for &(cx, cz) in &[(0.0f32, 1_450.0f32), (0.0f32, -2_400.0f32)] {
+                    let cy = gen_res.0.sample_height(Face::Innangaard, cx, cz);
+                    let base = Vec3::new(cx, cy, cz);
+                    spawn_building_box(
+                        parent,
+                        assets.concrete_mat.clone(),
+                        assets.unit_cube.clone(),
+                        base + Vec3::new(0.0, 2.0, 0.0),
+                        Quat::IDENTITY,
+                        Vec3::new(1.15, 4.0, 1.15),
+                        true,
+                    );
+                    parent.spawn((
+                        Mesh3d(assets.unit_cube.clone()),
+                        MeshMaterial3d(assets.lantern_glow_mat.clone()),
+                        Transform::from_translation(base + Vec3::new(0.0, 3.25, 0.60))
+                            .with_scale(Vec3::new(0.86, 0.62, 0.08)),
+                    ));
+                    parent.spawn((
+                        PointLight {
+                            color: Color::srgb(0.96, 0.62, 0.24),
+                            intensity: 85_000.0,
+                            range: 18.0,
+                            shadows_enabled: false,
+                            ..default()
+                        },
+                        Transform::from_translation(base + Vec3::new(0.0, 3.3, 1.1)),
+                    ));
+                }
             });
     }
 
@@ -1977,7 +2050,9 @@ pub fn stream_chunks_and_water(
     player_state: Res<crate::LocalPlayerState>,
 ) {
     let center = player_state.sheet.pos.chunk_coord();
-    let wanted: HashSet<ChunkCoord> = center.neighbors_radius(3).into_iter().collect();
+    let radius = if cfg!(target_arch = "wasm32") { 2 } else { 3 };
+    let max_new = if cfg!(target_arch = "wasm32") { 2 } else { 4 };
+    let wanted: HashSet<ChunkCoord> = center.neighbors_radius(radius).into_iter().collect();
 
     // Unload chunks outside the active 7x7 grid
     let existing: Vec<ChunkCoord> = registry.loaded.keys().copied().collect();
@@ -2009,7 +2084,7 @@ pub fn stream_chunks_and_water(
         if already_loaded && !is_dirty {
             continue;
         }
-        if !is_dirty && new_builds >= 4 {
+        if !is_dirty && new_builds >= max_new {
             continue;
         }
         if !already_loaded {

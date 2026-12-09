@@ -1,6 +1,7 @@
 use avian3d::prelude::*;
 use bevy::input::mouse::MouseWheel;
 use bevy::prelude::*;
+use bevy_tnua::prelude::*;
 use tetra_core::{
     sample_tetra_gravity, try_cross_face_seam, ActivityLevel, BlueprintTarget, ChunkCoord,
     ChunkDelta, ChunkEdit, ClientMsg, Face, ItemKind, StructureKind, VoxelOp, WorldPos,
@@ -37,6 +38,11 @@ pub struct MovementState {
     pub lantern_on: bool,
     pub active_slot: u8,
     pub swing_anim: f32,
+    pub desired_vel: Vec3,
+    pub desired_forward: Option<Dir3>,
+    pub float_height: f32,
+    pub wants_jump: bool,
+    pub step_distance: f32,
 }
 
 impl Default for MovementState {
@@ -49,6 +55,11 @@ impl Default for MovementState {
             lantern_on: true,
             active_slot: 0,
             swing_anim: 0.0,
+            desired_vel: Vec3::ZERO,
+            desired_forward: None,
+            float_height: 1.05,
+            wants_jump: false,
+            step_distance: 0.0,
         }
     }
 }
@@ -126,6 +137,10 @@ pub enum InteractKind {
         entity: Entity,
         item: ItemKind,
     },
+    HingedDoor {
+        entity: Entity,
+        open: bool,
+    },
     LooseDeformable {
         entity: Entity,
         label: &'static str,
@@ -196,14 +211,13 @@ pub fn player_physics_control(
     cam_cfg: Res<crate::camera::GameCamera>,
     ctrl: Res<crate::camera::ControlSettings>,
     ui_block: Res<crate::ui::UiInputCaptured>,
-    gen_res: Res<crate::WorldGenRes>,
-    chunks: Res<crate::terrain::ChunkRegistry>,
     mut movement: ResMut<MovementState>,
     mut build_mode: ResMut<BuildModeState>,
     mut jump_cd: ResMut<JumpCooldown>,
     mut net: NonSendMut<crate::net::NetClient>,
     mut player_state: ResMut<crate::LocalPlayerState>,
     mut logs: ResMut<crate::ui::TerminalLog>,
+    mut ev_audio: EventWriter<crate::audio::AudioEvent>,
     mut q_player: Query<(&mut Transform, &mut LinearVelocity), With<crate::LocalPlayerMarker>>,
 ) {
     let dt = time.delta_secs();
@@ -219,8 +233,9 @@ pub fn player_physics_control(
         || !player_state.sheet.metabolism.alive
         || ui_block.keyboard
     {
-        vel.x *= 0.82;
-        vel.z *= 0.82;
+        movement.desired_vel = Vec3::ZERO;
+        movement.wants_jump = false;
+        movement.float_height = 1.05;
         player_state.activity = ActivityLevel::Resting;
         movement.sprinting = false;
         wheel.clear();
@@ -331,74 +346,66 @@ pub fn player_physics_control(
     };
     let max_speed = movement.base_speed() * enc.speed_mult() * slope_penalty;
 
-    if wants_move {
+    let mut desired = if wants_move {
         let dir = wish.normalize();
-        let target_x = dir.x * max_speed;
-        let target_z = dir.z * max_speed;
-        let accel = (dt * 14.0).min(1.0);
-        vel.x += (target_x - vel.x) * accel;
-        vel.z += (target_z - vel.z) * accel;
         player_state.activity = if movement.sprinting || movement.pace_level >= 3 {
             ActivityLevel::Exerting
         } else {
             ActivityLevel::Walking
         };
+        dir * max_speed
     } else {
-        let decel = (dt * 12.0).min(1.0);
-        vel.x *= 1.0 - decel;
-        vel.z *= 1.0 - decel;
         player_state.activity = ActivityLevel::Resting;
-    }
+        Vec3::ZERO
+    };
 
-    let ops = crate::terrain::collect_nearby_voxel_ops(
-        &chunks.deltas,
-        player_state.sheet.pos.face,
-        tf.translation.x,
-        tf.translation.z,
-    );
-    let (foot_sdf, _) = sample_world_sdf(
-        &gen_res.0,
-        player_state.sheet.pos.face,
-        tf.translation.x,
-        tf.translation.y - 0.92,
-        tf.translation.z,
-        &ops,
-    );
-    let near_ground = foot_sdf > -0.15 && foot_sdf < 0.42;
-
-    if jump_cd.0 <= 0.0 && near_ground {
-        if vel.y > 0.0 {
-            vel.y = 0.0;
-        }
-        if wants_move && foot_sdf > 0.04 {
-            vel.y = vel.y.min(-1.5);
-        }
+    // Core-gravity pullback along Olympus Mons edge ridges outside the Breakthrough Pass
+    if !g.in_breach_seam && g.ridge_factor > 0.78 {
+        let push = (g.ridge_factor - 0.78) * 18.0;
+        desired.x += g.pullback_xz.0 * push;
+        desired.z += g.pullback_xz.1 * push;
     }
 
     let body_yaw = (-cam_cfg.yaw.sin()).atan2(-cam_cfg.yaw.cos());
     player_state.sheet.yaw = body_yaw;
-    tf.rotation = Quat::from_rotation_y(body_yaw);
+    let face_vec = Vec3::new(-body_yaw.sin(), 0.0, -body_yaw.cos());
+    movement.desired_forward = Dir3::new(face_vec).ok();
+    movement.desired_vel = Vec3::new(desired.x, 0.0, desired.z);
+    movement.float_height = match movement.stance {
+        Stance::Standing => 1.05,
+        Stance::Crouching => 0.74,
+        Stance::Prone => 0.50,
+    };
 
-    if keys.just_pressed(KeyCode::Space) {
-        if movement.stance != Stance::Standing {
-            movement.stance = Stance::Standing;
-        } else if jump_cd.0 <= 0.0 && (near_ground || vel.y.abs() < 1.3) {
-            vel.y = 6.0;
-            jump_cd.0 = 0.45;
+    if keys.just_pressed(KeyCode::Space) && movement.stance != Stance::Standing {
+        movement.stance = Stance::Standing;
+        movement.wants_jump = false;
+    } else {
+        let want_jump = keys.pressed(KeyCode::Space) && movement.stance == Stance::Standing;
+        if want_jump && !movement.wants_jump && jump_cd.0 <= 0.0 {
+            ev_audio.send(crate::audio::AudioEvent(crate::audio::AudioKind::JumpThud));
+            jump_cd.0 = 0.35;
         }
+        movement.wants_jump = want_jump;
     }
 
-    // Core-gravity pullback along Olympus Mons edge ridges outside the Breakthrough Pass
-    if !g.in_breach_seam && g.ridge_factor > 0.78 {
-        let push = (g.ridge_factor - 0.78) * 65.0;
-        vel.x += g.pullback_xz.0 * push;
-        vel.z += g.pullback_xz.1 * push;
+    // Footstep stride cadence when grounded
+    let horiz_speed = Vec2::new(vel.x, vel.z).length();
+    if horiz_speed > 0.7 && vel.y.abs() < 1.6 {
+        movement.step_distance += horiz_speed * dt;
+        let stride = if movement.sprinting { 1.45 } else { 1.75 };
+        if movement.step_distance >= stride {
+            movement.step_distance = 0.0;
+            ev_audio.send(crate::audio::AudioEvent(crate::audio::AudioKind::Footstep));
+        }
+    } else {
+        movement.step_distance = 0.4;
     }
 
     let cur_world = WorldPos::new(
         player_state.sheet.pos.face,
         tf.translation.x,
-        tf.translation.y - 0.92,
+        tf.translation.y - 0.96,
         tf.translation.z,
     );
 
@@ -420,6 +427,40 @@ pub fn player_physics_control(
         net.send(&ClientMsg::Move {
             pos: player_state.sheet.pos,
             yaw: player_state.sheet.yaw,
+        });
+    }
+}
+
+/// Feeds `bevy-tnua` floating-capsule spring controller inside `TnuaUserControlsSystemSet`.
+pub fn drive_tnua_controller(
+    movement: Res<MovementState>,
+    mut q_ctrl: Query<&mut TnuaController, With<crate::LocalPlayerMarker>>,
+) {
+    let Ok(mut controller) = q_ctrl.get_single_mut() else {
+        return;
+    };
+    controller.basis(TnuaBuiltinWalk {
+        desired_velocity: movement.desired_vel,
+        desired_forward: movement.desired_forward,
+        float_height: movement.float_height,
+        cling_distance: 0.48,
+        spring_strength: 520.0,
+        spring_dampening: 1.15,
+        acceleration: 44.0,
+        air_acceleration: 15.0,
+        coyote_time: 0.16,
+        free_fall_extra_gravity: 24.0,
+        max_slope: 52.0_f32.to_radians(),
+        ..default()
+    });
+    if movement.wants_jump {
+        controller.action(TnuaBuiltinJump {
+            height: 1.45,
+            takeoff_extra_gravity: 20.0,
+            fall_extra_gravity: 22.0,
+            shorten_extra_gravity: 36.0,
+            input_buffer_time: 0.14,
+            ..default()
         });
     }
 }
@@ -463,7 +504,7 @@ pub fn enforce_solid_terrain_integrity(
                     pen_pt = Vec3::new(tf.translation.x, py, tf.translation.z);
                 }
             }
-            if max_pen > 0.35 {
+            if max_pen > 0.55 {
                 let n = Vec3::from_array(sample_sdf_gradient(
                     &gen_res.0, face, pen_pt.x, pen_pt.y, pen_pt.z, &ops,
                 ));
@@ -483,7 +524,7 @@ pub fn enforce_solid_terrain_integrity(
         }
 
         player_state.sheet.pos.x = tf.translation.x;
-        player_state.sheet.pos.y = tf.translation.y - 0.92;
+        player_state.sheet.pos.y = tf.translation.y - 0.96;
         player_state.sheet.pos.z = tf.translation.z;
     }
 
@@ -728,6 +769,7 @@ pub fn scan_interact_target(
     gen_res: Res<crate::WorldGenRes>,
     chunks: Res<crate::terrain::ChunkRegistry>,
     q_pieces: Query<(Entity, &GlobalTransform, &crate::terrain::InteriorPieceTag)>,
+    q_doors: Query<(Entity, &GlobalTransform, &crate::terrain::HingedDoor)>,
     q_loose: Query<
         (Entity, &GlobalTransform, &crate::deform::DeformableBody),
         Without<crate::terrain::InteriorPieceTag>,
@@ -974,6 +1016,33 @@ pub fn scan_interact_target(
         }
     }
 
+    // 3b-ii) Scan hinged doors on DoorFrames
+    for (ent, gtf, door) in &q_doors {
+        let door_center = gtf.translation() + gtf.rotation() * Vec3::new(0.60, 0.0, 0.0);
+        let to = door_center - eye;
+        let dist = to.length();
+        if dist > 3.1 || dist < 0.2 {
+            continue;
+        }
+        let align = look.dot(to / dist);
+        if align < 0.65 {
+            continue;
+        }
+        let score = dist - align * 1.65;
+        if score < best_score {
+            best_score = score;
+            target.kind = Some(InteractKind::HingedDoor {
+                entity: ent,
+                open: door.open,
+            });
+            target.prompt = if door.open {
+                "[F] Close Door".into()
+            } else {
+                "[F] Open Door".into()
+            };
+        }
+    }
+
     // 3c) Scan loose physical crates, tossed items & collapsed rubble bays
     for (ent, gtf, body) in &q_loose {
         let to = gtf.translation() - eye;
@@ -1033,6 +1102,10 @@ pub struct InteractGate<'w> {
 #[derive(bevy::ecs::system::SystemParam)]
 pub struct DeformToolCtx<'w, 's> {
     pub meshes: ResMut<'w, Assets<Mesh>>,
+    pub shake: ResMut<'w, crate::camera::CameraShake>,
+    pub ev_vfx: EventWriter<'w, crate::vfx::VfxBurstEvent>,
+    pub ev_audio: EventWriter<'w, crate::audio::AudioEvent>,
+    pub q_doors: Query<'w, 's, &'static mut crate::terrain::HingedDoor>,
     pub q_deform: Query<
         'w,
         's,
@@ -1297,6 +1370,21 @@ pub fn handle_contextual_interact(
                     }
                     return;
                 }
+                InteractKind::HingedDoor { entity, .. } => {
+                    if let Ok(mut door) = deform_ctx.q_doors.get_mut(*entity) {
+                        door.open = !door.open;
+                        door.target_angle = if door.open { 1.65 } else { 0.0 };
+                        deform_ctx
+                            .ev_audio
+                            .send(crate::audio::AudioEvent(crate::audio::AudioKind::DoorCreak));
+                        logs.push(if door.open {
+                            "Opened door.".into()
+                        } else {
+                            "Closed door.".into()
+                        });
+                    }
+                    return;
+                }
                 InteractKind::LooseDeformable { .. } | InteractKind::DigGround => {
                     movement.swing_anim = 1.0;
                 }
@@ -1402,6 +1490,9 @@ pub fn handle_contextual_interact(
                         let (broke, msg) = crate::deform::strike_deformable_entity(
                             &mut commands,
                             &mut deform_ctx.meshes,
+                            &mut deform_ctx.shake,
+                            &mut deform_ctx.ev_vfx,
+                            &mut deform_ctx.ev_audio,
                             entity,
                             hit_pt,
                             look,
@@ -1432,6 +1523,16 @@ pub fn handle_contextual_interact(
                     };
                     let face = player_state.sheet.pos.face;
                     let cc = ChunkCoord::from_world(face, op.x, op.z);
+                    deform_ctx
+                        .ev_audio
+                        .send(crate::audio::AudioEvent(crate::audio::AudioKind::ToolHit));
+                    deform_ctx.ev_vfx.send(crate::vfx::VfxBurstEvent {
+                        pos: pt,
+                        normal: Vec3::Y,
+                        kind: crate::vfx::VfxKind::Dust,
+                        count: 7,
+                    });
+                    deform_ctx.shake.add_trauma(0.14);
 
                     if net.connected {
                         net.send(&ClientMsg::VoxelEdit { coord: cc, op });

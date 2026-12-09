@@ -138,9 +138,77 @@ fn value_noise(x: f32, y: f32, seed: u32) -> f32 {
     ab + (cd - ab) * uy
 }
 
-fn make_weathered_texture(base: [u8; 3], contrast: f32, streak_y: bool, seed: u32) -> Image {
+fn linear_texture_from_bytes(size: usize, data: Vec<u8>) -> Image {
+    let mut img = Image::new(
+        Extent3d {
+            width: size as u32,
+            height: size as u32,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        data,
+        TextureFormat::Rgba8Unorm,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    img.sampler = ImageSampler::linear();
+    img
+}
+
+fn build_normal_and_roughness_from_height(
+    heights: &[f32],
+    size: usize,
+    strength: f32,
+) -> (Image, Image) {
+    let mut norm_bytes = vec![0u8; size * size * 4];
+    let mut mr_bytes = vec![0u8; size * size * 4];
+
+    for y in 0..size {
+        let ym = (y + size - 1) % size;
+        let yp = (y + 1) % size;
+        for x in 0..size {
+            let xm = (x + size - 1) % size;
+            let xp = (x + 1) % size;
+            let h_l = heights[y * size + xm];
+            let h_r = heights[y * size + xp];
+            let h_u = heights[ym * size + x];
+            let h_d = heights[yp * size + x];
+            let h_c = heights[y * size + x];
+
+            let dx = (h_l - h_r) * strength;
+            let dy = (h_u - h_d) * strength;
+            let n = Vec3::new(dx, dy, 1.0).normalize_or_zero();
+
+            let idx = (y * size + x) * 4;
+            norm_bytes[idx] = ((n.x * 0.5 + 0.5).clamp(0.0, 1.0) * 255.0) as u8;
+            norm_bytes[idx + 1] = ((n.y * 0.5 + 0.5).clamp(0.0, 1.0) * 255.0) as u8;
+            norm_bytes[idx + 2] = ((n.z * 0.5 + 0.5).clamp(0.0, 1.0) * 255.0) as u8;
+            norm_bytes[idx + 3] = 255;
+
+            // glTF / Bevy MetallicRoughness: G = roughness multiplier, B = metallic multiplier
+            let rough = (0.90 + (0.5 - h_c) * 0.22).clamp(0.62, 1.0);
+            mr_bytes[idx] = 255;
+            mr_bytes[idx + 1] = (rough * 255.0) as u8;
+            mr_bytes[idx + 2] = 255;
+            mr_bytes[idx + 3] = 255;
+        }
+    }
+
+    (
+        linear_texture_from_bytes(size, norm_bytes),
+        linear_texture_from_bytes(size, mr_bytes),
+    )
+}
+
+fn make_weathered_pbr(
+    base: [u8; 3],
+    contrast: f32,
+    streak_y: bool,
+    bump_strength: f32,
+    seed: u32,
+) -> (Image, Image, Image) {
     let size = 128usize;
     let mut data = vec![0u8; size * size * 4];
+    let mut heights = vec![0.5f32; size * size];
     for y in 0..size {
         for x in 0..size {
             let fx = x as f32;
@@ -151,10 +219,10 @@ fn make_weathered_texture(base: [u8; 3], contrast: f32, streak_y: bool, seed: u3
             let n2 = value_noise(fx * scale_x * 2.7, fy * scale_y * 2.7, seed ^ 0x55a1);
             let micro = hash2d(x as i32, y as i32, seed ^ 0x91e3);
 
-            let fbm = (n1 * 0.55 + n2 * 0.30 + micro * 0.15) - 0.5;
-            let delta = fbm * contrast;
+            let h = (n1 * 0.55 + n2 * 0.30 + micro * 0.15).clamp(0.0, 1.0);
+            heights[y * size + x] = h;
+            let delta = (h - 0.5) * contrast;
 
-            // Subtle worn seam/edge grime without harsh pixel grid
             let edge = ((fx / size as f32 - 0.5).abs().max((fy / size as f32 - 0.5).abs()) * 2.0)
                 .powf(4.0);
             let grime = 1.0 - edge * 0.14;
@@ -170,7 +238,7 @@ fn make_weathered_texture(base: [u8; 3], contrast: f32, streak_y: bool, seed: u3
             data[idx + 3] = 255;
         }
     }
-    let mut img = Image::new(
+    let mut albedo = Image::new(
         Extent3d {
             width: size as u32,
             height: size as u32,
@@ -181,21 +249,23 @@ fn make_weathered_texture(base: [u8; 3], contrast: f32, streak_y: bool, seed: u3
         TextureFormat::Rgba8UnormSrgb,
         RenderAssetUsages::RENDER_WORLD,
     );
-    img.sampler = ImageSampler::linear();
-    img
+    albedo.sampler = ImageSampler::linear();
+    let (norm, mr) = build_normal_and_roughness_from_height(&heights, size, bump_strength);
+    (albedo, norm, mr)
 }
 
-/// Procedural multi-story masonry/concrete facade texture with recessed windows & sill trims.
-fn make_facade_texture(
+/// Procedural multi-story masonry/concrete facade texture with recessed windows, normal depth & roughness.
+fn make_facade_pbr(
     wall: [u8; 3],
     window: [u8; 3],
     trim: [u8; 3],
     cols: usize,
     rows: usize,
     seed: u32,
-) -> Image {
+) -> (Image, Image, Image) {
     let size = 128usize;
     let mut data = vec![0u8; size * size * 4];
+    let mut heights = vec![0.55f32; size * size];
     let cell_w = (size / cols.max(1)).max(8);
     let cell_h = (size / rows.max(1)).max(8);
 
@@ -205,8 +275,8 @@ fn make_facade_texture(
         for x in 0..size {
             let rx = x % cell_w;
             let col_idx = x / cell_w;
-            let noise =
-                (value_noise(x as f32 * 0.16, y as f32 * 0.16, seed) - 0.5) * 18.0;
+            let n = value_noise(x as f32 * 0.16, y as f32 * 0.16, seed) - 0.5;
+            let noise = n * 18.0;
 
             let margin_x = cell_w / 4;
             let margin_y = cell_h / 4;
@@ -215,28 +285,38 @@ fn make_facade_texture(
             let on_sill = in_win_x && (ry == cell_h - margin_y || ry + 1 == margin_y);
             let on_band = ry == 0 || ry == 1;
 
-            let base = if in_win_x && in_win_y {
+            let (base, h) = if in_win_x && in_win_y {
                 let pane_hash = hash2d(col_idx as i32, row_idx as i32, seed ^ 0x4b1d);
                 let shimmer = if pane_hash > 0.72 { 18.0 } else { -8.0 };
-                [
-                    (window[0] as f32 + shimmer).clamp(0.0, 255.0) as u8,
-                    (window[1] as f32 + shimmer).clamp(0.0, 255.0) as u8,
-                    (window[2] as f32 + shimmer).clamp(0.0, 255.0) as u8,
-                ]
+                (
+                    [
+                        (window[0] as f32 + shimmer).clamp(0.0, 255.0) as u8,
+                        (window[1] as f32 + shimmer).clamp(0.0, 255.0) as u8,
+                        (window[2] as f32 + shimmer).clamp(0.0, 255.0) as u8,
+                    ],
+                    0.18,
+                )
             } else if on_sill || on_band {
-                [
-                    (trim[0] as f32 + noise * 0.5).clamp(0.0, 255.0) as u8,
-                    (trim[1] as f32 + noise * 0.5).clamp(0.0, 255.0) as u8,
-                    (trim[2] as f32 + noise * 0.5).clamp(0.0, 255.0) as u8,
-                ]
+                (
+                    [
+                        (trim[0] as f32 + noise * 0.5).clamp(0.0, 255.0) as u8,
+                        (trim[1] as f32 + noise * 0.5).clamp(0.0, 255.0) as u8,
+                        (trim[2] as f32 + noise * 0.5).clamp(0.0, 255.0) as u8,
+                    ],
+                    0.82 + n * 0.1,
+                )
             } else {
-                [
-                    (wall[0] as f32 + noise).clamp(0.0, 255.0) as u8,
-                    (wall[1] as f32 + noise).clamp(0.0, 255.0) as u8,
-                    (wall[2] as f32 + noise).clamp(0.0, 255.0) as u8,
-                ]
+                (
+                    [
+                        (wall[0] as f32 + noise).clamp(0.0, 255.0) as u8,
+                        (wall[1] as f32 + noise).clamp(0.0, 255.0) as u8,
+                        (wall[2] as f32 + noise).clamp(0.0, 255.0) as u8,
+                    ],
+                    0.56 + n * 0.18,
+                )
             };
 
+            heights[y * size + x] = h.clamp(0.0, 1.0);
             let idx = (y * size + x) * 4;
             data[idx] = base[0];
             data[idx + 1] = base[1];
@@ -245,7 +325,7 @@ fn make_facade_texture(
         }
     }
 
-    let mut img = Image::new(
+    let mut albedo = Image::new(
         Extent3d {
             width: size as u32,
             height: size as u32,
@@ -256,8 +336,9 @@ fn make_facade_texture(
         TextureFormat::Rgba8UnormSrgb,
         RenderAssetUsages::RENDER_WORLD,
     );
-    img.sampler = ImageSampler::linear();
-    img
+    albedo.sampler = ImageSampler::linear();
+    let (norm, mr) = build_normal_and_roughness_from_height(&heights, size, 3.4);
+    (albedo, norm, mr)
 }
 
 fn load_embedded_image(bytes: &[u8], ext: &str) -> Image {
@@ -293,29 +374,45 @@ pub fn init_model_assets(
         "png",
     ));
 
-    let ground_tex = images.add(make_weathered_texture([236, 234, 228], 24.0, false, 11));
-    let wood_tex = images.add(make_weathered_texture([66, 54, 42], 24.0, true, 22));
-    let tin_tex = images.add(make_weathered_texture([78, 80, 82], 30.0, true, 33));
-    let conc_tex = images.add(make_weathered_texture([92, 90, 86], 26.0, false, 44));
-    let foliage_tex = images.add(make_weathered_texture([34, 44, 28], 22.0, false, 55));
-    let rock_tex = images.add(make_weathered_texture([46, 47, 50], 28.0, false, 66));
-    let plaster_tex = images.add(make_weathered_texture([158, 148, 134], 22.0, false, 77));
-    let terracotta_tex = images.add(make_weathered_texture([118, 66, 52], 24.0, true, 88));
-    let vegab_tex = images.add(make_weathered_texture([138, 108, 48], 26.0, true, 99));
-    let ochre_fac_tex = images.add(make_facade_texture([176, 142, 96], [28, 34, 42], [134, 108, 76], 4, 4, 111));
-    let sage_fac_tex = images.add(make_facade_texture([124, 140, 126], [30, 36, 40], [98, 112, 100], 4, 4, 222));
-    let rose_fac_tex = images.add(make_facade_texture([164, 116, 102], [28, 32, 40], [130, 92, 82], 3, 4, 333));
-    let brutal_fac_tex = images.add(make_facade_texture([108, 110, 114], [22, 26, 32], [82, 84, 88], 4, 5, 444));
-    let aster_fac_tex = images.add(make_facade_texture([214, 212, 206], [42, 58, 72], [176, 174, 168], 4, 4, 555));
-    let asphalt_tex = images.add(make_weathered_texture([58, 58, 62], 18.0, false, 666));
+    let mut pbr_mat = |pbr: (Image, Image, Image), metallic: f32, roughness: f32, reflectance: f32| {
+        let a = images.add(pbr.0);
+        let n = images.add(pbr.1);
+        let mr = images.add(pbr.2);
+        materials.add(StandardMaterial {
+            base_color: Color::WHITE,
+            base_color_texture: Some(a),
+            normal_map_texture: Some(n),
+            metallic_roughness_texture: Some(mr),
+            metallic,
+            perceptual_roughness: roughness,
+            reflectance,
+            ..default()
+        })
+    };
 
-    let ground_mat = materials.add(StandardMaterial {
+    let ground_mat = pbr_mat(make_weathered_pbr([236, 234, 228], 24.0, false, 3.2, 11), 0.0, 0.94, 0.16);
+    let rust_tin_mat = pbr_mat(make_weathered_pbr([78, 80, 82], 30.0, true, 3.8, 33), 0.44, 0.66, 0.45);
+    let timber_mat = pbr_mat(make_weathered_pbr([66, 54, 42], 24.0, true, 3.0, 22), 0.0, 0.92, 0.25);
+    let concrete_mat = pbr_mat(make_weathered_pbr([92, 90, 86], 26.0, false, 3.4, 44), 0.0, 0.92, 0.25);
+    let rock_mat = pbr_mat(make_weathered_pbr([46, 47, 50], 28.0, false, 4.2, 66), 0.04, 0.88, 0.30);
+    let plaster_mat = pbr_mat(make_weathered_pbr([158, 148, 134], 22.0, false, 2.8, 77), 0.0, 0.90, 0.28);
+    let terracotta_mat = pbr_mat(make_weathered_pbr([118, 66, 52], 24.0, true, 3.4, 88), 0.0, 0.88, 0.28);
+    let vegab_steel_mat = pbr_mat(make_weathered_pbr([138, 108, 48], 26.0, true, 3.6, 99), 0.52, 0.60, 0.55);
+    let euro_ochre_mat = pbr_mat(make_facade_pbr([176, 142, 96], [28, 34, 42], [134, 108, 76], 4, 4, 111), 0.05, 0.88, 0.35);
+    let euro_sage_mat = pbr_mat(make_facade_pbr([124, 140, 126], [30, 36, 40], [98, 112, 100], 4, 4, 222), 0.05, 0.88, 0.35);
+    let euro_rose_mat = pbr_mat(make_facade_pbr([164, 116, 102], [28, 32, 40], [130, 92, 82], 3, 4, 333), 0.05, 0.88, 0.35);
+    let brutalist_facade_mat = pbr_mat(make_facade_pbr([108, 110, 114], [22, 26, 32], [82, 84, 88], 4, 5, 444), 0.08, 0.92, 0.30);
+    let asterholm_marble_mat = pbr_mat(make_facade_pbr([214, 212, 206], [42, 58, 72], [176, 174, 168], 4, 4, 555), 0.14, 0.44, 0.58);
+    let asphalt_mat = pbr_mat(make_weathered_pbr([58, 58, 62], 18.0, false, 3.1, 666), 0.0, 0.90, 0.25);
+    drop(pbr_mat);
+    let foliage_tex = images.add(make_weathered_pbr([34, 44, 28], 22.0, false, 2.2, 55).0);
+    let foliage_mat = materials.add(StandardMaterial {
         base_color: Color::WHITE,
-        base_color_texture: Some(ground_tex),
+        base_color_texture: Some(foliage_tex),
         perceptual_roughness: 0.94,
-        reflectance: 0.14,
         ..default()
     });
+
     let water_mat = materials.add(StandardMaterial {
         base_color: Color::srgba(0.04, 0.08, 0.10, 0.94),
         perceptual_roughness: 0.05,
@@ -375,87 +472,6 @@ pub fn init_model_assets(
         perceptual_roughness: 0.58,
         ..default()
     });
-    let rust_tin_mat = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        base_color_texture: Some(tin_tex),
-        metallic: 0.42,
-        perceptual_roughness: 0.68,
-        ..default()
-    });
-    let timber_mat = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        base_color_texture: Some(wood_tex),
-        perceptual_roughness: 0.92,
-        ..default()
-    });
-    let concrete_mat = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        base_color_texture: Some(conc_tex),
-        perceptual_roughness: 0.93,
-        ..default()
-    });
-    let foliage_mat = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        base_color_texture: Some(foliage_tex),
-        perceptual_roughness: 0.94,
-        ..default()
-    });
-    let rock_mat = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        base_color_texture: Some(rock_tex),
-        perceptual_roughness: 0.88,
-        ..default()
-    });
-    let plaster_mat = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        base_color_texture: Some(plaster_tex),
-        perceptual_roughness: 0.90,
-        ..default()
-    });
-    let terracotta_mat = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        base_color_texture: Some(terracotta_tex),
-        perceptual_roughness: 0.88,
-        ..default()
-    });
-    let vegab_steel_mat = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        base_color_texture: Some(vegab_tex),
-        metallic: 0.48,
-        perceptual_roughness: 0.62,
-        ..default()
-    });
-    let euro_ochre_mat = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        base_color_texture: Some(ochre_fac_tex),
-        perceptual_roughness: 0.88,
-        ..default()
-    });
-    let euro_sage_mat = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        base_color_texture: Some(sage_fac_tex),
-        perceptual_roughness: 0.88,
-        ..default()
-    });
-    let euro_rose_mat = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        base_color_texture: Some(rose_fac_tex),
-        perceptual_roughness: 0.88,
-        ..default()
-    });
-    let brutalist_facade_mat = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        base_color_texture: Some(brutal_fac_tex),
-        perceptual_roughness: 0.94,
-        ..default()
-    });
-    let asterholm_marble_mat = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        base_color_texture: Some(aster_fac_tex),
-        perceptual_roughness: 0.42,
-        reflectance: 0.55,
-        ..default()
-    });
     let glass_curtain_mat = materials.add(StandardMaterial {
         base_color: Color::srgba(0.14, 0.24, 0.32, 0.88),
         metallic: 0.52,
@@ -473,12 +489,6 @@ pub fn init_model_assets(
         base_color: Color::srgb(0.92, 0.18, 0.16),
         emissive: LinearRgba::new(2.8, 0.25, 0.20, 1.0),
         perceptual_roughness: 0.3,
-        ..default()
-    });
-    let asphalt_mat = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        base_color_texture: Some(asphalt_tex),
-        perceptual_roughness: 0.92,
         ..default()
     });
     let blueprint_ok_mat = materials.add(StandardMaterial {
@@ -532,7 +542,7 @@ pub fn init_model_assets(
         unlit: true,
         ..default()
     });
-    let cypress_tex = images.add(make_weathered_texture([26, 46, 24], 20.0, true, 777));
+    let cypress_tex = images.add(make_weathered_pbr([26, 46, 24], 20.0, true, 2.5, 777).0);
     let cypress_mat = materials.add(StandardMaterial {
         base_color: Color::WHITE,
         base_color_texture: Some(cypress_tex),

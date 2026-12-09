@@ -131,6 +131,25 @@ impl TetraClock {
         }
     }
 
+    /// Countdown hours remaining until the next season shift (Bloom 8,760h -> 0, Morker 17,520h -> 0).
+    pub fn hours_until_season_shift(&self) -> u32 {
+        let day = self.day_of_year();
+        let frac_hour = (self.time_of_day() * 24.0).floor().clamp(0.0, 23.0) as u32;
+        match self.season() {
+            Season::Bloom => {
+                let total = self.config.bloom_days * 24;
+                let elapsed = day.min(self.config.bloom_days) * 24 + frac_hour;
+                total.saturating_sub(elapsed)
+            }
+            Season::Morker => {
+                let total = self.config.morker_days * 24;
+                let morker_day = day.saturating_sub(self.config.bloom_days).min(self.config.morker_days);
+                let elapsed = morker_day * 24 + frac_hour;
+                total.saturating_sub(elapsed)
+            }
+        }
+    }
+
     pub fn holiday(&self) -> Holiday {
         let d = self.day_of_year();
         let b = self.config.bloom_days;

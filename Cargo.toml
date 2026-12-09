@@ -31,7 +31,7 @@ eframe = "0.31"
 ureq = { version = "2", default-features = false, features = ["json"] }
 uuid = { version = "1.11", features = ["v4", "serde", "js"] }
 getrandom = { version = "0.2", features = ["js"] }
-bevy = "0.15.3"
+bevy = { version = "0.15.3", features = ["wav"] }
 avian3d = { version = "0.2.1", default-features = false, features = ["3d", "f32", "parry-f32", "collider-from-mesh"] }
 bevy_egui = "0.33.0"
 ewebsock = "0.8.0"
@@ -44,3 +44,10 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 toml = "0.8"
 tokio-tungstenite = "0.30"
+
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

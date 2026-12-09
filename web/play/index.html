@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tetra | Play Live Shard (WebGL2)</title>
+  <meta name="description" content="Play Tetra directly in your browser (WebGL2 + WebAssembly) connected to the live multiplayer shard." />
+  <meta name="theme-color" content="#c28d42" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="stylesheet" href="/play/play.css" />
+  <script type="module" src="/play/play.js" defer></script>
+</head>
+<body>
+  <div id="topbar">
+    <a class="top-link" href="/">&larr; Shard Dashboard</a>
+    <span class="top-sep">|</span>
+    <span id="play-net-pill" class="top-pill">Loading WASM...</span>
+    <span class="top-hint">Click viewport to lock mouse &amp; enable audio &middot; Esc to unlock</span>
+  </div>
+
+  <div id="stage">
+    <div id="loading-overlay">
+      <div class="loading-box">
+        <h1>T E T R A</h1>
+        <p id="loading-status">Checking WebGL2 &amp; downloading WebAssembly client...</p>
+        <div class="loading-bar-bg">
+          <div id="loading-bar-fill" class="loading-bar-fill"></div>
+        </div>
+        <p class="loading-controls">
+          WASD Move &middot; Shift Sprint &middot; Space Jump &middot; C Crouch &middot; F Interact / Door &middot; V Dismantle &middot; LMB Smash / Dig &middot; Tab BCU &middot; M Map
+        </p>
+        <a class="loading-fallback" href="/downloads/Tetra.exe" download>Or download native Windows Tetra.exe</a>
+      </div>
+    </div>
+
+    <canvas id="tetra-canvas" tabindex="0"></canvas>
+  </div>
+</body>
+</html>

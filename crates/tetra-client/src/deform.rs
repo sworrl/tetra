@@ -121,6 +121,7 @@ pub fn build_deformable_box_mesh(size: Vec3, subdiv: u32) -> Mesh {
     mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, normals);
     mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
     mesh.insert_indices(Indices::U32(indices));
+    let _ = mesh.generate_tangents();
     mesh
 }
 
@@ -148,6 +149,7 @@ pub fn recompute_mesh_normals(mesh: &mut Mesh) {
         .map(|v| v.normalize_or_zero().to_array())
         .collect();
     mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, out_norms);
+    let _ = mesh.generate_tangents();
 }
 
 /// Applies BeamNG-style localized soft-body inward crush, lateral Poisson bulge, and masonry jaggedness.
@@ -210,6 +212,9 @@ pub fn sync_building_structural_integrity(
     gen_res: Res<crate::WorldGenRes>,
     chunks: Res<crate::terrain::ChunkRegistry>,
     mut logs: ResMut<crate::ui::TerminalLog>,
+    mut shake: ResMut<crate::camera::CameraShake>,
+    mut ev_vfx: EventWriter<crate::vfx::VfxBurstEvent>,
+    mut ev_audio: EventWriter<crate::audio::AudioEvent>,
     q_pieces: Query<&RigidBody, With<crate::terrain::InteriorPieceTag>>,
     mut q_roots: Query<(Entity, &GlobalTransform, &mut BuildingStructuralRoot)>,
     mut q_upper: Query<(
@@ -287,6 +292,14 @@ pub fn sync_building_structural_integrity(
         if let Some(light_ent) = root.interior_light.take() {
             commands.entity(light_ent).despawn_recursive();
         }
+        shake.add_trauma(0.75);
+        ev_audio.send(crate::audio::AudioEvent(crate::audio::AudioKind::CollapseRumble));
+        ev_vfx.send(crate::vfx::VfxBurstEvent {
+            pos: root.origin + Vec3::Y * 1.8,
+            normal: Vec3::Y,
+            kind: crate::vfx::VfxKind::CollapseCloud,
+            count: 18,
+        });
         logs.push("STRUCTURAL COLLAPSE! Supports failed; building coming down.".into());
 
         let tilt_ax = Vec3::from_array(status.tilt_axis).normalize_or_zero();
@@ -345,6 +358,9 @@ pub fn process_deformable_impacts(
     mut commands: Commands,
     mut collisions: EventReader<CollisionStarted>,
     mut meshes: ResMut<Assets<Mesh>>,
+    mut shake: ResMut<crate::camera::CameraShake>,
+    mut ev_vfx: EventWriter<crate::vfx::VfxBurstEvent>,
+    mut ev_audio: EventWriter<crate::audio::AudioEvent>,
     mut q_bodies: Query<(
         &GlobalTransform,
         &Mesh3d,
@@ -391,6 +407,19 @@ pub fn process_deformable_impacts(
                 body.dent_count += 1;
             }
             body.integrity -= (speed * 0.08).clamp(0.12, 0.55);
+            shake.add_trauma((speed * 0.035).clamp(0.06, 0.35));
+            ev_audio.send(crate::audio::AudioEvent(crate::audio::AudioKind::ToolHit));
+            let vfx_kind = match body.material {
+                StructMaterial::Timber => crate::vfx::VfxKind::WoodSplinter,
+                StructMaterial::Steel | StructMaterial::ScrapSheet => crate::vfx::VfxKind::Spark,
+                _ => crate::vfx::VfxKind::ConcreteDebris,
+            };
+            ev_vfx.send(crate::vfx::VfxBurstEvent {
+                pos: gtf.translation(),
+                normal: world_hit_dir,
+                kind: vfx_kind,
+                count: 6,
+            });
 
             if body.integrity <= 0.0 && body.fracturable && body.size.max_element() > 0.65 {
                 let base_pos = gtf.translation();
@@ -465,6 +494,9 @@ pub fn spawn_rubble_shards(
 pub fn strike_deformable_entity(
     commands: &mut Commands,
     meshes: &mut Assets<Mesh>,
+    shake: &mut crate::camera::CameraShake,
+    ev_vfx: &mut EventWriter<crate::vfx::VfxBurstEvent>,
+    ev_audio: &mut EventWriter<crate::audio::AudioEvent>,
     target: Entity,
     world_hit: Vec3,
     hit_dir: Vec3,
@@ -485,6 +517,20 @@ pub fn strike_deformable_entity(
         body.dent_count += 1;
     }
 
+    let vfx_kind = match body.material {
+        StructMaterial::Timber => crate::vfx::VfxKind::WoodSplinter,
+        StructMaterial::Steel | StructMaterial::ScrapSheet => crate::vfx::VfxKind::Spark,
+        _ => crate::vfx::VfxKind::ConcreteDebris,
+    };
+    ev_vfx.send(crate::vfx::VfxBurstEvent {
+        pos: world_hit,
+        normal: -hit_dir,
+        kind: vfx_kind,
+        count: 8,
+    });
+    ev_audio.send(crate::audio::AudioEvent(crate::audio::AudioKind::ToolHit));
+    shake.add_trauma(0.24);
+
     let damage = match body.material {
         StructMaterial::Glass => 1.0,
         StructMaterial::Timber | StructMaterial::ScrapSheet => 0.45,
@@ -494,6 +540,14 @@ pub fn strike_deformable_entity(
     body.integrity -= damage;
 
     if body.integrity <= 0.0 {
+        shake.add_trauma(0.42);
+        ev_audio.send(crate::audio::AudioEvent(crate::audio::AudioKind::Deconstruct));
+        ev_vfx.send(crate::vfx::VfxBurstEvent {
+            pos: gtf.translation(),
+            normal: Vec3::Y,
+            kind: crate::vfx::VfxKind::Dust,
+            count: 10,
+        });
         if is_static {
             // Knock wall / furniture / section loose into live tumbling physics debris
             let w_pos = gtf.translation();

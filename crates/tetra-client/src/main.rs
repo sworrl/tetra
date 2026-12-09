@@ -1,3 +1,5 @@
+mod assets_ext;
+mod audio;
 mod camera;
 mod deform;
 mod faces;
@@ -7,10 +9,13 @@ mod net;
 mod physics;
 mod terrain;
 mod ui;
+mod vfx;
 
 use avian3d::prelude::*;
 use bevy::prelude::*;
 use bevy_egui::EguiPlugin;
+use bevy_tnua::prelude::*;
+use bevy_tnua_avian3d::*;
 use std::collections::HashMap;
 use tetra_core::{
     ActivityLevel, CharacterSheet, ItemKind, NpcSnapshot, PlayerSnapshot, Season, StructureKind,
@@ -80,6 +85,7 @@ fn setup_scene(mut commands: Commands) {
         },
         Transform::from_xyz(10.0, 6.0, 10.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
+    lighting::attach_common_camera_effects(&mut cam);
     #[cfg(not(target_arch = "wasm32"))]
     lighting::attach_native_camera_effects(&mut cam);
 
@@ -91,6 +97,7 @@ fn setup_scene(mut commands: Commands) {
             color: Color::srgb(0.86, 0.88, 0.90),
             ..default()
         },
+        lighting::build_sun_cascade_config(),
         Transform::from_xyz(45.0, 28.0, 25.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
     #[cfg(not(target_arch = "wasm32"))]
@@ -109,8 +116,10 @@ fn spawn_local_player(
             LocalPlayerMarker,
             RigidBody::Dynamic,
             Collider::capsule(0.32, 1.15),
+            TnuaController::default(),
+            TnuaAvian3dSensorShape(Collider::cylinder(0.28, 0.0)),
             LockedAxes::ROTATION_LOCKED,
-            Friction::new(0.2),
+            Friction::new(0.0),
             Restitution::new(0.0),
             LinearVelocity::default(),
             Transform::from_xyz(p.x, p.y + 1.2, p.z),
@@ -497,8 +506,12 @@ fn main() {
             ..default()
         }),
         PhysicsPlugins::default(),
+        TnuaControllerPlugin::new(PhysicsSchedule),
+        TnuaAvian3dPlugin::new(PhysicsSchedule),
         EguiPlugin,
     ))
+    .add_event::<vfx::VfxBurstEvent>()
+    .add_event::<audio::AudioEvent>()
     .insert_resource(ClearColor(Color::srgb(0.24, 0.26, 0.28)))
     .insert_resource(AmbientLight {
         color: Color::srgb(0.42, 0.44, 0.46),
@@ -526,6 +539,8 @@ fn main() {
     .insert_resource(camera::ControlSettings::default())
     .insert_resource(camera::CursorLocked::default())
     .insert_resource(camera::GameCamera::default())
+    .insert_resource(camera::CameraShake::default())
+    .insert_resource(audio::AudioUnlocked::default())
     .insert_resource(physics::MovementState::default())
     .insert_resource(physics::BuildModeState::default())
     .insert_resource(physics::InteractTarget::default())
@@ -547,11 +562,17 @@ fn main() {
         Startup,
         (
             models::init_model_assets,
+            audio::init_audio_bank,
+            assets_ext::init_community_asset_catalog,
             setup_scene,
             lighting::spawn_weather_particles.after(models::init_model_assets),
             physics::spawn_blueprint_ghost.after(models::init_model_assets),
             spawn_local_player.after(models::init_model_assets),
         ),
+    )
+    .add_systems(
+        PhysicsSchedule,
+        physics::drive_tnua_controller.in_set(TnuaUserControlsSystemSet),
     )
     .add_systems(
         Update,
@@ -566,6 +587,11 @@ fn main() {
             physics::scan_interact_target.after(physics::update_build_ghost),
             physics::handle_contextual_interact.after(physics::scan_interact_target),
             physics::toss_physics_flare.after(ui::render_ui),
+        ),
+    )
+    .add_systems(
+        Update,
+        (
             physics::tick_physics_flares,
             offline_metabolism_step,
             terrain::stream_chunks_and_water.after(physics::handle_contextual_interact),
@@ -582,12 +608,17 @@ fn main() {
         (
             terrain::spawn_and_sync_macro_landmarks,
             terrain::apply_pending_piece_removals,
+            terrain::animate_hinged_doors,
             lighting::sync_clunk_lights,
             physics::enforce_humanoid_separation.after(physics::player_physics_control),
             physics::handle_physical_toss.after(ui::render_ui),
             deform::sync_building_structural_integrity,
             deform::process_deformable_impacts,
             deform::tick_debris_lifetimes,
+            vfx::spawn_vfx_bursts,
+            vfx::tick_vfx_particles,
+            audio::unlock_and_tick_ambient_audio,
+            audio::play_audio_events,
             models::sync_local_player_appearance,
             chart_explored_ground,
         ),

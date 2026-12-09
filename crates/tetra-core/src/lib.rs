@@ -35,6 +35,7 @@ mod tests {
         assert_eq!(clock.day_of_year(), 0);
         assert_eq!(clock.season(), Season::Bloom);
         assert_eq!(clock.holiday(), Holiday::SigurdagFest);
+        assert_eq!(clock.hours_until_season_shift(), 8760 - 6);
         assert!(!clock.clunk_lights_on());
 
         let real_secs_for_365_sim_days = (365.0 * SIM_SECONDS_PER_DAY) / 3.0;
@@ -42,6 +43,7 @@ mod tests {
         assert_eq!(clock.day_of_year(), 365);
         assert_eq!(clock.season(), Season::Morker);
         assert_eq!(clock.holiday(), Holiday::SamhainNacht);
+        assert_eq!(clock.hours_until_season_shift(), 17520 - 6);
         assert!(clock.clunk_lights_on());
     }
 

@@ -1,8 +1,31 @@
+use avian3d::prelude::{SpatialQuery, SpatialQueryFilter};
 use bevy::input::mouse::{MouseMotion, MouseWheel};
 use bevy::prelude::*;
 use bevy::window::{CursorGrabMode, PrimaryWindow};
 use tetra_core::sample_tetra_gravity;
 use tetra_worldgen::sample_world_sdf;
+
+#[derive(Resource, Default)]
+pub struct CameraShake {
+    pub trauma: f32,
+    pub smoothed_pos: Option<Vec3>,
+}
+
+#[derive(bevy::ecs::system::SystemParam)]
+pub struct CameraReadCtx<'w> {
+    pub screen: Res<'w, crate::ui::ScreenState>,
+    pub ui_block: Res<'w, crate::ui::UiInputCaptured>,
+    pub cursor_locked: Res<'w, CursorLocked>,
+    pub ctrl: Res<'w, ControlSettings>,
+    pub movement: Res<'w, crate::physics::MovementState>,
+    pub build_mode: Res<'w, crate::physics::BuildModeState>,
+}
+
+impl CameraShake {
+    pub fn add_trauma(&mut self, amount: f32) {
+        self.trauma = (self.trauma + amount).clamp(0.0, 1.0);
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CameraMode {
@@ -105,22 +128,20 @@ pub fn update_camera(
     mouse_buttons: Res<ButtonInput<MouseButton>>,
     mut mouse_motion: EventReader<MouseMotion>,
     mut wheel: EventReader<MouseWheel>,
-    screen: Res<crate::ui::ScreenState>,
-    ui_block: Res<crate::ui::UiInputCaptured>,
-    cursor_locked: Res<CursorLocked>,
-    ctrl: Res<ControlSettings>,
-    movement: Res<crate::physics::MovementState>,
-    build_mode: Res<crate::physics::BuildModeState>,
+    ctx: CameraReadCtx,
     chunks: Res<crate::terrain::ChunkRegistry>,
+    spatial_query: SpatialQuery,
+    mut shake: ResMut<CameraShake>,
     mut cam_cfg: ResMut<GameCamera>,
     mut q_cam: Query<(&mut Transform, &mut Projection), With<Camera3d>>,
+    q_player_ent: Query<Entity, With<crate::LocalPlayerMarker>>,
     player_state: Res<crate::LocalPlayerState>,
     gen_res: Res<crate::WorldGenRes>,
 ) {
     let dt = time.delta_secs();
 
     if matches!(
-        *screen,
+        *ctx.screen,
         crate::ui::ScreenState::Title | crate::ui::ScreenState::Intake
     ) {
         mouse_motion.clear();
@@ -144,7 +165,7 @@ pub fn update_camera(
         return;
     }
 
-    if *screen != crate::ui::ScreenState::Playing || ui_block.keyboard {
+    if *ctx.screen != crate::ui::ScreenState::Playing || ctx.ui_block.keyboard {
         mouse_motion.clear();
         wheel.clear();
     } else {
@@ -155,24 +176,24 @@ pub fn update_camera(
             };
         }
 
-        if cursor_locked.0 {
+        if ctx.cursor_locked.0 {
             let mut dx = 0.0f32;
             let mut dy = 0.0f32;
             for ev in mouse_motion.read() {
                 dx += ev.delta.x;
                 dy += ev.delta.y;
             }
-            let y_sign = if ctrl.invert_y { 1.0 } else { -1.0 };
+            let y_sign = if ctx.ctrl.invert_y { 1.0 } else { -1.0 };
             if keys.pressed(KeyCode::AltLeft) {
                 cam_cfg.freelook_yaw =
-                    (cam_cfg.freelook_yaw - dx * ctrl.mouse_sensitivity).clamp(-1.85, 1.85);
+                    (cam_cfg.freelook_yaw - dx * ctx.ctrl.mouse_sensitivity).clamp(-1.85, 1.85);
                 cam_cfg.freelook_pitch = (cam_cfg.freelook_pitch
-                    + dy * ctrl.mouse_sensitivity * y_sign)
+                    + dy * ctx.ctrl.mouse_sensitivity * y_sign)
                     .clamp(-1.15, 1.15);
             } else {
-                cam_cfg.yaw -= dx * ctrl.mouse_sensitivity;
+                cam_cfg.yaw -= dx * ctx.ctrl.mouse_sensitivity;
                 cam_cfg.pitch =
-                    (cam_cfg.pitch + dy * ctrl.mouse_sensitivity * y_sign).clamp(-1.28, 1.25);
+                    (cam_cfg.pitch + dy * ctx.ctrl.mouse_sensitivity * y_sign).clamp(-1.28, 1.25);
             }
         } else {
             mouse_motion.clear();
@@ -194,8 +215,8 @@ pub fn update_camera(
         cam_cfg.lean += (target_lean - cam_cfg.lean) * (dt * 10.0).min(1.0);
 
         let target_focus = if mouse_buttons.pressed(MouseButton::Right)
-            && cursor_locked.0
-            && !build_mode.active
+            && ctx.cursor_locked.0
+            && !ctx.build_mode.active
         {
             1.0
         } else {
@@ -206,7 +227,7 @@ pub fn update_camera(
 
     wheel.clear();
 
-    let target_eye_h = match movement.stance {
+    let target_eye_h = match ctx.movement.stance {
         crate::physics::Stance::Standing => 1.62,
         crate::physics::Stance::Crouching => 1.08,
         crate::physics::Stance::Prone => 0.42,
@@ -236,26 +257,71 @@ pub fn update_camera(
 
     if let Ok((mut tf, mut proj)) = q_cam.get_single_mut() {
         if let Projection::Perspective(ref mut persp) = *proj {
-            let base_fov = ctrl.fov_deg.clamp(55.0, 100.0).to_radians();
+            let base_fov = ctx.ctrl.fov_deg.clamp(55.0, 100.0).to_radians();
             let zoom_fov = 46.0_f32.to_radians();
             persp.fov = base_fov + (zoom_fov - base_fov) * cam_cfg.focus_zoom;
         }
 
-        let target_pos = match cam_cfg.mode {
+        let desired_pos = match cam_cfg.mode {
             CameraMode::FirstPerson => eye,
             CameraMode::ThirdPerson => {
                 let raw = eye + cam_right * cam_cfg.shoulder_offset - look_dir * cam_cfg.distance;
-                let ops = crate::terrain::collect_nearby_voxel_ops(&chunks.deltas, p.face, raw.x, raw.z);
-                let (sdf_cam, _) = sample_world_sdf(&gen_res.0, p.face, raw.x, raw.y, raw.z, &ops);
+                let mut collided = raw;
+                let arm_vec = raw - eye;
+                let arm_len = arm_vec.length();
+                if arm_len > 0.25 {
+                    if let Ok(arm_dir) = Dir3::new(arm_vec / arm_len) {
+                        let filter = if let Ok(p_ent) = q_player_ent.get_single() {
+                            SpatialQueryFilter::from_excluded_entities([p_ent])
+                        } else {
+                            SpatialQueryFilter::default()
+                        };
+                        if let Some(hit) = spatial_query.cast_ray(eye, arm_dir, arm_len, true, &filter) {
+                            let safe_d = (hit.distance - 0.28).clamp(0.45, arm_len);
+                            collided = eye + *arm_dir * safe_d;
+                        }
+                    }
+                }
+                let ops =
+                    crate::terrain::collect_nearby_voxel_ops(&chunks.deltas, p.face, collided.x, collided.z);
+                let (sdf_cam, _) =
+                    sample_world_sdf(&gen_res.0, p.face, collided.x, collided.y, collided.z, &ops);
                 if sdf_cam < 0.35 {
-                    raw + Vec3::Y * (0.35 - sdf_cam)
+                    collided + Vec3::Y * (0.35 - sdf_cam)
                 } else {
-                    raw
+                    collided
                 }
             }
         };
 
-        tf.translation = target_pos;
+        let target_pos = if matches!(cam_cfg.mode, CameraMode::ThirdPerson) {
+            let prev = shake.smoothed_pos.unwrap_or(desired_pos);
+            let next = if prev.distance_squared(desired_pos) > 36.0 {
+                desired_pos
+            } else {
+                prev.lerp(desired_pos, (dt * 22.0).clamp(0.15, 1.0))
+            };
+            shake.smoothed_pos = Some(next);
+            next
+        } else {
+            shake.smoothed_pos = Some(desired_pos);
+            desired_pos
+        };
+
+        shake.trauma = (shake.trauma - dt * 2.4).max(0.0);
+        let shake_amp = shake.trauma * shake.trauma * 0.14;
+        let t_sec = time.elapsed_secs();
+        let shake_off = if shake_amp > 0.0005 {
+            Vec3::new(
+                (t_sec * 47.0).sin() * shake_amp,
+                (t_sec * 61.0).cos() * shake_amp * 0.8,
+                (t_sec * 39.0).sin() * shake_amp,
+            )
+        } else {
+            Vec3::ZERO
+        };
+
+        tf.translation = target_pos + shake_off;
         tf.look_at(target_pos + look_dir * 8.0, world_up);
         tf.rotate_local_z(-cam_cfg.lean * 0.095);
     }

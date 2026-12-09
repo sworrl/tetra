@@ -13,3 +13,5 @@ tmp/
 Thumbs.db
 *.log
 docs/discord-thread-notes.md
+.tools/
+web/play/pkg/

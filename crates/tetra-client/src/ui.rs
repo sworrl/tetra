@@ -1015,12 +1015,13 @@ fn render_hud_minimal(
             a.horizontal(|r| {
                 r.label(
                     egui::RichText::new(format!(
-                        "{}  {:03.0}  |  {}  D{}  {}  |  {:.0}m edge",
+                        "{}  {:03.0}  |  {}  D{}  {} ({}h)  |  {:.0}m edge",
                         cardinal,
                         heading_deg,
                         s.pos.face.display_name(),
                         world_state.clock.day_of_year() + 1,
                         world_state.clock.season().label(),
+                        world_state.clock.hours_until_season_shift(),
                         g.dist_to_edge_m.max(0.0)
                     ))
                     .size(12.0)

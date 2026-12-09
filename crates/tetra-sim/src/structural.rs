@@ -238,7 +238,14 @@ impl StructuralTruss {
                 let vb = self.nodes[beam.b].vel;
                 let rel_v = [vb[0] - va[0], vb[1] - va[1], vb[2] - va[2]];
                 let axial_v = rel_v[0] * dir[0] + rel_v[1] * dir[1] + rel_v[2] * dir[2];
-                let spring_f = beam.stiffness * (dist - beam.current_rest_len) + beam.damping * axial_v;
+                // Rigs-of-Rods style compressive buckling: columns lose 65% axial stiffness past 85% compressive yield
+                let eff_stiffness = if strain < -beam.yield_strain * 0.85 {
+                    beam.stiffness * 0.35
+                } else {
+                    beam.stiffness
+                };
+                let spring_f =
+                    eff_stiffness * (dist - beam.current_rest_len) + beam.damping * axial_v;
 
                 let f = [dir[0] * spring_f, dir[1] * spring_f, dir[2] * spring_f];
                 forces[beam.a][0] += f[0];
@@ -284,6 +291,27 @@ impl StructuralTruss {
                 node.vel[0] += impulse[0] * falloff * inv_m;
                 node.vel[1] += impulse[1] * falloff * inv_m;
                 node.vel[2] += impulse[2] * falloff * inv_m;
+            }
+        }
+    }
+
+    pub fn apply_shockwave_impulse(&mut self, center: [f32; 3], radius: f32, magnitude: f32) {
+        let r = radius.max(0.1);
+        let r2 = r * r;
+        for node in &mut self.nodes {
+            if node.grounded {
+                continue;
+            }
+            let dx = node.pos[0] - center[0];
+            let dy = node.pos[1] - center[1];
+            let dz = node.pos[2] - center[2];
+            let d2 = dx * dx + dy * dy + dz * dz;
+            if d2 <= r2 {
+                let d = d2.sqrt().max(0.05);
+                let falloff = (1.0 - d / r) * magnitude / node.mass;
+                node.vel[0] += (dx / d) * falloff;
+                node.vel[1] += (dy / d + 0.35) * falloff;
+                node.vel[2] += (dz / d) * falloff;
             }
         }
     }

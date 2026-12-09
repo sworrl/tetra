@@ -19,6 +19,8 @@ serde_json.workspace = true
 uuid.workspace = true
 bevy.workspace = true
 avian3d.workspace = true
+bevy-tnua = "0.23.0"
+bevy-tnua-avian3d = "0.4.0"
 bevy_egui.workspace = true
 ewebsock.workspace = true
 
@@ -28,7 +30,7 @@ ewebsock = { version = "0.8.0", features = ["tls"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-bevy = { version = "0.15.3", features = ["webgl2"] }
+bevy = { version = "0.15.3", features = ["webgl2", "wav"] }
 getrandom.workspace = true
 wasm-bindgen = "0.2"
 web-sys = { version = "0.3", features = ["Window", "Location", "Storage"] }
