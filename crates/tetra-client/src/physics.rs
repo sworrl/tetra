@@ -218,13 +218,16 @@ pub fn player_physics_control(
     mut player_state: ResMut<crate::LocalPlayerState>,
     mut logs: ResMut<crate::ui::TerminalLog>,
     mut ev_audio: EventWriter<crate::audio::AudioEvent>,
-    mut q_player: Query<(&mut Transform, &mut LinearVelocity), With<crate::LocalPlayerMarker>>,
+    mut q_player: Query<
+        (&mut Transform, &mut Position, &mut Rotation, &mut LinearVelocity),
+        With<crate::LocalPlayerMarker>,
+    >,
 ) {
     let dt = time.delta_secs();
     movement.swing_anim = (movement.swing_anim - dt * 3.8).max(0.0);
     jump_cd.0 = (jump_cd.0 - dt).max(0.0);
 
-    let Ok((mut tf, mut vel)) = q_player.get_single_mut() else {
+    let Ok((mut tf, mut phys_pos, mut phys_rot, mut vel)) = q_player.get_single_mut() else {
         wheel.clear();
         return;
     };
@@ -368,8 +371,10 @@ pub fn player_physics_control(
 
     let body_yaw = (-cam_cfg.yaw.sin()).atan2(-cam_cfg.yaw.cos());
     player_state.sheet.yaw = body_yaw;
-    let face_vec = Vec3::new(-body_yaw.sin(), 0.0, -body_yaw.cos());
-    movement.desired_forward = Dir3::new(face_vec).ok();
+    let body_rot = Quat::from_rotation_y(body_yaw);
+    tf.rotation = body_rot;
+    phys_rot.0 = body_rot;
+    movement.desired_forward = None;
     movement.desired_vel = Vec3::new(desired.x, 0.0, desired.z);
     movement.float_height = match movement.stance {
         Stance::Standing => 1.05,
@@ -411,7 +416,9 @@ pub fn player_physics_control(
 
     if let Some(crossed) = try_cross_face_seam(cur_world) {
         player_state.sheet.pos = crossed;
-        tf.translation = Vec3::new(crossed.x, crossed.y + 1.4, crossed.z);
+        let next = Vec3::new(crossed.x, crossed.y + 1.4, crossed.z);
+        tf.translation = next;
+        phys_pos.0 = next;
         vel.0 = Vec3::ZERO;
         logs.push(format!(
             "Crossed Breakthrough Seam onto {}.",
@@ -472,7 +479,10 @@ pub fn enforce_solid_terrain_integrity(
     gen_res: Res<crate::WorldGenRes>,
     chunks: Res<crate::terrain::ChunkRegistry>,
     mut player_state: ResMut<crate::LocalPlayerState>,
-    mut q_player: Query<(&mut Transform, &mut LinearVelocity), With<crate::LocalPlayerMarker>>,
+    mut q_player: Query<
+        (&mut Transform, &mut Position, &mut LinearVelocity),
+        With<crate::LocalPlayerMarker>,
+    >,
     mut q_flares: Query<
         (&mut Transform, &mut LinearVelocity),
         (With<PhysicsFlare>, Without<crate::LocalPlayerMarker>),
@@ -483,7 +493,7 @@ pub fn enforce_solid_terrain_integrity(
     }
 
     let face = player_state.sheet.pos.face;
-    if let Ok((mut tf, mut vel)) = q_player.get_single_mut() {
+    if let Ok((mut tf, mut phys_pos, mut vel)) = q_player.get_single_mut() {
         let ops = crate::terrain::collect_nearby_voxel_ops(
             &chunks.deltas,
             face,
@@ -514,6 +524,7 @@ pub fn enforce_solid_terrain_integrity(
                 } else {
                     tf.translation += n * push;
                 }
+                phys_pos.0 = tf.translation;
                 let vn = vel.0.dot(n);
                 if vn < 0.0 {
                     vel.0 -= n * vn;

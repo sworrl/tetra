@@ -13,6 +13,7 @@ mod vfx;
 
 use avian3d::prelude::*;
 use bevy::prelude::*;
+use bevy::transform::TransformSystem;
 use bevy_egui::EguiPlugin;
 use bevy_tnua::prelude::*;
 use bevy_tnua_avian3d::*;
@@ -580,8 +581,11 @@ fn main() {
             net::poll_network,
             ui::render_ui,
             camera::manage_cursor_lock.after(ui::render_ui),
+            camera::update_camera_input.after(camera::manage_cursor_lock),
             physics::sync_tetra_gravity,
-            physics::player_physics_control.after(ui::render_ui),
+            physics::player_physics_control
+                .after(ui::render_ui)
+                .after(camera::update_camera_input),
             physics::enforce_solid_terrain_integrity.after(physics::player_physics_control),
             physics::update_build_ghost.after(physics::enforce_solid_terrain_integrity),
             physics::scan_interact_target.after(physics::update_build_ghost),
@@ -599,9 +603,14 @@ fn main() {
             sync_npcs,
             models::animate_npc_rigs.after(sync_npcs),
             models::animate_player_rig.after(physics::player_physics_control),
-            camera::update_camera.after(camera::manage_cursor_lock),
             lighting::update_lighting_and_weather,
         ),
+    )
+    .add_systems(
+        PostUpdate,
+        camera::sync_camera_transform
+            .after(PhysicsSet::Sync)
+            .before(TransformSystem::TransformPropagate),
     )
     .add_systems(
         Update,

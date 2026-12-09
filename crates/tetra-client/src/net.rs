@@ -304,7 +304,14 @@ pub fn poll_network(
     mut logs: ResMut<crate::ui::TerminalLog>,
     mut banner: ResMut<crate::ui::IntroBanner>,
     mut ui: ResMut<crate::ui::UiState>,
-    mut q_player_tf: Query<&mut Transform, With<crate::LocalPlayerMarker>>,
+    mut q_player_tf: Query<
+        (
+            &mut Transform,
+            &mut avian3d::prelude::Position,
+            &mut avian3d::prelude::LinearVelocity,
+        ),
+        With<crate::LocalPlayerMarker>,
+    >,
 ) {
     let mut events = Vec::new();
     if let Some(ref rx) = net.receiver {
@@ -379,7 +386,14 @@ fn handle_server_msg(
     logs: &mut crate::ui::TerminalLog,
     banner: &mut crate::ui::IntroBanner,
     ui: &mut crate::ui::UiState,
-    q_player_tf: &mut Query<&mut Transform, With<crate::LocalPlayerMarker>>,
+    q_player_tf: &mut Query<
+        (
+            &mut Transform,
+            &mut avian3d::prelude::Position,
+            &mut avian3d::prelude::LinearVelocity,
+        ),
+        With<crate::LocalPlayerMarker>,
+    >,
 ) {
     match msg {
         ServerMsg::Welcome {
@@ -400,8 +414,11 @@ fn handle_server_msg(
                 world_state.npcs = npcs;
             }
             player_state.sheet = character.clone();
-            if let Ok(mut tf) = q_player_tf.get_single_mut() {
-                tf.translation = Vec3::new(character.pos.x, character.pos.y + 1.2, character.pos.z);
+            if let Ok((mut tf, mut phys_pos, mut vel)) = q_player_tf.get_single_mut() {
+                let spawn_pos = Vec3::new(character.pos.x, character.pos.y + 1.2, character.pos.z);
+                tf.translation = spawn_pos;
+                phys_pos.0 = spawn_pos;
+                vel.0 = Vec3::ZERO;
             }
             banner.trigger(
                 character.name.clone(),

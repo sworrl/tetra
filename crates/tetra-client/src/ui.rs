@@ -160,7 +160,16 @@ pub struct UiScreenBundle<'w, 's> {
     pub interact_target: Res<'w, crate::physics::InteractTarget>,
     pub gen_res: Res<'w, crate::WorldGenRes>,
     pub offline_npcs: ResMut<'w, crate::OfflineNpcs>,
-    pub q_player_tf: Query<'w, 's, &'static mut Transform, With<crate::LocalPlayerMarker>>,
+    pub q_player_tf: Query<
+        'w,
+        's,
+        (
+            &'static mut Transform,
+            &'static mut avian3d::prelude::Position,
+            &'static mut avian3d::prelude::LinearVelocity,
+        ),
+        With<crate::LocalPlayerMarker>,
+    >,
 }
 
 fn disengage_active_npc(
@@ -368,7 +377,7 @@ fn spawn_local_character(
     world_state: &crate::ClientWorldState,
     player_state: &mut crate::LocalPlayerState,
     gen_res: &crate::WorldGenRes,
-    q_player_tf: &mut Query<&mut Transform, With<crate::LocalPlayerMarker>>,
+    q_player_tf: &mut Query<(&mut Transform, &mut avian3d::prelude::Position, &mut avian3d::prelude::LinearVelocity), With<crate::LocalPlayerMarker>>,
     logs: &mut TerminalLog,
     banner: &mut IntroBanner,
     screen: &mut ScreenState,
@@ -386,8 +395,11 @@ fn spawn_local_character(
     );
     rolled.appearance = profile.appearance.clone();
     player_state.sheet = rolled.clone();
-    if let Ok(mut tf) = q_player_tf.get_single_mut() {
-        tf.translation = Vec3::new(rolled.pos.x, rolled.pos.y + 1.2, rolled.pos.z);
+    if let Ok((mut tf, mut phys_pos, mut vel)) = q_player_tf.get_single_mut() {
+        let next = Vec3::new(rolled.pos.x, rolled.pos.y + 1.2, rolled.pos.z);
+        tf.translation = next;
+        phys_pos.0 = next;
+        vel.0 = Vec3::ZERO;
     }
 
     if live {
@@ -424,7 +436,7 @@ fn render_title_screen(
     world_state: &crate::ClientWorldState,
     player_state: &mut crate::LocalPlayerState,
     gen_res: &crate::WorldGenRes,
-    q_player_tf: &mut Query<&mut Transform, With<crate::LocalPlayerMarker>>,
+    q_player_tf: &mut Query<(&mut Transform, &mut avian3d::prelude::Position, &mut avian3d::prelude::LinearVelocity), With<crate::LocalPlayerMarker>>,
     logs: &mut TerminalLog,
     banner: &mut IntroBanner,
     ctrl: &mut crate::camera::ControlSettings,
@@ -691,7 +703,7 @@ fn render_intake_screen(
     world_state: &crate::ClientWorldState,
     player_state: &mut crate::LocalPlayerState,
     gen_res: &crate::WorldGenRes,
-    q_player_tf: &mut Query<&mut Transform, With<crate::LocalPlayerMarker>>,
+    q_player_tf: &mut Query<(&mut Transform, &mut avian3d::prelude::Position, &mut avian3d::prelude::LinearVelocity), With<crate::LocalPlayerMarker>>,
     logs: &mut TerminalLog,
     banner: &mut IntroBanner,
 ) {
@@ -1230,7 +1242,7 @@ fn render_bcu_overlay(
     gfx: &mut crate::lighting::GraphicsSettings,
     build_mode: &mut crate::physics::BuildModeState,
     gen_res: &crate::WorldGenRes,
-    q_player_tf: &mut Query<&mut Transform, With<crate::LocalPlayerMarker>>,
+    q_player_tf: &mut Query<(&mut Transform, &mut avian3d::prelude::Position, &mut avian3d::prelude::LinearVelocity), With<crate::LocalPlayerMarker>>,
 ) {
     let mut open = ui.panel_open;
     let mut close_now = false;
@@ -1470,8 +1482,11 @@ fn render_bcu_overlay(
                             let sx = breach_seam_edge_x(0.0) - 85.0;
                             let sy = gen_res.0.sample_ground_height(Face::Innangaard, sx, 0.0) + 1.5;
                             player_state.sheet.pos = WorldPos::new(Face::Innangaard, sx, sy, 0.0);
-                            if let Ok(mut tf) = q_player_tf.get_single_mut() {
-                                tf.translation = Vec3::new(sx, sy + 1.0, 0.0);
+                            if let Ok((mut tf, mut phys_pos, mut vel)) = q_player_tf.get_single_mut() {
+                                let next = Vec3::new(sx, sy + 1.0, 0.0);
+                                tf.translation = next;
+                                phys_pos.0 = next;
+                                vel.0 = Vec3::ZERO;
                             }
                             logs.push("Jumped near Innangaard-Chasma Seam.".into());
                         }
@@ -1991,7 +2006,7 @@ fn render_death_modal(
     world_state: &crate::ClientWorldState,
     player_state: &mut crate::LocalPlayerState,
     gen_res: &crate::WorldGenRes,
-    q_player_tf: &mut Query<&mut Transform, With<crate::LocalPlayerMarker>>,
+    q_player_tf: &mut Query<(&mut Transform, &mut avian3d::prelude::Position, &mut avian3d::prelude::LinearVelocity), With<crate::LocalPlayerMarker>>,
     logs: &mut TerminalLog,
     banner: &mut IntroBanner,
 ) {
@@ -2039,8 +2054,11 @@ fn render_death_modal(
                     );
                     rolled.appearance = profile.appearance.clone();
                     player_state.sheet = rolled.clone();
-                    if let Ok(mut tf) = q_player_tf.get_single_mut() {
-                        tf.translation = Vec3::new(rolled.pos.x, rolled.pos.y + 1.2, rolled.pos.z);
+                    if let Ok((mut tf, mut phys_pos, mut vel)) = q_player_tf.get_single_mut() {
+                        let next = Vec3::new(rolled.pos.x, rolled.pos.y + 1.2, rolled.pos.z);
+                        tf.translation = next;
+                        phys_pos.0 = next;
+                        vel.0 = Vec3::ZERO;
                     }
                     banner.trigger(
                         rolled.name.clone(),

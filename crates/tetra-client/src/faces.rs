@@ -252,7 +252,7 @@ pub fn make_3d_face_texture(recipe: &FaceRecipe) -> Image {
     let mut data = vec![0u8; size * size * 4];
 
     for y in 0..size {
-        let ny = y as f32 / size as f32;
+        let ny = 1.0 - (y as f32 / (size - 1) as f32);
         for x in 0..size {
             let nx = x as f32 / size as f32;
             let dx = nx - 0.5;
