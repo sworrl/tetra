@@ -14,7 +14,7 @@
   <div id="topbar">
     <a class="top-link" href="/">&larr; Shard Dashboard</a>
     <span class="top-sep">|</span>
-    <span id="play-net-pill" class="top-pill">Loading WASM...</span>
+    <span id="play-net-pill" class="top-pill">Checking browser capabilities...</span>
     <span class="top-hint">Click viewport to lock mouse &amp; enable audio &middot; Esc to unlock</span>
   </div>
 
@@ -22,14 +22,42 @@
     <div id="loading-overlay">
       <div class="loading-box">
         <h1>T E T R A</h1>
-        <p id="loading-status">Checking WebGL2 &amp; downloading WebAssembly client...</p>
-        <div class="loading-bar-bg">
+        <p class="loading-subtitle">Rust + Bevy 0.15 · WebGL2 Browser Client</p>
+
+        <div id="cap-grid">
+          <div class="cap-item">
+            <span class="cap-label">Browser Engine</span>
+            <span id="cap-browser" class="cap-val">Detecting...</span>
+          </div>
+          <div class="cap-item">
+            <span class="cap-label">WebAssembly</span>
+            <span id="cap-wasm" class="cap-val">Detecting...</span>
+          </div>
+          <div class="cap-item">
+            <span class="cap-label">WebGL2 API</span>
+            <span id="cap-webgl" class="cap-val">Detecting...</span>
+          </div>
+          <div class="cap-item">
+            <span class="cap-label">CPU Threads</span>
+            <span id="cap-cores" class="cap-val">Detecting...</span>
+          </div>
+        </div>
+
+        <div id="compat-warning" class="compat-warning hidden" role="alert"></div>
+
+        <div class="launch-actions">
+          <button id="launch-btn" type="button">Launch Browser Client (WebGL2)</button>
+        </div>
+
+        <p id="loading-status">Click Launch to initialize WebGL2 and load the client (~29 MB WASM).</p>
+        <div id="loading-bar-bg" class="loading-bar-bg hidden">
           <div id="loading-bar-fill" class="loading-bar-fill"></div>
         </div>
+
         <p class="loading-controls">
           WASD Move &middot; Shift Sprint &middot; Space Jump &middot; C Crouch &middot; F Interact / Door &middot; V Dismantle &middot; LMB Smash / Dig &middot; Tab BCU &middot; M Map
         </p>
-        <a class="loading-fallback" href="/downloads/Tetra.exe" download>Or download native Windows Tetra.exe</a>
+        <a class="loading-fallback" href="/downloads/Tetra.exe" download>Or download native Windows Tetra.exe (best FPS &amp; visuals)</a>
       </div>
     </div>
 

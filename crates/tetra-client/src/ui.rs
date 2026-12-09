@@ -671,27 +671,32 @@ fn render_settings_controls(
 
     w.separator();
     w.strong("Rendering");
-    if w.checkbox(&mut gfx.volumetrics, "Volumetric Fog & Light Shafts")
-        .changed()
+    #[cfg(not(target_arch = "wasm32"))]
     {
-        gfx.dirty = true;
-    }
-    if w.checkbox(&mut gfx.ssr, "Raymarched Water Reflections (SSR)")
-        .changed()
-    {
-        gfx.dirty = true;
-    }
-    if w.checkbox(&mut gfx.ssao, "Ambient Occlusion (SSAO)")
-        .changed()
-    {
-        gfx.dirty = true;
-    }
-    if w.checkbox(&mut gfx.bloom, "HDR Bloom").changed() {
-        gfx.dirty = true;
+        if w.checkbox(&mut gfx.volumetrics, "Volumetric Fog & Light Shafts")
+            .changed()
+        {
+            gfx.dirty = true;
+        }
+        if w.checkbox(&mut gfx.ssr, "Raymarched Water Reflections (SSR)")
+            .changed()
+        {
+            gfx.dirty = true;
+        }
+        if w.checkbox(&mut gfx.ssao, "Ambient Occlusion (SSAO)")
+            .changed()
+        {
+            gfx.dirty = true;
+        }
+        if w.checkbox(&mut gfx.bloom, "HDR Bloom").changed() {
+            gfx.dirty = true;
+        }
     }
     if w.checkbox(&mut gfx.shadows, "Directional Shadows").changed() {
         gfx.dirty = true;
     }
+    #[cfg(target_arch = "wasm32")]
+    w.small("WebGL2 mode: shadows default off for smoother FPS.");
 }
 
 fn render_intake_screen(

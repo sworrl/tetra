@@ -206,7 +206,7 @@ fn make_weathered_pbr(
     bump_strength: f32,
     seed: u32,
 ) -> (Image, Image, Image) {
-    let size = 128usize;
+    let size = if cfg!(target_arch = "wasm32") { 64usize } else { 128usize };
     let mut data = vec![0u8; size * size * 4];
     let mut heights = vec![0.5f32; size * size];
     for y in 0..size {

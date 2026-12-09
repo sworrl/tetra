@@ -201,7 +201,13 @@ fn offline_metabolism_step(
     }
 
     let cc = player_state.sheet.pos.chunk_coord();
-    let terrain = gen_res.0.generate_chunk(cc);
+    let generated;
+    let terrain = if let Some(cached) = chunks.terrain_cache.get(&cc) {
+        cached
+    } else {
+        generated = gen_res.0.generate_chunk(cc);
+        &generated
+    };
     let delta_opt = chunks.deltas.get(&cc);
     let activity = player_state.activity;
     let season = world_state.clock.season();
@@ -495,15 +501,21 @@ fn main() {
 
     #[cfg(not(target_arch = "wasm32"))]
     app.insert_resource(DefaultOpaqueRendererMethod::deferred());
+    #[cfg(target_arch = "wasm32")]
+    app.insert_resource(bevy::pbr::DirectionalLightShadowMap { size: 1024 });
+
+    let primary_win = Window {
+        title: "Tetra".to_string(),
+        canvas: Some("#tetra-canvas".to_string()),
+        fit_canvas_to_parent: true,
+        #[cfg(target_arch = "wasm32")]
+        resolution: bevy::window::WindowResolution::default().with_scale_factor_override(1.0),
+        ..default()
+    };
 
     app.add_plugins((
         DefaultPlugins.set(WindowPlugin {
-            primary_window: Some(Window {
-                title: "Tetra".to_string(),
-                canvas: Some("#tetra-canvas".to_string()),
-                fit_canvas_to_parent: true,
-                ..default()
-            }),
+            primary_window: Some(primary_win),
             ..default()
         }),
         PhysicsPlugins::default(),

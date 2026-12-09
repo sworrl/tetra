@@ -15,6 +15,7 @@ use bevy::{
 };
 
 #[derive(Resource)]
+#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 pub struct GraphicsSettings {
     pub volumetrics: bool,
     pub ssr: bool,
@@ -31,7 +32,7 @@ impl Default for GraphicsSettings {
             ssr: true,
             ssao: true,
             bloom: true,
-            shadows: true,
+            shadows: !cfg!(target_arch = "wasm32"),
             dirty: false,
         }
     }
@@ -206,6 +207,7 @@ pub struct LightingReadCtx<'w> {
 
 pub fn update_lighting_and_weather(
     lctx: LightingReadCtx,
+    mut last_sky_key: Local<Option<(Season, tetra_core::Face, WeatherKind)>>,
     #[allow(unused_mut)] mut gfx: ResMut<GraphicsSettings>,
     mut clear_color: ResMut<ClearColor>,
     mut ambient: ResMut<AmbientLight>,
@@ -359,28 +361,34 @@ pub fn update_lighting_and_weather(
     };
     if let Ok((sky_mesh_h, mut sky_tf)) = q_sky.get_single_mut() {
         sky_tf.translation = p_center;
-        if let Some(mesh) = meshes.get_mut(&sky_mesh_h.0) {
-            let y_vals: Vec<f32> = mesh
-                .attribute(Mesh::ATTRIBUTE_POSITION)
-                .and_then(|a| match a {
-                    VertexAttributeValues::Float32x3(p) => Some(p.iter().map(|v| (v[1] / 440.0).clamp(0.0, 1.0)).collect()),
-                    _ => None,
-                })
-                .unwrap_or_default();
-            if !y_vals.is_empty() {
-                let cols: Vec<[f32; 4]> = y_vals
-                    .into_iter()
-                    .map(|t| {
-                        let k = t.powf(0.58);
-                        [
-                            sky_lin.red * (1.0 - k) + zenith_lin.red * k,
-                            sky_lin.green * (1.0 - k) + zenith_lin.green * k,
-                            sky_lin.blue * (1.0 - k) + zenith_lin.blue * k,
-                            1.0,
-                        ]
+        let sky_key = (season, face, weather);
+        if *last_sky_key != Some(sky_key) {
+            *last_sky_key = Some(sky_key);
+            if let Some(mesh) = meshes.get_mut(&sky_mesh_h.0) {
+                let y_vals: Vec<f32> = mesh
+                    .attribute(Mesh::ATTRIBUTE_POSITION)
+                    .and_then(|a| match a {
+                        VertexAttributeValues::Float32x3(p) => {
+                            Some(p.iter().map(|v| (v[1] / 440.0).clamp(0.0, 1.0)).collect())
+                        }
+                        _ => None,
                     })
-                    .collect();
-                mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, cols);
+                    .unwrap_or_default();
+                if !y_vals.is_empty() {
+                    let cols: Vec<[f32; 4]> = y_vals
+                        .into_iter()
+                        .map(|t| {
+                            let k = t.powf(0.58);
+                            [
+                                sky_lin.red * (1.0 - k) + zenith_lin.red * k,
+                                sky_lin.green * (1.0 - k) + zenith_lin.green * k,
+                                sky_lin.blue * (1.0 - k) + zenith_lin.blue * k,
+                                1.0,
+                            ]
+                        })
+                        .collect();
+                    mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, cols);
+                }
             }
         }
     }
@@ -491,17 +499,30 @@ pub fn update_lighting_and_weather(
 
 pub fn attach_common_camera_effects(ec: &mut EntityCommands) {
     ec.insert((Tonemapping::TonyMcMapface,));
+    #[cfg(target_arch = "wasm32")]
+    ec.insert(Msaa::Off);
 }
 
 pub fn build_sun_cascade_config() -> bevy::pbr::CascadeShadowConfig {
-    CascadeShadowConfigBuilder {
-        num_cascades: if cfg!(target_arch = "wasm32") { 2 } else { 3 },
-        minimum_distance: 0.2,
-        maximum_distance: 135.0,
-        first_cascade_far_bound: 14.0,
-        overlap_proportion: 0.25,
+    if cfg!(target_arch = "wasm32") {
+        CascadeShadowConfigBuilder {
+            num_cascades: 1,
+            minimum_distance: 0.3,
+            maximum_distance: 65.0,
+            first_cascade_far_bound: 65.0,
+            overlap_proportion: 0.2,
+        }
+        .build()
+    } else {
+        CascadeShadowConfigBuilder {
+            num_cascades: 3,
+            minimum_distance: 0.2,
+            maximum_distance: 135.0,
+            first_cascade_far_bound: 14.0,
+            overlap_proportion: 0.25,
+        }
+        .build()
     }
-    .build()
 }
 
 #[cfg(not(target_arch = "wasm32"))]

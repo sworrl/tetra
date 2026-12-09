@@ -77,6 +77,7 @@ pub struct ChunkRegistry {
     pub loaded: HashMap<ChunkCoord, Entity>,
     pub prop_entities: HashMap<ChunkCoord, Entity>,
     pub deltas: HashMap<ChunkCoord, ChunkDelta>,
+    pub terrain_cache: HashMap<ChunkCoord, ChunkTerrain>,
     pub water: HashMap<ChunkCoord, WaterChunk>,
     pub water_entities: HashMap<ChunkCoord, Entity>,
     pub dirty: HashSet<ChunkCoord>,
@@ -409,7 +410,7 @@ struct GroundFloorBuildResult {
     depth: f32,
     solver: BuildingSupportSolver,
     ground_pieces: Vec<(u32, Entity)>,
-    interior_light: Entity,
+    interior_light: Option<Entity>,
 }
 
 fn spawn_deformable_box_on_entity(
@@ -420,7 +421,8 @@ fn spawn_deformable_box_on_entity(
     struct_mat: StructMaterial,
     fracturable: bool,
 ) {
-    let mesh = build_deformable_box_mesh(size, 3);
+    let subdiv = if cfg!(target_arch = "wasm32") { 2 } else { 3 };
+    let mesh = build_deformable_box_mesh(size, subdiv);
     ec.insert((
         Mesh3d(meshes.add(mesh)),
         MeshMaterial3d(mat),
@@ -448,19 +450,24 @@ fn spawn_interior_ground_floor(
     let plan = generate_building_interior(prop_hash, kind, lx, lz)?;
     let ceil_h = plan.ceiling_h;
 
-    // Soft interior lamp so room layout & doorways read clearly at any hour
-    let interior_light = parent
-        .spawn((
-            PointLight {
-                color: Color::srgb(0.98, 0.78, 0.48),
-                intensity: 42_000.0,
-                range: 9.5,
-                shadows_enabled: false,
-                ..default()
-            },
-            Transform::from_translation(pos + Vec3::new(0.0, ceil_h - 0.35, 0.0)),
-        ))
-        .id();
+    // Soft interior lamp so room layout & doorways read clearly at any hour (native only for WebGL2 FPS)
+    #[cfg(not(target_arch = "wasm32"))]
+    let interior_light = Some(
+        parent
+            .spawn((
+                PointLight {
+                    color: Color::srgb(0.98, 0.78, 0.48),
+                    intensity: 42_000.0,
+                    range: 9.5,
+                    shadows_enabled: false,
+                    ..default()
+                },
+                Transform::from_translation(pos + Vec3::new(0.0, ceil_h - 0.35, 0.0)),
+            ))
+            .id(),
+    );
+    #[cfg(target_arch = "wasm32")]
+    let interior_light = None;
 
     let mut solver = BuildingSupportSolver::default();
     let mut ground_pieces = Vec::new();
@@ -728,8 +735,9 @@ fn spawn_collapsible_upper_bays(
             Visibility::Inherited,
         ))
         .with_children(|root_p| {
+            let subdiv = if cfg!(target_arch = "wasm32") { 2 } else { 3 };
             for (local_pos, size, struct_mat, mat_handle) in bays {
-                let mesh = build_deformable_box_mesh(size, 3);
+                let mesh = build_deformable_box_mesh(size, subdiv);
                 let sec_ent = root_p
                     .spawn((
                         BuildingUpperSection {
@@ -759,7 +767,7 @@ fn spawn_collapsible_upper_bays(
             collapsed: false,
             upper_sections,
             ground_pieces: gf.ground_pieces,
-            interior_light: Some(gf.interior_light),
+            interior_light: gf.interior_light,
             check_timer: 0.0,
         });
 }
@@ -896,6 +904,7 @@ fn spawn_prop_3d(
                     .with_scale(Vec3::new(2.2, 4.9, 2.2)),
                 Visibility::Hidden,
             ));
+            #[cfg(not(target_arch = "wasm32"))]
             parent.spawn((
                 ClunkLight,
                 SpotLight {
@@ -934,6 +943,7 @@ fn spawn_prop_3d(
                         .with_scale(Vec3::new(0.30, h, 0.30)),
                 ));
             }
+            #[cfg(not(target_arch = "wasm32"))]
             parent.spawn((
                 PointLight {
                     color: Color::srgb(0.20, 0.62, 0.60),
@@ -2051,10 +2061,10 @@ pub fn stream_chunks_and_water(
 ) {
     let center = player_state.sheet.pos.chunk_coord();
     let radius = if cfg!(target_arch = "wasm32") { 2 } else { 3 };
-    let max_new = if cfg!(target_arch = "wasm32") { 2 } else { 4 };
+    let max_new = if cfg!(target_arch = "wasm32") { 1 } else { 4 };
     let wanted: HashSet<ChunkCoord> = center.neighbors_radius(radius).into_iter().collect();
 
-    // Unload chunks outside the active 7x7 grid
+    // Unload chunks outside the active grid
     let existing: Vec<ChunkCoord> = registry.loaded.keys().copied().collect();
     for c in existing {
         if !wanted.contains(&c) {
@@ -2068,6 +2078,7 @@ pub fn stream_chunks_and_water(
                 commands.entity(went).despawn_recursive();
             }
             registry.water.remove(&c);
+            registry.terrain_cache.remove(&c);
         }
     }
 
@@ -2093,6 +2104,7 @@ pub fn stream_chunks_and_water(
 
         let delta = registry.deltas.get(&c).cloned();
         let terrain = gen_res.0.generate_chunk(c);
+        registry.terrain_cache.insert(c, terrain.clone());
 
         if !registry.water.contains_key(&c) {
             registry
@@ -2188,27 +2200,37 @@ pub fn stream_chunks_and_water(
         registry.prop_entities.insert(c, prop_ent);
     }
 
-    // Step cellular water simulation every 0.35s and refresh reflective water meshes
+    // Step cellular water simulation periodically and refresh water meshes (skip dry chunks when dry)
+    let water_interval = if cfg!(target_arch = "wasm32") { 1.25 } else { 0.35 };
     registry.water_timer += time.delta_secs();
-    if registry.water_timer >= 0.35 {
+    if registry.water_timer >= water_interval {
         let step_dt = registry.water_timer.min(0.5);
         registry.water_timer = 0.0;
         let weather = world_state.weather.effective_kind();
         let season = world_state.clock.season();
+        let is_precip = weather.precipitation_rate() > 0.0;
 
         let reg = &mut *registry;
         for c in wanted {
             if !reg.loaded.contains_key(&c) {
                 continue;
             }
-            let terrain = gen_res.0.generate_chunk(c);
-            let delta = reg.deltas.get(&c).cloned();
+            let Some(terrain) = reg.terrain_cache.get(&c) else {
+                continue;
+            };
+            let delta = reg.deltas.get(&c);
             if let Some(wchunk) = reg.water.get_mut(&c) {
-                step_water_chunk(wchunk, &terrain, delta.as_ref(), weather, season, step_dt);
+                if !is_precip
+                    && !reg.water_entities.contains_key(&c)
+                    && !wchunk.depths.iter().any(|&d| d > 0.015)
+                {
+                    continue;
+                }
+                step_water_chunk(wchunk, terrain, delta, weather, season, step_dt);
                 if let Some(old_ent) = reg.water_entities.remove(&c) {
                     commands.entity(old_ent).despawn_recursive();
                 }
-                if let Some(wmesh) = build_water_mesh(wchunk, &terrain, delta.as_ref()) {
+                if let Some(wmesh) = build_water_mesh(wchunk, terrain, delta) {
                     let went = commands
                         .spawn((
                             WaterMeshMarker,
