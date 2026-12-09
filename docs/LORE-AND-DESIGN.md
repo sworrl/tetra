@@ -1,8 +1,13 @@
 # Tetra Lore & Game Design Notes
 
 Reference canon: [jeffiot.net/tetra](https://jeffiot.net/tetra)
+Attributed Discord sub-canon compilation: [docs/COMMUNITY-LORE.md](COMMUNITY-LORE.md)
 
 This document tracks what the codebase already models vs open lore/design questions where community feedback directly shapes the game before the New Year alpha.
+
+## Canon Framing & Language Guidance
+- **Official Word-of-God**: Jeffiot confirmed community lore works as SCP-style sub-canons alongside `jeffiot.net/tetra`, and recommends kitbashing Swedish, Finnish, Dutch, German, Latin, Polish, and Russian for place and citizen names rather than using straight Swedish words.
+- **Urban Mobility**: Towns (`Molstadt`, `Lower Third`, `Asterholm`) are dense late-19th/early-20th-century European-style rail and pedestrian hubs (`IGR`), bikes, and carriages, without everyday private cars.
 
 ## What Is Already Built in Code
 
@@ -39,6 +44,6 @@ What does a new player do in their first 20 minutes on the shard?
 - **Open ask**: What progression gates, crafting bottlenecks, or faction tensions make that 20-minute loop feel unmistakably like Tetra instead of a generic survival sandbox?
 
 ### 5. Architectural & Visual Canon Checks
-- `Innangaard`: European stucco/concrete blocks (`Molstadt`), Swedish signage/names, wide empty desert highways, shanties welded in `Lower Third`.
-- `Chasma`: red rock craters, oil-rig style `VEGAB` barracks, floodlights, heavy pipes/rails.
-- **Open ask**: Which specific landmarks from `jeffiot.net/tetra` are missing or inaccurate right now?
+- `Innangaard`: European stucco/concrete blocks (`Molstadt`), kitbashed multilingual signage, wide desert/industrial rail corridors (`IGR`), **Kuppel** concrete civic domes with tinted blinds (`RecloySo`), **The Nameless Palace** in `Asterholm` (`rocketgirl`), and shanties welded in `Lower Third`.
+- `Chasma`: red rock craters, **Förstgruvan** seam sites, oil-rig style `VEGAB` barracks, **Arkon** frontier weapons, **V-fuel** green-smoke boilers, and `breakthrough` rail freight.
+- **Open ask**: Check [COMMUNITY-LORE.md](COMMUNITY-LORE.md) for attributed community places (**Katabasis**, **Skithala**, **The Grand Beacon**, **Suthorpe**), firearms (**Rovfågel**, **SMF**, **Arkon**), **VEGABIS** computers, and directional slang (**Peakward/Flatward/Redward/Greenward**), and flag what belongs in Milestone 1 vs sub-canon options.
