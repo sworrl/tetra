@@ -2,10 +2,11 @@
 
 ![Tetra Innangaard Road](assets/branding/tetra-hero.png)
 
-Open-source survival game, logistics sim, and multiplayer RPG set on Jeffiot's Tetrahedron ([jeffiot.net/tetra](https://jeffiot.net/tetra)). Built around a Rust-authoritative server, deterministic world generation and simulation, and a Godot 4.8 desktop client. The original Bevy `0.15.3` client remains in the repo while features are ported.
+Open-source survival game, logistics sim, and multiplayer RPG set on Jeffiot's Tetrahedron ([jeffiot.net/tetra](https://jeffiot.net/tetra)). Built around a Rust-authoritative server, deterministic world generation and simulation, and a Godot 4.8 desktop and WebGL2 client. The original Bevy `0.15.3` client remains in the repo while features are ported.
 
 Repo: [github.com/sworrl/tetra](https://github.com/sworrl/tetra)
 Live server and Windows download: [tetra.falcontechnix.com](https://tetra.falcontechnix.com)
+Play in the browser (Godot 4.8 WebGL2): [tetra.falcontechnix.com/play/](https://tetra.falcontechnix.com/play/)
 
 No ads, no pay-to-play, no microtransactions.
 
@@ -27,8 +28,8 @@ Top active needs right now:
 
 ## Current Features
 
-- **Godot 4.8 Client Vertical Slice (`godot/`)**: The new primary-client slice connects to the Rust server over WebSocket, streams Rust-generated terrain through `/api/godot/*`, renders a first-person walk/sprint/jump controller on terrain and static building colliders, interpolates remote players and NPCs, and ships a styled HUD plus the new **RecloySo Quarter** built from community Blender submissions. See [docs/GODOT-ARCHITECTURE.md](docs/GODOT-ARCHITECTURE.md).
-- **Shard Observatory Dashboard (`web/`, [tetra.falcontechnix.com](https://tetra.falcontechnix.com))**: Redesigned live telemetry cockpit with the four-face view, player/NPC/citizen registries, world ops, the RecloySo Quarter story, a maintained **Dev Notes** list ([dev-notes.json](web/data/dev-notes.json)), and a dated **Changelog** timeline ([changelog.json](web/data/changelog.json)). It still polls the existing `/api/status` contract every five seconds and labels the browser client as the legacy Bevy/WASM path.
+- **Godot 4.8 Client, desktop + WebGL2 (`godot/`, served at `/play/`)**: The primary client connects to the Rust server over WebSocket, streams Rust-generated terrain through `/api/godot/*`, renders gravity-head water, the continuous VEGAB railway and coupled trains, the **RecloySo Quarter**, and the enterable **Walk-In Row** with F-key doors and trimesh collision. It runs from source on desktop and as a single-threaded `gl_compatibility` WebGL2 export; both interpolate remote players and NPCs and ship the styled HUD and shard log. See [docs/GODOT-ARCHITECTURE.md](docs/GODOT-ARCHITECTURE.md), [docs/WORLD-REWORK.md](docs/WORLD-REWORK.md), and the web export section in [godot/README.md](godot/README.md).
+- **Shard Observatory Dashboard (`web/`, [tetra.falcontechnix.com](https://tetra.falcontechnix.com))**: Redesigned live telemetry cockpit with the four-face view, player/NPC/citizen registries, world ops, the RecloySo Quarter story, a maintained **Dev Notes** list ([dev-notes.json](web/data/dev-notes.json)), and a dated **Changelog** timeline ([changelog.json](web/data/changelog.json)). It polls the existing `/api/status` contract every five seconds. The browser player at `/play/` is now the Godot 4.8 WebGL2 build; the preserved legacy Bevy WebGL2 build is at `/play-legacy/`.
 - **Legacy Bevy Client + Shared Simulation**: The features below remain available in the original Bevy client while they are migrated in slices. Rust still owns worldgen, simulation, and persistence for both clients.
 - **1:1 Apex-North Triangular World (`tetra-worldgen`)**: `6000m` face radius pointing north at `(0, +12000m)` and spanning `20.78 km` across the southern base. Multi-biome terrain shapes `The Peak`, `Asterholm`, `Molstadt`, `Lower Third`, the excavated `Fjellvik Spire` quarry and cableway, `VEGAB Rail`, `Breakthrough Pass`, and `Chasma` oil-rig mining compounds, ringed by `850m`-wide edge mountain ridges.
 - **Volumetric Digging, Node-Beam Structural Collapse, and Soft-Body Deformation (`structural.rs` + `deform.rs`)**: 3D voxel/SDF digging (`LMB` carves caves; `Shift+LMB` packs mounds) paired with `fast-surface-nets` trimesh colliders, static prop and building colliders, and a BeamNG-style material/load solver (`Concrete`, `Timber`, `Steel`, `StuccoBrick`, `Glass`, `ScrapSheet`). Removing or smashing ground-floor supports (`[V]` or `[LMB]`) or excavating foundation corners makes upper building bays visibly sag, tilt, detach, dent vertices on collision, and shatter into tumbling physics debris. Press `[T]` to toss real deformable physical items.
@@ -104,6 +105,8 @@ godot --path godot
 
 On this machine the portable editor is at `.tools\godot\Godot_v4.8-stable_win64.exe`. The app opens on the connection screen using `ws://127.0.0.1:8080/ws` and the `LowerThird` spawn; press **ENTER THE SHARD** to enter the RecloySo Quarter. Controls, unattended CLI flags, and architecture notes are in [godot/README.md](godot/README.md) and [docs/GODOT-ARCHITECTURE.md](docs/GODOT-ARCHITECTURE.md).
 
+The browser build at `/play/` is this same Godot project exported for WebGL2. Locally, build it into `web/play/` with `godot --headless --path godot --export-release "Web" web/play/index.html` (templates and flags in [godot/README.md § WebGL2 browser build](godot/README.md#webgl2-browser-build)); the Web export derives its WebSocket URL from the page origin and defaults to 81 chunks. The live site serves it at [tetra.falcontechnix.com/play/](https://tetra.falcontechnix.com/play/); the old Bevy WebGL2 build is at `/play-legacy/`.
+
 To try the Godot client against the **live shard**, enter `wss://tetra.falcontechnix.com/ws` as the server (the client derives `https://tetra.falcontechnix.com` for the world gateway). The live site serves the updated dashboard and `/api/godot/*` gateway alongside the existing `/ws` endpoint.
 
 On the development PC, the desktop `Tetra.exe` and `Tetra-new.exe` are now lightweight native launchers: each reuses a healthy local dev gateway or starts one on `127.0.0.1:8080` with `data/tetra.db` and then opens the Godot client. `Tetra Admin.lnk` launches the rebuilt private admin console. See [tools/windows/README.md](tools/windows/README.md) for behavior, test flags, and rebuild steps; the replaced 150 MB legacy binaries are kept in `.tools/desktop-backup-*/`.
@@ -158,7 +161,7 @@ TETRA_PLAYER_NAME="Astrid Holm" cargo run -p tetra-client
 - `tools/windows/`: Native Rust Windows dev-launcher source/build/test scripts for the desktop `Tetra.exe` / `Tetra-new.exe` shortcuts and `Tetra Admin.lnk` compatibility notes.
 - `tools/verify_godot_split.py`: Automated HTTP + WebSocket + artifact verifier for the base Rust/Godot slice. `tools/verify_world_rework.py` independently checks water/flow, rail/trains, walk-ins, licences, docs and proof images (65 checks; see [docs/verification/world-rework.md](docs/verification/world-rework.md)).
 - `docs/`: [GODOT-ARCHITECTURE.md](docs/GODOT-ARCHITECTURE.md), [WORLD-REWORK.md](docs/WORLD-REWORK.md), [SUBMISSIONS.md](docs/SUBMISSIONS.md), [FREE-ASSETS.md](docs/FREE-ASSETS.md), the asset spec, lore compendium, and verification notes (alongside [CONTRIBUTING.md](CONTRIBUTING.md), [ROADMAP.md](ROADMAP.md), and [CREDITS.md](CREDITS.md)).
-- `web/`: Shard Observatory dashboard and landing page (`index.html`, `assets/styles.css`, `assets/shard-status.js`, `data/dev-notes.json`, `data/changelog.json`), plus the legacy browser player under `web/play/` and lore codex under `web/lore/`.
+- `web/`: Shard Observatory dashboard and landing page (`index.html`, `assets/styles.css`, `assets/shard-status.js`, `data/dev-notes.json`, `data/changelog.json`), the Godot 4.8 WebGL2 browser build under `web/play/`, the preserved legacy Bevy WebGL2 build under `web/play-legacy/`, and lore codex under `web/lore/`.
 - `deploy/`: Systemd unit, Docker Compose, Caddyfile, and SteamPipe templates under `deploy/steam/` (pending Jeffiot's licensing sign-off).
 
 ## Licensing and Attribution

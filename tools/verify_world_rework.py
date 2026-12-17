@@ -265,8 +265,12 @@ class Api:
 def gateway_envelope_ok(status: int, headers) -> tuple[bool, str]:
     ctype = media_type(headers)
     cache = (headers.get("Cache-Control") or "").strip().lower()
+    cache_tokens = {part.strip() for part in cache.split(",") if part.strip()}
     nosniff = (headers.get("X-Content-Type-Options") or "").strip().lower()
-    ok = status == 200 and ctype == "application/json" and cache == "no-store" and nosniff == "nosniff"
+    # no-transform is required on the gateway so Cloudflare does not gzip/br the
+    # JSON that the single-threaded Godot Web HTTP client already auto-decompresses.
+    cache_ok = "no-store" in cache_tokens and cache_tokens <= {"no-store", "no-transform"}
+    ok = status == 200 and ctype == "application/json" and cache_ok and nosniff == "nosniff"
     return ok, (
         f"status={status}, content-type={ctype or 'missing'}, "
         f"cache-control={cache or 'missing'}, x-content-type-options={nosniff or 'missing'}"
@@ -349,7 +353,7 @@ def verify_bootstrap(api: Api, report: Report, state: dict) -> dict:
     status, headers, body = api.get("/api/godot/bootstrap")
     ok, detail = gateway_envelope_ok(status, headers)
     report.require(
-        f"{label}: HTTP 200 JSON, Cache-Control: no-store, nosniff",
+        f"{label}: HTTP 200 JSON, Cache-Control: no-store[, no-transform], nosniff",
         ok,
         detail,
     )
@@ -535,7 +539,7 @@ def verify_water(api: Api, report: Report, state: dict, args) -> None:
         if not ok:
             bad_env.append(f"{c}: {detail}")
     report.require(
-        "every fetched chunk response is HTTP 200 JSON with Cache-Control: no-store and nosniff",
+        "every fetched chunk response is HTTP 200 JSON with Cache-Control: no-store (optionally no-transform) and nosniff",
         not bad_env,
         "; ".join(bad_env[:3]) if bad_env else f"{len(all_coords)} responses OK",
     )

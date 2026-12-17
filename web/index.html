@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tetra | Shard Observatory — Live Rust &rarr; Godot Era</title>
-  <meta name="description" content="Tetra is a live multiplayer survival and industrial simulation on Jeffiot's Tetrahedron. Rust stays authoritative; the new Godot 4.8 slice adds gravity-driven water, a continuous VEGAB railway, the RecloySo Quarter and enterable Walk-In buildings. Live shard telemetry, dev notes and changelog." />
+  <meta name="description" content="Tetra is a live multiplayer survival and industrial simulation on Jeffiot's Tetrahedron. Rust stays authoritative; the Godot 4.8 client runs in the browser (WebGL2) and on desktop with gravity-driven water, a continuous VEGAB railway, the RecloySo Quarter and enterable Walk-In buildings. Live shard telemetry, dev notes and changelog." />
   <meta name="theme-color" content="#070a09" />
   <link rel="canonical" href="https://tetra.falcontechnix.com/" />
   <link rel="icon" type="image/png" href="/favicon.png" />
@@ -15,7 +15,7 @@
   <meta property="og:site_name" content="Tetra" />
   <meta property="og:url" content="https://tetra.falcontechnix.com/" />
   <meta property="og:title" content="Tetra | Shard Observatory — Live Rust &rarr; Godot Era" />
-  <meta property="og:description" content="Four faces. Cold gravity. One living shard. Gravity-driven hydrology, a continuous VEGAB railway, the RecloySo Quarter and enterable Walk-In buildings, with dev notes and QA." />
+  <meta property="og:description" content="Four faces. Cold gravity. One living shard. Play in the browser with the Godot 4.8 WebGL2 build: gravity-driven water, a continuous VEGAB railway, the RecloySo Quarter and enterable Walk-In buildings." />
   <meta property="og:image" content="https://tetra.falcontechnix.com/assets/og-card.jpg" />
   <meta property="og:image:secure_url" content="https://tetra.falcontechnix.com/assets/og-card.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
@@ -25,7 +25,7 @@
 
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Tetra | Shard Observatory — Live Rust &rarr; Godot Era" />
-  <meta name="twitter:description" content="Live shard telemetry, gravity-driven water, a continuous VEGAB railway, the RecloySo Quarter and enterable Walk-In buildings." />
+  <meta name="twitter:description" content="Play the Godot 4.8 WebGL2 build in your browser: gravity-driven water, a continuous VEGAB railway, the RecloySo Quarter and enterable Walk-In buildings." />
   <meta name="twitter:image" content="https://tetra.falcontechnix.com/assets/og-card.jpg" />
   <meta name="twitter:image:alt" content="Tetra Innangaard Road artwork with the Tetra emblem" />
 
@@ -72,13 +72,14 @@
             <p class="hero-lede">Four faces. Cold gravity. One living shard.</p>
             <p class="hero-desc">
               A Rust-authoritative survival and industrial simulation set on Jeffiot's Tetrahedron.
-              The Godot 4.8 slice now has gravity-driven water, a continuous railway with coupled trains and
-              enterable houses around the Lower Third. The legacy Bevy client still has the full feature set.
+              The Godot 4.8 client now runs in your browser and on desktop, with gravity-driven water, a
+              continuous railway with coupled trains and enterable houses around the Lower Third. The legacy
+              Bevy client still has the full feature set.
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="/play/">
                 <span class="btn-label">Open browser client <span aria-hidden="true">&#8599;</span></span>
-                <span class="btn-sub">Legacy Bevy / WASM &middot; WebGL2</span>
+                <span class="btn-sub">Godot 4.8 &middot; WebGL 2 &middot; no install</span>
               </a>
               <a class="btn btn-ghost" href="/downloads/Tetra.exe" download>
                 <span class="btn-label">Download Tetra.exe <span aria-hidden="true">&#8595;</span></span>
@@ -90,7 +91,7 @@
             </div>
             <p class="hero-caveat">
               <span class="caveat-mark" aria-hidden="true">i</span>
-              <span><strong>Which client is which?</strong> The browser player and <code>Tetra.exe</code> are still the legacy Bevy client. The new Godot 4.8 client runs from source on desktop and is <strong>not web-playable</strong>.</span>
+              <span><strong>Which client is which?</strong> The browser player at <code>/play/</code> is now the Godot 4.8 WebGL2 build. The old Bevy browser build is at <code>/play-legacy/</code>, and <code>Tetra.exe</code> is still the legacy Bevy download. First load streams 81 chunks and takes roughly 20&ndash;30 seconds on a fast GPU.</span>
             </p>
           </div>
 
@@ -138,7 +139,7 @@
         </div>
         <div class="era-item" role="listitem">
           <span class="era-k">New dev client</span>
-          <span class="era-v">Godot 4.8 desktop slice</span>
+          <span class="era-v">Godot 4.8 desktop + WebGL2</span>
         </div>
         <div class="era-item" role="listitem">
           <span class="era-k">World gateway</span>
@@ -548,27 +549,31 @@
 
         <article class="arch-card arch-client">
           <span class="arch-num">03</span>
-          <h3>Godot 4.8 desktop client</h3>
-          <p>The new dev client is a vertical slice: it joins over the existing WebSocket, requests chunks from the gateway, meshes and colours Rust terrain, and places the RecloySo buildings at Rust ground height.</p>
+          <h3>Godot 4.8 client: desktop + WebGL2</h3>
+          <p>The new client runs from source on desktop and as a WebGL2 browser build at <code>/play/</code>. It joins over the existing WebSocket, requests chunks from the gateway, meshes Rust terrain, and places RecloySo, the Walk-In Row, water and the VEGAB mainline at Rust ground height.</p>
           <ul class="arch-list">
-            <li>First-person walk / sprint / jump on terrain and AABB building colliders</li>
+            <li>First-person walk / sprint / jump on terrain and trimesh building collision; F opens walk-in doors</li>
+            <li>Gravity-head water, the continuous VEGAB mainline and coupled freight trains</li>
             <li>Remote players and NPCs interpolated from <code>WorldTick</code>; styled HUD and shard log</li>
-            <li><code>--spawn=auto</code> starts at the Lower Third gateway anchor; <code>--spawn=welcome</code> keeps the rolled spawn</li>
           </ul>
-          <span class="pill tone-warn arch-pill">Desktop only &mdash; not web-playable</span>
+          <div class="arch-links">
+            <a class="text-link" href="/play/">Open Godot browser client <span aria-hidden="true">&#8599;</span></a>
+            <a class="text-link" href="https://github.com/sworrl/tetra/blob/main/godot/README.md" target="_blank" rel="noopener noreferrer">Build from source <span aria-hidden="true">&#8599;</span></a>
+          </div>
+          <span class="pill tone-shipped arch-pill">Desktop + WebGL2 browser</span>
         </article>
 
         <article class="arch-card arch-legacy">
           <span class="arch-num">Legacy</span>
-          <h3>Bevy client &amp; WASM player</h3>
-          <p>The original Bevy 0.15.3 client stays intact during the migration and still carries the full feature set, including the browser player.</p>
+          <h3>Bevy client (legacy fallback)</h3>
+          <p>The original Bevy 0.15.3 client stays intact for the full feature set. Its old WebGL2 build is at <code>/play-legacy/</code>, and <code>Tetra.exe</code> is still the Windows download.</p>
           <ul class="arch-list">
             <li>Inventory, crafting, building menus, dialogue and lore codex</li>
             <li>Volumetric digging and deformation, interiors and hinged doors, structural collapse, soft-body props, audio</li>
-            <li>Runs as <code>Tetra.exe</code> on Windows x64 or in a WebGL2 browser</li>
+            <li>Runs as <code>Tetra.exe</code> on Windows x64 or the legacy WebGL2 build at <code>/play-legacy/</code></li>
           </ul>
           <div class="arch-links">
-            <a class="text-link" href="/play/">Open legacy browser client <span aria-hidden="true">&#8599;</span></a>
+            <a class="text-link" href="/play-legacy/">Open legacy Bevy browser <span aria-hidden="true">&#8599;</span></a>
             <a class="text-link" href="/downloads/Tetra.exe" download>Download Tetra.exe <span aria-hidden="true">&#8595;</span></a>
           </div>
         </article>
@@ -634,7 +639,7 @@
           <h2 id="play-title">Play &amp; build</h2>
         </div>
         <p class="section-desc">
-          Two clients, one shared shard. Pick the legacy Bevy client for the full feature set today, or run the Godot 4.8 slice from source.
+          Two clients, one shared shard. Play the new Godot 4.8 WebGL2 build in the browser or run it from source. The legacy Bevy client remains the full-feature fallback.
         </p>
       </header>
 
@@ -643,44 +648,45 @@
           <h3>Choose your client</h3>
           <div class="client-option">
             <div class="client-head">
-              <h4>Godot 4.8 Desktop</h4>
+              <h4>Godot 4.8 Desktop + Browser</h4>
               <span class="pill tone-shipped">New dev client</span>
             </div>
             <p>
-              Run the vertical slice from source with Godot 4.8: <code>godot --path godot</code>. It joins the live shard over WebSocket and streams
-              terrain through the Rust gateway. Desktop only &mdash; there is no browser build.
+              Open the WebGL2 build in your browser, or run the desktop client from source with Godot 4.8: <code>godot --path godot</code>.
+              It joins the live shard over WebSocket and streams terrain through the Rust gateway. The browser defaults to radius 4 (81 chunks);
+              desktop uses radius 5 (121 chunks). First browser load takes about 20&ndash;30 seconds on a fast GPU.
             </p>
-            <a class="text-link" href="https://github.com/sworrl/tetra/blob/main/godot/README.md" target="_blank" rel="noopener noreferrer">Godot client README &amp; commands <span aria-hidden="true">&#8599;</span></a>
+            <div class="client-links">
+              <a class="text-link" href="/play/">Open Godot browser client <span aria-hidden="true">&#8599;</span></a>
+              <a class="text-link" href="https://github.com/sworrl/tetra/blob/main/godot/README.md" target="_blank" rel="noopener noreferrer">Desktop build &amp; commands <span aria-hidden="true">&#8599;</span></a>
+            </div>
           </div>
           <div class="client-option">
             <div class="client-head">
-              <h4>Bevy Desktop &amp; Browser</h4>
+              <h4>Bevy Desktop &amp; legacy browser</h4>
               <span class="pill tone-legacy">Legacy</span>
             </div>
             <p>
-              The original Bevy 0.15.3 client carries the fuller feature set. Open the WebGL2 browser player, or download the standalone
-              <code>Tetra.exe</code> for Windows x64 &mdash; no installer. Generate or recover a zero-PII 12-word phrase in Account Settings to keep one citizen across machines.
+              The original Bevy 0.15.3 client carries the fuller feature set. Download the standalone <code>Tetra.exe</code> for Windows x64,
+              or open the old WebGL2 build at <code>/play-legacy/</code>. Generate or recover a zero-PII 12-word phrase in Account Settings to keep one citizen across machines.
             </p>
             <div class="client-links">
-              <a class="text-link" href="/play/">Open legacy browser client <span aria-hidden="true">&#8599;</span></a>
+              <a class="text-link" href="/play-legacy/">Open legacy Bevy browser <span aria-hidden="true">&#8599;</span></a>
               <a class="text-link" href="/downloads/Tetra.exe" download>Download Tetra.exe <span aria-hidden="true">&#8595;</span></a>
             </div>
           </div>
         </article>
 
         <article class="info-card">
-          <h3>Controls &mdash; legacy Bevy client</h3>
-          <p class="info-note">The Godot slice uses its own first-person controls; see its README for the current bindings.</p>
+          <h3>Controls &mdash; Godot browser + desktop</h3>
+          <p class="info-note">Same bindings in the WebGL2 browser build and the desktop slice. Legacy Bevy controls are shown in its own client.</p>
           <dl class="controls-list">
-            <div><dt>Mouse</dt><dd>Look</dd></div>
+            <div><dt>Mouse</dt><dd>Look, click the viewport to capture the cursor</dd></div>
             <div><dt>W A S D</dt><dd>Move &middot; <code>Shift</code> sprint</dd></div>
-            <div><dt>Scroll</dt><dd>Pace (<code>Creep..Run</code>)</dd></div>
-            <div><dt>C / X / Space</dt><dd>Crouch &middot; prone &middot; stand / jump</dd></div>
-            <div><dt>B</dt><dd>Ghost blueprints</dd></div>
-            <div><dt>F</dt><dd>Interact / collect</dd></div>
-            <div><dt>LMB</dt><dd>Dig / use slot</dd></div>
-            <div><dt>Tab</dt><dd>BCU terminal</dd></div>
-            <div><dt>M</dt><dd>RTS map</dd></div>
+            <div><dt>Space</dt><dd>Jump</dd></div>
+            <div><dt>F</dt><dd>Open / close a walk-in door</dd></div>
+            <div><dt>Esc / click</dt><dd>Release / recapture the cursor</dd></div>
+            <div><dt>Leave</dt><dd>Return to the shard gate</dd></div>
           </dl>
         </article>
 
@@ -750,13 +756,15 @@
           <h3>This page</h3>
           <a href="#telemetry">Live telemetry</a>
           <a href="#quarter">RecloySo Quarter</a>
+          <a href="#world-rework">World generation</a>
           <a href="#architecture">Architecture</a>
           <a href="#dev-notes">Dev notes</a>
           <a href="#changelog">Changelog</a>
         </div>
         <div class="footer-col">
           <h3>Play</h3>
-          <a href="/play/">Legacy browser client</a>
+          <a href="/play/">Godot browser client (WebGL2)</a>
+          <a href="/play-legacy/">Legacy Bevy browser</a>
           <a href="/downloads/Tetra.exe" download>Download Tetra.exe</a>
           <a href="https://github.com/sworrl/tetra/blob/main/godot/README.md" target="_blank" rel="noopener noreferrer">Godot client README</a>
           <a href="/lore/">Lore Codex</a>

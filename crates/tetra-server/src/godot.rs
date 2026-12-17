@@ -128,7 +128,10 @@ fn json_ok<T: Serialize>(body: &T) -> Response {
     (
         StatusCode::OK,
         [
-            (header::CACHE_CONTROL, "no-store"),
+        // no-transform stops the CDN from gzip/br-encoding JSON. The single-threaded
+        // Godot Web HTTP client auto-decompresses the browser body and then fails
+        // if Content-Encoding is still present (RESULT_BODY_DECOMPRESS_FAILED).
+        (header::CACHE_CONTROL, "no-store, no-transform"),
             (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
         ],
         Json(body),
@@ -140,7 +143,7 @@ fn error_response(status: StatusCode, error: String) -> Response {
     (
         status,
         [
-            (header::CACHE_CONTROL, "no-store"),
+        (header::CACHE_CONTROL, "no-store, no-transform"),
             (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
         ],
         Json(serde_json::json!({ "error": error })),
@@ -352,7 +355,7 @@ mod tests {
             headers
                 .get(header::CACHE_CONTROL)
                 .and_then(|v| v.to_str().ok()),
-            Some("no-store")
+        Some("no-store, no-transform")
         );
 
         assert_eq!(body["protocol_version"], serde_json::json!(1));
@@ -514,7 +517,7 @@ mod tests {
             headers
                 .get(header::CACHE_CONTROL)
                 .and_then(|v| v.to_str().ok()),
-            Some("no-store")
+        Some("no-store, no-transform")
         );
         assert_eq!(body["protocol_version"], serde_json::json!(1));
         assert_eq!(body["seed"], serde_json::json!(TEST_SEED));
@@ -876,7 +879,7 @@ mod tests {
                 headers
                     .get(header::CACHE_CONTROL)
                     .and_then(|v| v.to_str().ok()),
-                Some("no-store")
+        Some("no-store, no-transform")
             );
             let object = body
                 .as_object()

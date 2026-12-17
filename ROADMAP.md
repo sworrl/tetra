@@ -13,7 +13,7 @@ Focus: turn the tech prototype into a cohesive playable loop with community art 
 - [x] **Rust-authoritative → Godot client split (vertical slice)**: Godot `4.8` client joins the Rust server over WebSocket, streams Rust-generated terrain from the new `/api/godot/*` gateway, walks/collides in first person, renders remote players/NPCs and HUD, and ships the first integrated community building quarter (RecloySo).
 - [x] **Shard Observatory + fresh Bloom**: Redesigned live dashboard with split-era data, engineering Dev Notes, and a dated Changelog; live server gateway deployed and universe reset to Bloom Year 1, Day 1.
 - [ ] **Community `.glb` asset pipeline**: Load custom Tier 1 background building shells and Tier 2 modular walk-in houses/props with working hinged doors (`tetra-client`).
-- [ ] **Godot parity pass**: Port inventory/crafting/build UI, dialogue, interiors/doors, digging/deformation presentation, audio, offline/local play, and server-validated movement from the Bevy baseline in small slices.
+- [ ] **Godot parity pass**: Port inventory/crafting/build UI, dialogue, full hand-built interiors/doors beyond the Walk-In Row, digging/deformation presentation, audio, offline/local play, and server-validated movement from the Bevy baseline in small slices.
 - [ ] **Countdown timekeeping pass**: Update HUD + live site clock to show Bloom/Mörker countdown hours (`8,760h` / `17,520h`) and place public municipal countdown clocks in `Lower Third` and `Molstadt Plaza`.
 - [ ] **Tightened 20-minute survival loop**: Balance loot tables, recipe chains, hypothermia/heatstroke/Achronia pacing, and clear onboarding cues from a citizen's starting home.
 - [ ] **Saint perks & Achronia effects**: Tie real traits/faction reactions to Saints and add subtle perceptual symptoms ("brain scramblage") at higher Achronia stages.
@@ -24,4 +24,4 @@ Focus: turn the tech prototype into a cohesive playable loop with community art 
 - [ ] **VEGAB rail & drivable/rideable logistics**: Ore haulers along the rail corridor into `Breakthrough Pass`.
 - [ ] **Deeper NPC schedules & faction quests**: 24/7 Bloom staggered citizen routines vs Mörker curfew shifts, trade/contract jobs, and `TTV` broadcast events.
 - [ ] **Perata & Neder exploration**: Sub-zero survival gear, distinct architecture, and cross-face expeditions.
-- [ ] **Browser (`wasm32`) playtest build**: Streamlined web client alongside native Windows/Linux builds.
+- [x] **Browser (WebGL2) playtest build**: Godot 4.8 `gl_compatibility` export live at `/play/` with the water/rail/Walk-In world slice (81-chunk radius, origin-derived WSS). The legacy Bevy WebGL2 build stays at `/play-legacy/`.

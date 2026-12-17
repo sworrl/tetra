@@ -9,7 +9,7 @@
       "status": "Live in dev slice",
       "tone": "shipped",
       "title": "Gravity hydrology, connected rail, and a Walk-In Row",
-      "body": "The Rust world generator now drains water by effective hydraulic head from sample_tetra_gravity: 10 m per-face routing atlases, D8 rivers, terminal lakes, carved 2 m beds, and per-vertex depth/flow/speed fields in every Godot chunk. All four faces are modelled (each endorheic in v1). The VEGAB mainline is one continuous curve with two coupled VEGAB freight consists on the same centreline instead of scattered side-by-side cars. Four generated CC0 walk-in buildings (Willow Cottage, Harbor Row No. 12, Tinker & Sons Workshop, The Copper Kettle) now stand west of spawn with working F-key hinged doors, trimesh walls/floors/furniture and furnished interiors. RecloySo shells remain static; the kit is interim generated art with a human rework queue in docs/FREE-ASSETS.md.",
+      "body": "The Rust world generator now drains water by effective hydraulic head from sample_tetra_gravity: 10 m per-face routing atlases, D8 rivers, terminal lakes, carved 2 m beds, and per-vertex depth/flow/speed fields in every Godot chunk. All four faces are modelled (each endorheic in v1). The VEGAB mainline is one continuous curve with two coupled VEGAB freight consists on the same centreline instead of scattered side-by-side cars. Four generated CC0 walk-in buildings (Willow Cottage, Harbor Row No. 12, Tinker & Sons Workshop, The Copper Kettle) now stand west of spawn with working F-key hinged doors, trimesh walls/floors/furniture and furnished interiors. RecloySo shells remain static; the kit is interim generated art with a human rework queue in docs/FREE-ASSETS.md. The same world is now exported as a Godot WebGL2 build at /play/; the old Bevy WebGL player moved to /play-legacy/.",
       "links": [
         {
           "label": "World rework notes",
@@ -24,10 +24,10 @@
     {
       "id": "godot-dev-client",
       "area": "Client",
-      "status": "Current dev client",
+      "status": "Current dev client · desktop + web",
       "tone": "shipped",
-      "title": "Godot 4.8 desktop is the new dev client",
-      "body": "The Godot project under godot/ is the primary client for new work and the only client that loads the RecloySo Quarter. It is a vertical slice, not feature parity: the browser player at /play/ and the Tetra.exe download remain the legacy Bevy 0.15.3 client for full-feature playtesting. Godot is desktop-only and is not web-playable.",
+      "title": "Godot 4.8 is the new dev client, desktop and WebGL2",
+      "body": "The Godot project under godot/ is the primary client and the only one that loads the RecloySo Quarter, the Walk-In Row, gravity-head water and the VEGAB mainline. It runs from source on desktop and is exported to WebGL2 at /play/. The legacy Bevy 0.15.3 build remains at /play-legacy/ and as Tetra.exe for full-feature playtesting. The browser build uses Godot 4.8 gl_compatibility, radius 4 (81 chunks), wss:// from the page origin and a 45 s bootstrap timeout; first load takes about 20-30 s on a fast GPU.",
       "links": [
         {
           "label": "Godot client README",

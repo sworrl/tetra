@@ -1,9 +1,10 @@
 # Tetra — Godot 4.8 client (vertical slice)
 
-A playable, first-person desktop client for the Tetra shard, built in **Godot 4.8** (GDScript,
-Forward+). Rust stays authoritative for the session, characters, clock, weather, NPCs, terrain
-and edits; Godot presents that world, simulates the local controller, and reports the resulting
-position over the existing legacy WebSocket protocol.
+A playable, first-person desktop and WebGL2 client for the Tetra shard, built in **Godot 4.8**
+(GDScript, Forward+ on desktop and `gl_compatibility` in the browser). Rust stays authoritative
+for the session, characters, clock, weather, NPCs, terrain and edits; Godot presents that world,
+simulates the local controller, and reports the resulting position over the existing legacy
+WebSocket protocol.
 
 ![Landing gate](screenshots/01-landing.png)
 ![RecloySo Quarter from the gateway spawn anchor](screenshots/02-quarter.png)
@@ -125,6 +126,38 @@ $godot = ".\.tools\godot\Godot_v4.8-stable_win64_console.exe"
 no server is required. The client quits shortly after the capture unless `--stay` is given.
 
 ---
+
+## WebGL2 browser build
+
+The browser player at `/play/` is this same Godot client exported for Web with the single-threaded
+`gl_compatibility` renderer. `godot/export_presets.cfg` holds the Web preset
+(`variant/thread_support=false`, runtime JSON included, screenshots excluded). Web defaults in
+`main.gd`: the WebSocket endpoint is derived as `ws(s)://<page host>/ws` from `window.location`,
+and chunk radius is **4** (81 chunks) instead of the desktop radius 5; the landing gate footer
+shows `WEBGL 2`. Desktop behaviour is unchanged.
+
+Build (requires the Godot 4.8 export templates `web_nothreads_release.zip` and
+`web_nothreads_debug.zip` in `%APPDATA%\Godot\export_templates\4.8.stable\`):
+
+```powershell
+.tools\godot\Godot_v4.8-stable_win64_console.exe --headless --path godot --import
+.tools\godot\Godot_v4.8-stable_win64_console.exe --headless --path godot --export-release "Web" "E:/Dev/GitHub/Tetra/web/play/index.html"
+```
+
+Outputs: `index.html`, `index.js`, `index.wasm` (~32 MB), `index.pck` (~53 MB), audio worklets and
+icons. The legacy Bevy WebGL2 build is preserved under `web/play-legacy/` (its asset paths were
+rewritten for that prefix). Serve `web/` through tetra-server and open `/play/`.
+
+![Godot 4.8 WebGL2 browser client after streaming the Lower Third](screenshots/18-webgl2-client.png)
+
+Verified 2026-12-17 in headless Chrome 159 with an RTX 5090 through D3D11 at 1600×1000 against the
+local server: landing gate → Enter → **World ready after ~25 s** with 81/81 chunks, RecloySo
+**16/16** (157,378 tris), Enterables **4/4** (5 doors), hydrology 2,888 wet samples / 16 water
+bodies / 47 water meshes, rail 152 track segments with the near-quarter **5/5-car** freight (the
+yard consist is outside the radius-4 window). WASD moved the player and changed the HUD distance
+from 49 m to 36 m. The headless run did not enter pointer lock, so mouse-capture and F-door
+interaction still need a quick manual browser check; the desktop auto-enter runs cover the door
+logic itself. Software-rendered SwiftShader was much slower (122 s for radius 5), so use a GPU.
 
 ## Command-line options (user args after `--`)
 
@@ -629,7 +662,8 @@ are simply not listed in the HUD; `kuppel-dome` is deliberately not placed by th
 
 ```
 godot/
-├─ project.godot              # Forward+, 1600×900 logical canvas, main scene, icon, MSAA 4x
+├─ project.godot              # Forward+ desktop / gl_compatibility web, 1600×900 logical canvas, main scene, icon
+├─ export_presets.cfg         # Web export preset (single-threaded, JSON runtime files included)
 ├─ scenes/main.tscn           # single root Node3D + scripts/main.gd (everything else in code)
 ├─ scripts/
 │  ├─ main.gd                 # CLI, state machine, WS/HTTP wiring, timers, screenshot, QA walk/jump/auto-enter, F interaction

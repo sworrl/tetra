@@ -250,7 +250,8 @@ func _build() -> void:
 	foot_row.add_theme_constant_override("separation", 10)
 	foot_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(foot_row)
-	foot_row.add_child(_center_v(UiKit.make_label("GODOT 4.8  ·  FORWARD+  ·  RUST-AUTHORITATIVE SHARD", 10, UiKit.COLOR_FAINT, 2)))
+	var renderer_note := "GODOT 4.8  ·  WEBGL 2  ·  RUST-AUTHORITATIVE SHARD" if OS.has_feature("web") else "GODOT 4.8  ·  FORWARD+  ·  RUST-AUTHORITATIVE SHARD"
+	foot_row.add_child(_center_v(UiKit.make_label(renderer_note, 10, UiKit.COLOR_FAINT, 2)))
 	var foot_spacer := Control.new()
 	foot_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot_row.add_child(foot_spacer)

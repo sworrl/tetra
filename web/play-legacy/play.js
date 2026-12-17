@@ -1,4 +1,4 @@
-import init from "/play/pkg/tetra-client.js";
+import init from "/play-legacy/pkg/tetra-client.js";
 
 const statusEl = document.getElementById("loading-status");
 const pillEl = document.getElementById("play-net-pill");
@@ -207,7 +207,7 @@ async function boot() {
   pillEl.textContent = "Loading WASM...";
 
   try {
-    await init({ module_or_path: "/play/pkg/tetra-client_bg.wasm" });
+    await init({ module_or_path: "/play-legacy/pkg/tetra-client_bg.wasm" });
   } catch (err) {
     const msg = String(err && err.message ? err.message : err);
     if (!msg.includes("Using exceptions for control flow")) {

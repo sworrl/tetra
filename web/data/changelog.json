@@ -4,6 +4,21 @@
   "entries": [
     {
       "date": "2026-12-17",
+      "era": "Client / web",
+      "tone": "shipped",
+      "latest": true,
+      "title": "Godot 4.8 WebGL2 build takes over /play/",
+      "summary": "The browser player now runs the Godot 4.8 client with the new world: gravity-head hydrology, the continuous VEGAB mainline, the RecloySo Quarter and the enterable Walk-In Row. The old Bevy WebGL2 build moved to /play-legacy/ and Tetra.exe remains the legacy Bevy download.",
+      "highlights": [
+        "Godot 4.8 gl_compatibility export, single-threaded, about 85 MB (32 MB WASM + 53 MB PCK).",
+        "Browser defaults to 81 chunks around Lower Third (radius 4); desktop keeps 121.",
+        "WS endpoint derives from the page origin; live shard uses wss://.",
+        "Verified in Chrome: 16/16 RecloySo, 4/4 Walk-Ins, 81/81 chunks, 16 water bodies, near-quarter 5-car train; WASD movement tested.",
+        "Legacy Bevy WebGL2 build preserved at /play-legacy/."
+      ]
+    },
+    {
+      "date": "2026-12-17",
       "era": "World generation",
       "tone": "shipped",
       "latest": true,

@@ -1,9 +1,9 @@
 # Godot Client / Rust Server Architecture
 
-Tetra now has a Godot `4.8` desktop client for the player-facing game and keeps the Rust
-server, world generation, simulation, shared types, and admin tooling as the source of truth.
-The original Bevy client remains in `crates/tetra-client` while feature parity is migrated in
-small vertical slices.
+Tetra now has a Godot `4.8` desktop and WebGL2 browser client for the player-facing game and
+keeps the Rust server, world generation, simulation, shared types, and admin tooling as the
+source of truth. The original Bevy client remains in `crates/tetra-client` while feature parity
+is migrated in small vertical slices.
 
 ## The Boundary
 
@@ -110,6 +110,16 @@ The read-only gateway now carries three extra top-level fields per chunk:
 - Walk-ins are client-loaded from the static asset manifest/layout rather than streamed from Rust; collision, doors, lighting and prompts are all client-side and local-only (no server sync/persistence yet).
 
 `hydrology.rs` is the authoritative drainage/carving model; `rail.rs` is the authoritative mainline/consist generator. The gateway remains read-only and WebSocket protocol messages are unchanged. The production container now needs 1024 MB RAM and a generous ~45 s timeout for the first cold four-face atlas build (sequential); see [WORLD-REWORK.md §4](WORLD-REWORK.md).
+
+### WebGL2 browser build
+
+`web/play/` is the same Godot client exported for Web through `godot/export_presets.cfg`
+(single-threaded `gl_compatibility`, no GDExtensions, about 32 MB WASM + 53 MB PCK). The default
+WebSocket endpoint is derived from `window.location` as `ws(s)://<page host>/ws`; the browser
+defaults to chunk radius 4 (81 chunks) while desktop keeps radius 5 (121). Runtime manifests and
+layouts are included as JSON in the PCK. The old Bevy WebGL2 player is preserved under
+`web/play-legacy/` with its asset paths rewritten for that prefix. Build/verify details:
+[godot/README.md § WebGL2 browser build](../godot/README.md#webgl2-browser-build).
 
 ## What this first slice includes
 

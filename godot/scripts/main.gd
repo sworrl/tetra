@@ -200,7 +200,10 @@ func _ready() -> void:
 	if display_name == "":
 		display_name = "Wanderer"
 	_menu.configure(display_name, str(opts.server_url), str(opts.region), str(opts.disposition))
-	_menu.set_busy(false, "Enter a handle and step through the gate. The shard is live on 127.0.0.1:8080 by default.", "idle")
+	if OS.has_feature("web"):
+		_menu.set_busy(false, "Enter a handle and step through the gate. The browser client connects to this shard over WSS.", "idle")
+	else:
+		_menu.set_busy(false, "Enter a handle and step through the gate. The shard is live on 127.0.0.1:8080 by default.", "idle")
 
 	if float(opts.quit_after) >= 0.0:
 		_quit_at_ms = _start_ms + int(float(opts.quit_after) * 1000.0)
@@ -225,6 +228,22 @@ func _exit_tree() -> void:
 # ---------------------------------------------------------------------------
 # CLI parsing
 # ---------------------------------------------------------------------------
+
+func _web_shard_ws_url() -> String:
+	# Web builds are served from the same origin as the gateway. Derive the WSS
+	# endpoint from the page URL instead of assuming the desktop localhost:8080.
+	if not OS.has_feature("web"):
+		return DEFAULT_WS_URL
+	var host := ""
+	var proto := "https:"
+	if Engine.has_singleton("JavaScriptBridge"):
+		var js := Engine.get_singleton("JavaScriptBridge")
+		host = str(js.eval("window.location.host", true))
+		proto = str(js.eval("window.location.protocol", true))
+	if host == "" or host == "<null>" or host == "null":
+		return DEFAULT_WS_URL
+	return ("wss://" if proto == "https:" else "ws://") + host + "/ws"
+
 
 func _parse_args() -> void:
 	opts = {
@@ -260,6 +279,11 @@ func _parse_args() -> void:
 		"auto_shots": "",
 		"help": false,
 	}
+	if OS.has_feature("web"):
+		opts.server_url = _web_shard_ws_url()
+		# 81 chunks at radius 4 covers the Lower Third spawn, quarter, Walk-In Row,
+		# Slagwater Run and the mainline without the full desktop radius-5 load.
+		opts.chunk_radius = 4
 	for raw in OS.get_cmdline_user_args():
 		var s := str(raw)
 		if not s.begins_with("--"):
