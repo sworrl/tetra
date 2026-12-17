@@ -3013,6 +3013,43 @@ h2 {
   color: var(--muted-dim);
 }
 
+/* World rework proof strip under the main water capture */
+.world-thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.quarter-media .world-thumbs a {
+  display: block;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 11px;
+  background: #0a0f0c;
+  line-height: 0;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.quarter-media .world-thumbs a:hover {
+  border-color: rgba(230, 185, 114, 0.55);
+  transform: translateY(-1px);
+}
+
+.quarter-media .world-thumbs a:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.quarter-media .world-thumbs img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 0;
+  border-radius: 0;
+}
+
 /* ==========================================================================
    Play & build
    ========================================================================== */

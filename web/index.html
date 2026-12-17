@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tetra | Shard Observatory — Live Rust &rarr; Godot Era</title>
-  <meta name="description" content="Tetra is a live multiplayer survival and industrial simulation on Jeffiot's Tetrahedron. Rust stays authoritative; a new Godot 4.8 desktop vertical slice explores the RecloySo Quarter at the Lower Third. Live shard telemetry, dev notes and changelog." />
+  <meta name="description" content="Tetra is a live multiplayer survival and industrial simulation on Jeffiot's Tetrahedron. Rust stays authoritative; the new Godot 4.8 slice adds gravity-driven water, a continuous VEGAB railway, the RecloySo Quarter and enterable Walk-In buildings. Live shard telemetry, dev notes and changelog." />
   <meta name="theme-color" content="#070a09" />
   <link rel="canonical" href="https://tetra.falcontechnix.com/" />
   <link rel="icon" type="image/png" href="/favicon.png" />
@@ -15,7 +15,7 @@
   <meta property="og:site_name" content="Tetra" />
   <meta property="og:url" content="https://tetra.falcontechnix.com/" />
   <meta property="og:title" content="Tetra | Shard Observatory — Live Rust &rarr; Godot Era" />
-  <meta property="og:description" content="Four faces. Cold gravity. One living shard. Live telemetry, the RecloySo Quarter in the Lower Third, and honest engineering notes on the Rust-to-Godot split." />
+  <meta property="og:description" content="Four faces. Cold gravity. One living shard. Gravity-driven hydrology, a continuous VEGAB railway, the RecloySo Quarter and enterable Walk-In buildings, with honest engineering notes." />
   <meta property="og:image" content="https://tetra.falcontechnix.com/assets/og-card.jpg" />
   <meta property="og:image:secure_url" content="https://tetra.falcontechnix.com/assets/og-card.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
@@ -25,11 +25,11 @@
 
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Tetra | Shard Observatory — Live Rust &rarr; Godot Era" />
-  <meta name="twitter:description" content="Live shard telemetry, the RecloySo Quarter in the Lower Third, and engineering notes on the Rust-to-Godot split." />
+  <meta name="twitter:description" content="Live shard telemetry, gravity-driven water, a continuous VEGAB railway, the RecloySo Quarter and enterable Walk-In buildings." />
   <meta name="twitter:image" content="https://tetra.falcontechnix.com/assets/og-card.jpg" />
   <meta name="twitter:image:alt" content="Tetra Innangaard Road artwork with the Tetra emblem" />
 
-  <link rel="stylesheet" href="assets/styles.css?v=20261217" />
+  <link rel="stylesheet" href="assets/styles.css?v=20261217b" />
   <script src="assets/shard-status.js?v=20261217" defer></script>
 </head>
 <body>
@@ -48,6 +48,7 @@
       <nav class="site-nav" aria-label="Primary">
         <a href="#telemetry">Shard</a>
         <a href="#quarter">Quarter</a>
+        <a href="#world-rework">World</a>
         <a href="#architecture">Architecture</a>
         <a href="#dev-notes">Dev notes</a>
         <a href="#changelog">Changelog</a>
@@ -71,8 +72,9 @@
             <p class="hero-lede">Four faces. Cold gravity. One living shard.</p>
             <p class="hero-desc">
               A Rust-authoritative survival and industrial simulation set on Jeffiot's Tetrahedron.
-              A new Godot 4.8 desktop vertical slice now stands in the <strong>RecloySo Quarter</strong>
-              at the Lower Third, while the legacy Bevy client keeps the full feature set alive.
+              The new Godot 4.8 slice now adds <strong>gravity-driven water</strong>, a <strong>continuous VEGAB railway</strong>
+              and an enterable <strong>Walk-In Row</strong> beside the <strong>RecloySo Quarter</strong> at the Lower Third,
+              while the legacy Bevy client keeps the full feature set alive.
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="/play/">
@@ -144,8 +146,8 @@
           <span class="era-v">/api/godot/* &middot; protocol v1</span>
         </div>
         <div class="era-item" role="listitem">
-          <span class="era-k">New quarter</span>
-          <span class="era-v">16 buildings &middot; 157,378 tris</span>
+          <span class="era-k">World rework</span>
+          <span class="era-v">Hydrology &middot; rail &middot; walk-ins</span>
         </div>
       </div>
     </section>
@@ -412,6 +414,92 @@
             <a href="https://github.com/sworrl/tetra/blob/main/CREDITS.md" target="_blank" rel="noopener noreferrer">Credits <span aria-hidden="true">&#8599;</span></a>
             <span class="dot-sep" aria-hidden="true">&middot;</span>
             <a href="https://github.com/sworrl/tetra/blob/main/docs/SUBMISSIONS.md" target="_blank" rel="noopener noreferrer">Provenance &amp; export notes <span aria-hidden="true">&#8599;</span></a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= WORLD REWORK ============================= -->
+    <section class="section world-rework" id="world-rework" aria-labelledby="world-rework-title">
+      <header class="section-head">
+        <div class="section-head-main">
+          <p class="eyebrow">World generation &middot; 17 December 2026</p>
+          <h2 id="world-rework-title">The world, rewritten.</h2>
+        </div>
+        <p class="section-desc">
+          Water follows gravity downhill, the VEGAB mainline is one continuous track with coupled trains, and
+          four houses on the Lower Third are now genuinely walk-in &mdash; doors, interiors and all.
+        </p>
+      </header>
+
+      <div class="quarter-layout">
+        <figure class="quarter-media">
+          <img src="assets/world-rework-water.png" width="1600" height="900" loading="lazy" decoding="async"
+               alt="Godot 4.8 client view of the Lower Third Slagwater Run flowing into the basin, with village houses, the quarter and the VEGAB railway beyond." />
+          <figcaption>
+            <span class="caption-tag">In-client</span>
+            The Lower Third Slagwater Run feeding the basin, with the quarter and VEGAB mainline beyond.
+            QA hotspot <code>(-2, -252)</code>: depth 0.82 m, flow 1.01 m/s.
+          </figcaption>
+          <div class="world-thumbs" aria-label="More world-rework proof screenshots">
+            <a href="assets/world-rework-train.png" target="_blank" rel="noopener noreferrer" title="Open full-size VEGAB train screenshot">
+              <img src="assets/world-rework-train.png" width="1600" height="900" loading="lazy" decoding="async" alt="VEGAB locomotive and coupled freight wagons on the continuous mainline" />
+            </a>
+            <a href="assets/world-rework-walkin-exterior.png" target="_blank" rel="noopener noreferrer" title="Open full-size Willow Cottage exterior screenshot">
+              <img src="assets/world-rework-walkin-exterior.png" width="1600" height="900" loading="lazy" decoding="async" alt="Willow Cottage porch, sign and front door with the F interaction prompt" />
+            </a>
+            <a href="assets/world-rework-walkin-interior.png" target="_blank" rel="noopener noreferrer" title="Open full-size furnished interior screenshot">
+              <img src="assets/world-rework-walkin-interior.png" width="1600" height="900" loading="lazy" decoding="async" alt="Inside Willow Cottage: open front door, kitchen counter, stocked shelves and lit stove" />
+            </a>
+          </div>
+        </figure>
+
+        <div class="quarter-body">
+          <p class="quarter-intro">
+            A dedicated world-generation pass replaces the old blue-tile water and tile-stepped rail props.
+            <strong>tetra-gravity-head-v1</strong> routes water by effective hydraulic head from the tetrahedral gravity
+            field: all four faces now carry carved river beds, lakes and terminal basins. One analytic mainline carries
+            two coupled freight consists. And a generated <strong>CC0 Walk-In Row</strong> adds working hinged doors,
+            trimesh collision and furnished interiors &mdash; while the RecloySo shells remain a human rework target.
+          </p>
+
+          <dl class="quarter-stats">
+            <div class="quarter-stat">
+              <dt>Wet hotspots</dt>
+              <dd>11</dd>
+              <span class="quarter-stat-note">across all four faces</span>
+            </div>
+            <div class="quarter-stat">
+              <dt>Wet samples</dt>
+              <dd>3,979</dd>
+              <span class="quarter-stat-note">in the 121-chunk QA window</span>
+            </div>
+            <div class="quarter-stat">
+              <dt>Coupled consists</dt>
+              <dd>2</dd>
+              <span class="quarter-stat-note">9 cars on one mainline</span>
+            </div>
+            <div class="quarter-stat">
+              <dt>Walk-in buildings</dt>
+              <dd>4</dd>
+              <span class="quarter-stat-note">5 doors &middot; 47,827 tris</span>
+            </div>
+          </dl>
+
+          <ul class="quarter-facts">
+            <li><span class="fact-mark" aria-hidden="true"></span><span><strong>Water follows effective head.</strong> 10 m per-face routing atlases feed 2 m carved beds and per-chunk depth/flow/speed fields. Independent QA found 0 head rises across 1,189 flow arrows and 8,249 follow-the-arrow steps. It is a static equilibrium model, not a live CFD/rain sim, and each face is endorheic in v1.</span></li>
+            <li><span class="fact-mark" aria-hidden="true"></span><span><strong>One mainline, not a row of props.</strong> <code>x = 58 + 6 cos(0.004 z)</code>, sampled every 1.9 m with 0.3 m overlaps and tangent yaw. <code>freight-lower-third</code> is a locomotive + 4 wagons about 103 m east of spawn; <code>yard-freight</code> adds a locomotive + 3 wagons. Both trains and track are interim generated meshes and currently static.</span></li>
+            <li><span class="fact-mark" aria-hidden="true"></span><span><strong>Walk in and close the door behind you.</strong> Press <strong>F</strong> at The Copper Kettle tavern, Harbor Row No. 12 tenement, Tinker &amp; Sons Workshop or Willow Cottage. Walls, floors, roofs and furniture use real trimesh collision; the tenement has a second working bedroom door. RecloySo and procedural village houses remain static exteriors, and doors are local-only.</span></li>
+            <li><span class="fact-mark" aria-hidden="true"></span><span><strong>Free CC0 art, honest human queue.</strong> The Walk-In Kit is 29 generated assets (4 buildings + 25 props, 56,026 tris). Generated textures, furniture silhouettes and train meshes are interim; RecloySo interiors, authored rolling stock and deeper hydrology are queued for human rework in <code>docs/FREE-ASSETS.md</code> and <code>docs/WORLD-REWORK.md</code>.</span></li>
+          </ul>
+
+          <p class="quarter-credit">
+            Generated Walk-In Kit: <strong>CC0 1.0</strong>. World and theme copy: <strong>CC BY-NC 4.0</strong>.
+            <a href="https://github.com/sworrl/tetra/blob/main/docs/WORLD-REWORK.md" target="_blank" rel="noopener noreferrer">World rework notes <span aria-hidden="true">&#8599;</span></a>
+            <span class="dot-sep" aria-hidden="true">&middot;</span>
+            <a href="https://github.com/sworrl/tetra/blob/main/docs/FREE-ASSETS.md" target="_blank" rel="noopener noreferrer">Free asset pack &amp; human queue <span aria-hidden="true">&#8599;</span></a>
+            <span class="dot-sep" aria-hidden="true">&middot;</span>
+            <a href="https://github.com/sworrl/tetra/blob/main/docs/verification/world-rework.md" target="_blank" rel="noopener noreferrer">QA report &mdash; 65/65 <span aria-hidden="true">&#8599;</span></a>
           </p>
         </div>
       </div>
