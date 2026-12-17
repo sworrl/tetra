@@ -1,0 +1,120 @@
+{
+  "updated": "2026-12-17",
+  "intro": "Dated milestones from the repository. Early entries are verified against git history; nothing here is a marketing release.",
+  "entries": [
+    {
+      "date": "2026-12-17",
+      "era": "World generation",
+      "tone": "shipped",
+      "latest": true,
+      "title": "Gravity hydrology, continuous railway and walk-in buildings",
+      "summary": "World generation was reworked: water is routed downhill by the tetrahedral gravity potential and rendered with flow, the VEGAB mainline is continuous with coupled consists, and a free generated CC0 Walk-In Kit gives Lower Third enterable houses with working hinged doors and furnished interiors. RecloySo shells remain a human rework target.",
+      "highlights": [
+        "tetra-gravity-head-v1 hydrology on all four faces; 121-chunk test: 3,715 wet vertices, zero head rise across 2,862 probes.",
+        "One continuous 1.9 m-sampled VEGAB mainline; freight-lower-third = loco + 4 wagons and yard-freight = loco + 3 wagons on the same centreline.",
+        "Tetra Walk-In Kit: 4 buildings + 25 props, 56,026 tris, CC0, with F-key doors and walk-in collision.",
+        "Human rerender/rework queue in docs/WORLD-REWORK.md and docs/FREE-ASSETS.md."
+      ],
+      "links": [
+        {
+          "label": "World rework notes",
+          "href": "https://github.com/sworrl/tetra/blob/main/docs/WORLD-REWORK.md"
+        },
+        {
+          "label": "Free assets",
+          "href": "https://github.com/sworrl/tetra/blob/main/docs/FREE-ASSETS.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "era": "Rust to Godot",
+      "tone": "shipped",
+      "latest": true,
+      "title": "Rust to Godot split ships as a vertical slice",
+      "summary": "The player-facing client moved to Godot 4.8 while Rust stays authoritative for world state, simulation and persistence. The Bevy client remains in the repo, and in the browser, while features are ported.",
+      "highlights": [
+        "New Godot 4.8 desktop client joins the existing WebSocket, streams Rust terrain through the /api/godot/* gateway (protocol v1), walks on terrain and building colliders, and renders remote players and NPCs.",
+        "RecloySo Quarter integrated: 17 GLBs in the catalog from a 10-file Blender submission, 16 buildings placed around the Lower Third at Innangaard (-40, -140); 157,378 placed triangles out of 170,803 total. Kuppel dome is catalog-only; missing textures were reconstructed with a documented PBR palette.",
+        "Browser player and Tetra.exe are clearly labelled legacy Bevy clients. Godot is not web-playable."
+      ],
+      "links": [
+        {
+          "label": "docs/GODOT-ARCHITECTURE.md",
+          "href": "https://github.com/sworrl/tetra/blob/main/docs/GODOT-ARCHITECTURE.md"
+        },
+        {
+          "label": "docs/SUBMISSIONS.md",
+          "href": "https://github.com/sworrl/tetra/blob/main/docs/SUBMISSIONS.md"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "era": "Universe",
+      "tone": "active",
+      "latest": true,
+      "title": "Universe reset to Bloom Day 1",
+      "summary": "The live shard was wiped back to a fresh state, Day 0 of the new age, with a backup kept before the reset. The dashboard reads the day, season and clock from /api/status, so the new era shows up without a redeploy.",
+      "highlights": [
+        "Bloom, Year 1, Day 1 on the public shard; accounts, characters and persisted chunks start clean.",
+        "A backup was taken before the wipe and kept for recovery.",
+        "Same /api/status contract and same five-second polling cadence."
+      ],
+      "links": []
+    },
+    {
+      "date": "2026-12-09",
+      "era": "Legacy Bevy era",
+      "tone": "legacy",
+      "title": "Lore Compendium, BCU Codex tab, and a WebGL2 launch gate",
+      "summary": "Shared lore landed in the repository and in-game, while the browser build gained a WebGL2 capability gate with browser detection and WASM frame-time work.",
+      "highlights": [
+        "Shared Lore Compendium, BCU Codex tab, and Discord archiver ignore.",
+        "WebGL2 launch gate with browser detection and WASM FPS optimizations."
+      ],
+      "links": []
+    },
+    {
+      "date": "2026-12-08",
+      "era": "Legacy Bevy era",
+      "tone": "legacy",
+      "title": "Physics, PBR maps, sky dome, VFX, audio, and the live WebGL2 webgame",
+      "summary": "A large Bevy-client push added the sensory layer and took the client to the browser.",
+      "highlights": [
+        "Bevy TNua physics, PBR maps, sky dome, VFX and audio, plus hinged doors.",
+        "Live WebGL2 webgame, attributed Discord community lore archive and /lore/ codex.",
+        "Upside-down 3D faces and PostUpdate camera/player sync fixed."
+      ],
+      "links": []
+    },
+    {
+      "date": "2026-12-02",
+      "era": "Infrastructure",
+      "tone": "legacy",
+      "title": "Live shard telemetry endpoint and web status dashboard",
+      "summary": "The public /api/status contract and this dashboard first shipped, together with CSP/CORS headers.",
+      "highlights": [
+        "Live shard telemetry endpoint, web status dashboard, and CSP/CORS headers.",
+        "Node-beam structural collapse and soft-body vertex deformation; native WSS TLS provider fix."
+      ],
+      "links": []
+    },
+    {
+      "date": "2026-12-02",
+      "era": "First release",
+      "tone": "legacy",
+      "title": "Initial Tetra release",
+      "summary": "The first public repository drop: 1:1 world generation, Zomboid-style interiors, skeletons, maps, and private admin tooling.",
+      "highlights": [
+        "1:1 worldgen, Zomboid interiors, skeletons, maps, and private admin."
+      ],
+      "links": [
+        {
+          "label": "Repository",
+          "href": "https://github.com/sworrl/tetra"
+        }
+      ]
+    }
+  ]
+}

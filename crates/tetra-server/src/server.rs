@@ -3,7 +3,9 @@ use crate::admin::{
     admin_export_db_handler, admin_overview_handler, admin_player_action_handler,
 };
 use crate::state::{AppState, ConnectedPlayer};
-use crate::status::{extract_client_ip, refresh_public_status, unix_now_secs};
+use crate::status::{
+    extract_client_ip, refresh_public_status, unix_now_secs, PUBLIC_TICK_INTERVAL_MS,
+};
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::extract::{ConnectInfo, Extension, State};
 use axum::http::{header, HeaderMap, HeaderValue, Method, StatusCode};
@@ -76,6 +78,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/status", get(public_status_handler))
         .route("/api/auth/login", post(auth_login_handler))
         .route("/ws", get(ws_handler))
+        .merge(crate::godot::godot_router())
         .with_state(state.clone())
         .layer(cors);
 
@@ -1082,7 +1085,10 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>) {
 
 pub fn spawn_tick_loop(state: Arc<AppState>) -> tokio::task::JoinHandle<()> {
     tokio::spawn(async move {
-        let mut interval = tokio::time::interval(Duration::from_millis(100));
+        // Keep the loop cadence and simulated dt coupled to the rate advertised by
+        // `/api/godot/bootstrap` and `/api/status` (`PUBLIC_TICK_RATE_HZ`).
+        let tick_dt = PUBLIC_TICK_INTERVAL_MS as f64 / 1000.0;
+        let mut interval = tokio::time::interval(Duration::from_millis(PUBLIC_TICK_INTERVAL_MS));
         let mut tick_counter: u64 = 0;
 
         loop {
@@ -1091,7 +1097,7 @@ pub fn spawn_tick_loop(state: Arc<AppState>) -> tokio::task::JoinHandle<()> {
 
             let (sim_dt, clock) = {
                 let mut c = state.clock.write().await;
-                let dt = c.advance(0.1) as f32;
+                let dt = c.advance(tick_dt) as f32;
                 (dt, *c)
             };
 

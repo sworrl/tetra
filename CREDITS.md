@@ -20,6 +20,9 @@
 ## Excluded Reference Material
 Reference images stamped with the exclusion mark (`X`) on https://jeffiot.net/tetra are not covered by CC BY-NC 4.0 and are not included in this project.
 
+## Community 3D Asset Submissions
+- **RecloySo**: Low-poly Tetra building pack — Arcanum Church, the Kuppel dome, the Molstadt library, office buildings, European townhouses, dense row houses, cottages, George House, and the municipal Sport Arena. Submitted as ten original Blender files through the [Tetra shared folder](https://drive.google.com/drive/folders/1-fuKMpmbUDqZOFpVk9SKYnevC60X9o8t?usp=sharing) and the [Blender files folder](https://drive.google.com/drive/folders/1sOufkiDLzNt7nqcCMXyUp_kZL5pzE3au?usp=sharing). The `.blend` sources are archived in `assets/source/submissions/recloyso/`; 17 curated `.glb` prefabs are integrated into the Godot client, with 16 laid out as the new **RecloySo Quarter** and the colossal Kuppel dome included as a catalog-only landmark. The shared files referenced external textures that were not included, so runtime prefabs use a documented flat-PBR palette matched to the original material names. See [docs/SUBMISSIONS.md](docs/SUBMISSIONS.md) for per-file provenance, exclusions, and regeneration commands. Used as project content under **CC BY-NC 4.0**.
+
 ## Community Worldbuilding & Lore Contributors (Jeffiot Clubhouse Discord)
 Sub-canon ideas, terminology, maps, and mechanical proposals referenced in [docs/LORE-COMPENDIUM.md](docs/LORE-COMPENDIUM.md), [docs/COMMUNITY-LORE.md](docs/COMMUNITY-LORE.md), and [docs/LORE-AND-DESIGN.md](docs/LORE-AND-DESIGN.md) are credited to their Discord authors under **CC BY-NC 4.0**:
 

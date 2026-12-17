@@ -1,0 +1,126 @@
+{
+  "updated": "2026-12-17",
+  "updatedLabel": "17 December 2026",
+  "intro": "Current engineering notes from the Rust to Godot split: what works today, what is deliberately still legacy, and what is not there yet.",
+  "notes": [
+    {
+      "id": "world-rework-2026-12-17",
+      "area": "World",
+      "status": "Live in dev slice",
+      "tone": "shipped",
+      "title": "Gravity hydrology, connected rail, and a Walk-In Row",
+      "body": "The Rust world generator now drains water by effective hydraulic head from sample_tetra_gravity: 10 m per-face routing atlases, D8 rivers, terminal lakes, carved 2 m beds, and per-vertex depth/flow/speed fields in every Godot chunk. All four faces are modelled (each endorheic in v1). The VEGAB mainline is one continuous curve with two coupled VEGAB freight consists on the same centreline instead of scattered side-by-side cars. Four generated CC0 walk-in buildings (Willow Cottage, Harbor Row No. 12, Tinker & Sons Workshop, The Copper Kettle) now stand west of spawn with working F-key hinged doors, trimesh walls/floors/furniture and furnished interiors. RecloySo shells remain static; the kit is interim generated art with a human rework queue in docs/FREE-ASSETS.md.",
+      "links": [
+        {
+          "label": "World rework notes",
+          "href": "https://github.com/sworrl/tetra/blob/main/docs/WORLD-REWORK.md"
+        },
+        {
+          "label": "Free asset pack & human queue",
+          "href": "https://github.com/sworrl/tetra/blob/main/docs/FREE-ASSETS.md"
+        }
+      ]
+    },
+    {
+      "id": "godot-dev-client",
+      "area": "Client",
+      "status": "Current dev client",
+      "tone": "shipped",
+      "title": "Godot 4.8 desktop is the new dev client",
+      "body": "The Godot project under godot/ is the primary client for new work and the only client that loads the RecloySo Quarter. It is a vertical slice, not feature parity: the browser player at /play/ and the Tetra.exe download remain the legacy Bevy 0.15.3 client for full-feature playtesting. Godot is desktop-only and is not web-playable.",
+      "links": [
+        {
+          "label": "Godot client README",
+          "href": "https://github.com/sworrl/tetra/blob/main/godot/README.md"
+        },
+        {
+          "label": "Architecture notes",
+          "href": "https://github.com/sworrl/tetra/blob/main/docs/GODOT-ARCHITECTURE.md"
+        }
+      ]
+    },
+    {
+      "id": "quarter-live",
+      "area": "World",
+      "status": "Live in slice",
+      "tone": "shipped",
+      "title": "RecloySo Quarter stands around Lower Third",
+      "body": "Sixteen buildings from RecloySo's ten-file Blender submission are placed around the gateway anchor at Innangaard (-40, -140), with 157,378 placed triangles out of 170,803 across the 17-GLB catalog. The client hides procedural building props within a derived 114.07 m clear radius and gives each placed prefab a combined-AABB collider. The 370.9 m Kuppel dome is catalog-only, not placed. Footprint validation reports 0 overlaps at a 0.8 m gap margin.",
+      "links": [
+        {
+          "label": "Submissions & provenance",
+          "href": "https://github.com/sworrl/tetra/blob/main/docs/SUBMISSIONS.md"
+        }
+      ]
+    },
+    {
+      "id": "gateway-v1",
+      "area": "Gateway",
+      "status": "Read-only · v1",
+      "tone": "shipped",
+      "title": "New /api/godot/* HTTP gateway, protocol v1",
+      "body": "Two additive endpoints on the same Rust server feed the Godot client: GET /api/godot/bootstrap returns protocol_version, world_seed, tick_hz, chunk metadata, the canonical face list and ground-sampled spawn anchors; GET /api/godot/chunks/{face}/{cx}/{cy} returns a 16 x 16 tile heightfield (17 x 17 heights), ground classification, props and the persisted chunk delta. Chunks are 32 m square with 2 m tiles. The gateway is read-only; the live WebSocket is still the legacy JSON protocol (Join, Move, Welcome, WorldTick, CharacterSync, SystemLog).",
+      "links": [
+        {
+          "label": "Gateway & boundary notes",
+          "href": "https://github.com/sworrl/tetra/blob/main/docs/GODOT-ARCHITECTURE.md"
+        }
+      ]
+    },
+    {
+      "id": "client-trusted-move",
+      "area": "Movement",
+      "status": "Next up",
+      "tone": "next",
+      "title": "Movement is still client-trusted legacy Move",
+      "body": "The Godot slice sends the existing Move { pos, yaw } message about ten times per second while local character collision is simulated in Godot. The server records and broadcasts the resulting position; it does not yet validate the path. Server-validated movement intents and reconciliation are the next multiplayer hardening step, and are not claimed to be solved by this slice.",
+      "links": []
+    },
+    {
+      "id": "parity-gaps",
+      "area": "Parity",
+      "status": "Known gap",
+      "tone": "gap",
+      "title": "Godot parity is a slice, not full coverage",
+      "body": "Not yet ported from the Bevy client: inventory and crafting, build menus, dialogue and the lore compendium, mining and voxel deformation, building interiors and hinged doors, structural collapse, soft-body props, custom character rigs, audio, and offline single-player mode. The Rust server and Bevy/WASM client stay intact while features move across in narrow slices; each port needs its own contract plus a Godot presentation layer.",
+      "links": []
+    },
+    {
+      "id": "texture-caveat",
+      "area": "Assets",
+      "status": "Documented caveat",
+      "tone": "warn",
+      "title": "Textures are a documented fallback palette",
+      "body": "The shared .blend files referenced external images that were not included in the submission. The 17 exported GLBs embed zero images and zero textures and instead use a material-name-keyed PBR fallback palette. Geometry, names and proportions are RecloySo's; colours and roughness are documented approximations, not the original texture artwork. The palette is recorded in tools/blender/recloyso_palette.py and per material in the manifest.",
+      "links": [
+        {
+          "label": "Texture caveat & exclusions",
+          "href": "https://github.com/sworrl/tetra/blob/main/docs/SUBMISSIONS.md"
+        }
+      ]
+    },
+    {
+      "id": "lower-third-spawn",
+      "area": "Spawn",
+      "status": "Note",
+      "tone": "neutral",
+      "title": "Lower Third starts from the gateway anchor",
+      "body": "With --spawn=auto on Lower Third, the Godot client starts its local view at the bootstrap anchor (-40, -140) facing the quarter's recommended yaw of -110 degrees, so the hero vista composes in view. The rolled Welcome position still centres the chunk stream. Pass --spawn=welcome to keep the rolled spawn instead.",
+      "links": [
+        {
+          "label": "Connection & gameplay flow",
+          "href": "https://github.com/sworrl/tetra/blob/main/docs/GODOT-ARCHITECTURE.md"
+        }
+      ]
+    },
+    {
+      "id": "status-contract",
+      "area": "Telemetry",
+      "status": "Unchanged",
+      "tone": "neutral",
+      "title": "/api/status is unchanged; this page polls it every 5 s",
+      "body": "Everything in the telemetry deck comes from the existing public /api/status contract. The redesign only changes how the data is presented: calendar, weather, reserve, population, face conditions, online transponders, registries, world operations and the legacy client build hash all still render from live fields. Day, season and clock values come from the API, never from this page, so resets and rollovers show up on their own.",
+      "links": []
+    }
+  ]
+}

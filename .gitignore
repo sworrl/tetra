@@ -1,6 +1,6 @@
 /target
 /dist
-data/
+/data/
 *.db
 *.db-*
 *.exe
@@ -15,4 +15,7 @@ Thumbs.db
 docs/discord-thread-notes.md
 docs/discord-archive/
 .tools/
+.godot/
+__pycache__/
+*.pyc
 web/play/pkg/

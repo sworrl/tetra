@@ -1,0 +1,13 @@
+; Isolated Godot 4.8 import/load check project for the Tetra Walk-In Kit.
+; run_godot_check.py copies the exported enterables folder to res://assets/enterables.
+config_version=5
+
+[application]
+
+config/name="TetraEnterablesCheck"
+config/features=PackedStringArray("4.8")
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tetra | Survival &amp; Industrial Sim</title>
-  <meta name="description" content="Four faces. Cold gravity. Live multiplayer survival simulation, deformable earthworks, modular walk-in buildings, and VEGAB Vilhaelmite logistics set on Jeffiot's Tetrahedron." />
-  <meta name="theme-color" content="#c28d42" />
+  <title>Tetra | Shard Observatory — Live Rust &rarr; Godot Era</title>
+  <meta name="description" content="Tetra is a live multiplayer survival and industrial simulation on Jeffiot's Tetrahedron. Rust stays authoritative; a new Godot 4.8 desktop vertical slice explores the RecloySo Quarter at the Lower Third. Live shard telemetry, dev notes and changelog." />
+  <meta name="theme-color" content="#070a09" />
   <link rel="canonical" href="https://tetra.falcontechnix.com/" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -14,8 +14,8 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Tetra" />
   <meta property="og:url" content="https://tetra.falcontechnix.com/" />
-  <meta property="og:title" content="Tetra | Survival, Earthworks &amp; Industrial Sim" />
-  <meta property="og:description" content="1:1 Apex-North multiplayer survival simulation set on Jeffiot's Tetrahedron. Carve 3D caves, scavenge walk-in interiors, build modular bases, and run VEGAB Vilhaelmite logistics." />
+  <meta property="og:title" content="Tetra | Shard Observatory — Live Rust &rarr; Godot Era" />
+  <meta property="og:description" content="Four faces. Cold gravity. One living shard. Live telemetry, the RecloySo Quarter in the Lower Third, and honest engineering notes on the Rust-to-Godot split." />
   <meta property="og:image" content="https://tetra.falcontechnix.com/assets/og-card.jpg" />
   <meta property="og:image:secure_url" content="https://tetra.falcontechnix.com/assets/og-card.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
@@ -24,156 +24,317 @@
   <meta property="og:image:alt" content="Tetra Innangaard Road artwork with the Tetra emblem" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Tetra | Survival, Earthworks &amp; Industrial Sim" />
-  <meta name="twitter:description" content="Live multiplayer survival simulation, deformable earthworks, walk-in interiors, and VEGAB Vilhaelmite logistics on Jeffiot's Tetrahedron." />
+  <meta name="twitter:title" content="Tetra | Shard Observatory — Live Rust &rarr; Godot Era" />
+  <meta name="twitter:description" content="Live shard telemetry, the RecloySo Quarter in the Lower Third, and engineering notes on the Rust-to-Godot split." />
   <meta name="twitter:image" content="https://tetra.falcontechnix.com/assets/og-card.jpg" />
   <meta name="twitter:image:alt" content="Tetra Innangaard Road artwork with the Tetra emblem" />
 
-  <link rel="stylesheet" href="assets/styles.css" />
-  <script src="assets/shard-status.js" defer></script>
+  <link rel="stylesheet" href="assets/styles.css?v=20261217" />
+  <script src="assets/shard-status.js?v=20261217" defer></script>
 </head>
 <body>
-  <main>
-    <section class="hero">
-      <div class="hero-media">
-        <img src="assets/tetra-hero.png" alt="Tetra Innangaard Road" />
-        <div class="hero-fade" aria-hidden="true"></div>
-      </div>
-      <div class="hero-body">
-        <div class="hero-top">
-          <div>
-            <h1>T E T R A</h1>
-            <p class="tagline">
-              Four faces. Cold gravity. Live multiplayer survival simulation, deformable earthworks,
-              and VEGAB Vilhaelmite logistics set on Jeffiot's Tetrahedron.
+  <a class="skip-link" href="#telemetry">Skip to live shard telemetry</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Tetra — back to top">
+        <svg class="brand-mark" viewBox="0 0 32 36" aria-hidden="true" focusable="false">
+          <path d="M16 2 30 31H2L16 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+          <path d="M16 2 10 31M16 2l9 16M2 31h28" fill="none" stroke="currentColor" stroke-width=".8" opacity=".55" />
+        </svg>
+        <span class="brand-word">Tetra</span>
+        <span class="brand-sub">Shard Observatory</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#telemetry">Shard</a>
+        <a href="#quarter">Quarter</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#dev-notes">Dev notes</a>
+        <a href="#changelog">Changelog</a>
+        <a href="#play">Play</a>
+        <a class="nav-ext" href="https://github.com/sworrl/tetra" target="_blank" rel="noopener noreferrer">Source <span aria-hidden="true">&#8599;</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ============================= HERO ============================= -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-frame">
+        <div class="hero-art" aria-hidden="true">
+          <img src="assets/tetra-hero.png" width="1280" height="714" alt="" />
+        </div>
+        <div class="hero-content">
+          <div class="hero-copy">
+            <p class="eyebrow">Live shard &middot; Rust &rarr; Godot era</p>
+            <h1 id="hero-title">Tetra</h1>
+            <p class="hero-lede">Four faces. Cold gravity. One living shard.</p>
+            <p class="hero-desc">
+              A Rust-authoritative survival and industrial simulation set on Jeffiot's Tetrahedron.
+              A new Godot 4.8 desktop vertical slice now stands in the <strong>RecloySo Quarter</strong>
+              at the Lower Third, while the legacy Bevy client keeps the full feature set alive.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="/play/">
+                <span class="btn-label">Open browser client <span aria-hidden="true">&#8599;</span></span>
+                <span class="btn-sub">Legacy Bevy / WASM &middot; WebGL2</span>
+              </a>
+              <a class="btn btn-ghost" href="/downloads/Tetra.exe" download>
+                <span class="btn-label">Download Tetra.exe <span aria-hidden="true">&#8595;</span></span>
+                <span class="btn-sub">Windows x64 &middot; legacy Bevy client</span>
+              </a>
+              <a class="btn btn-quiet" href="#architecture">
+                How the split works <span aria-hidden="true">&#8595;</span>
+              </a>
+            </div>
+            <p class="hero-caveat">
+              <span class="caveat-mark" aria-hidden="true">i</span>
+              <span><strong>Which client is which?</strong> The browser player and <code>Tetra.exe</code> are still the legacy Bevy client. The new Godot 4.8 client runs from source on desktop and is <strong>not web-playable</strong>.</span>
             </p>
           </div>
-          <div class="actions">
-            <a class="btn btn-primary" href="/play/">
-              Play in Browser (WebGL2)
-            </a>
-            <a class="btn btn-secondary" href="/downloads/Tetra.exe" download>
-              Download Latest Tetra.exe (Windows x64)
-            </a>
-            <a class="btn btn-secondary" href="https://github.com/sworrl/tetra" target="_blank" rel="noopener">
-              Source Code on GitHub (sworrl/tetra)
-            </a>
-          </div>
-        </div>
 
-        <div id="client-build-bar" class="build-bar" aria-live="polite">
-          <span class="build-label">CLIENT BINARY</span>
-          <span id="build-meta" class="build-meta">Verifying Tetra.exe release metadata...</span>
-          <div class="build-hash-wrap">
-            <code id="build-sha" class="build-sha">SHA-256 pending</code>
-            <button type="button" id="copy-sha-btn" class="btn-mini" disabled>Copy SHA-256</button>
-          </div>
+          <aside class="hero-snapshot" aria-label="Live shard snapshot">
+            <div class="snapshot-head">
+              <span class="snapshot-kicker">On the shard now</span>
+              <span class="snapshot-live">
+                <span id="hero-dot" class="status-dot status-dot-pending" aria-hidden="true"></span>
+                <span id="hero-status">Connecting</span>
+              </span>
+            </div>
+            <div class="snapshot-main">
+              <div class="snapshot-day">
+                <span class="snapshot-label" id="hero-day-label">Season Day</span>
+                <span class="snapshot-day-num" id="hero-day">--</span>
+              </div>
+              <div class="snapshot-meta">
+                <span id="hero-year">Year --</span>
+                <span id="hero-clock">Local --:--</span>
+              </div>
+            </div>
+            <dl class="snapshot-stats">
+              <div>
+                <dt>Citizens online</dt>
+                <dd id="hero-online">--</dd>
+              </div>
+              <div>
+                <dt>Active NPCs</dt>
+                <dd id="hero-npcs">--</dd>
+              </div>
+              <div class="snapshot-wide">
+                <dt>Sky</dt>
+                <dd id="hero-weather">--</dd>
+              </div>
+            </dl>
+            <a class="snapshot-link" href="#telemetry">Open live telemetry <span aria-hidden="true">&#8595;</span></a>
+          </aside>
+        </div>
+      </div>
+
+      <div class="era-strip" role="list" aria-label="The current era at a glance">
+        <div class="era-item" role="listitem">
+          <span class="era-k">Authoritative</span>
+          <span class="era-v">Rust server &amp; simulation</span>
+        </div>
+        <div class="era-item" role="listitem">
+          <span class="era-k">New dev client</span>
+          <span class="era-v">Godot 4.8 desktop slice</span>
+        </div>
+        <div class="era-item" role="listitem">
+          <span class="era-k">World gateway</span>
+          <span class="era-v">/api/godot/* &middot; protocol v1</span>
+        </div>
+        <div class="era-item" role="listitem">
+          <span class="era-k">New quarter</span>
+          <span class="era-v">16 buildings &middot; 157,378 tris</span>
         </div>
       </div>
     </section>
 
-    <section class="telemetry-deck" aria-label="Live Shard Telemetry">
-      <header class="status-strip">
+    <!-- ============================= TELEMETRY ============================= -->
+    <section class="section telemetry" id="telemetry" aria-labelledby="telemetry-title">
+      <header class="section-head">
+        <div class="section-head-main">
+          <p class="eyebrow">Live telemetry</p>
+          <h2 id="telemetry-title">The shard, right now</h2>
+        </div>
+        <p class="section-desc">
+          Polled straight from <code>/api/status</code> every five seconds. The public contract has not changed &mdash;
+          calendar, weather, reserve, population, faces, transponders, registries, world ops and build metadata are all live fields.
+        </p>
+      </header>
+
+      <div class="status-strip" role="region" aria-label="Telemetry connection and controls">
         <div class="status-strip-left">
           <span id="status-dot" class="status-dot status-dot-pending" aria-hidden="true"></span>
-          <span id="status-headline" class="status-headline">CHECKING LIVE SHARD</span>
+          <span id="status-headline" class="status-headline" role="status">CHECKING LIVE SHARD</span>
           <span id="status-version" class="meta-chip">v--</span>
           <span id="status-uptime" class="meta-chip">Up --</span>
           <span id="status-seed" class="meta-chip">Seed --</span>
-          <span id="status-cadence" class="meta-chip">10 Hz sim / 12s VEGAB</span>
+          <span id="status-cadence" class="meta-chip">10 Hz sim / 12 s VEGAB</span>
         </div>
         <div class="status-strip-right">
           <span id="status-rtt" class="meta-chip">RTT -- ms</span>
           <span id="status-updated" class="meta-chip">Updated --</span>
-          <button type="button" id="copy-ws-btn" class="btn-mini" title="Copy WebSocket endpoint">Copy WS URL</button>
-          <button type="button" id="toggle-poll-btn" class="btn-mini" aria-pressed="true">Auto 5s</button>
-          <button type="button" id="refresh-btn" class="btn-mini">Refresh</button>
+          <button type="button" id="copy-ws-btn" class="btn-mini" data-label="Copy WS URL" title="Copy the live WebSocket endpoint">Copy WS URL</button>
+          <button type="button" id="toggle-poll-btn" class="btn-mini" aria-pressed="true" title="Pause or resume the five-second telemetry poll">Auto 5s</button>
+          <button type="button" id="refresh-btn" class="btn-mini btn-mini-accent" title="Fetch the latest snapshot now">Refresh</button>
         </div>
-      </header>
+      </div>
 
       <div id="status-alert" class="status-alert" hidden role="status"></div>
 
-      <div class="kpi-grid">
-        <article class="kpi-card">
+      <noscript>
+        <p class="noscript-note">Live telemetry and the editorial lists on this page need JavaScript. The architecture, quarter and play notes below are static and remain readable.</p>
+      </noscript>
+
+      <div class="kpi-grid" aria-label="Key shard indicators">
+        <article class="kpi-card kpi-calendar">
           <div class="kpi-head">
-            <span class="kpi-title">Calendar &amp; Season</span>
-            <span id="kpi-season-pill" class="season-pill">--</span>
+            <h3 class="kpi-title">Calendar &amp; Season</h3>
+            <span id="kpi-season-pill" class="pill pill-season">--</span>
           </div>
-          <div id="kpi-clock-main" class="kpi-primary">Year -- &middot; Day --</div>
-          <div id="kpi-clock-sub" class="kpi-sub">Local --:-- &middot; --x scale</div>
-          <progress id="kpi-season-progress" class="bcu-progress progress-ochre" value="0" max="100"></progress>
+          <div class="kpi-main">
+            <div class="kpi-ring" title="Progress through the current season">
+              <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                <circle class="ring-track" cx="60" cy="60" r="50" />
+                <circle id="ring-season" class="ring-value ring-season" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100" stroke-opacity="0" />
+              </svg>
+              <div class="kpi-ring-center">
+                <span id="kpi-ring-season-num" class="ring-number">--</span>
+                <span id="kpi-ring-season-total" class="ring-unit">of --</span>
+              </div>
+            </div>
+            <div class="kpi-text">
+              <div id="kpi-clock-main" class="kpi-primary">Year -- &middot; Day --</div>
+              <div id="kpi-clock-sub" class="kpi-sub">Local --:-- &middot; --&times; scale</div>
+            </div>
+          </div>
           <div id="kpi-clock-foot" class="kpi-foot">-- days to season shift</div>
         </article>
 
-        <article class="kpi-card">
+        <article class="kpi-card kpi-reserve">
           <div class="kpi-head">
-            <span class="kpi-title">Vilhaelmite Reserve</span>
-            <span id="kpi-lights-pill" class="meta-chip">Lights --</span>
+            <h3 class="kpi-title">Vilhaelmite Reserve</h3>
+            <span id="kpi-lights-pill" class="pill pill-lights">Lights --</span>
           </div>
-          <div id="kpi-vil-pct" class="kpi-primary">--.--%</div>
-          <div id="kpi-vil-sub" class="kpi-sub">Global extractable seam balance</div>
-          <progress id="kpi-vil-progress" class="bcu-progress progress-green" value="0" max="100"></progress>
+          <div class="kpi-main">
+            <div class="kpi-ring" title="Global extractable Vilhaelmite remaining">
+              <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                <circle class="ring-track" cx="60" cy="60" r="50" />
+                <circle id="ring-vil" class="ring-value ring-reserve" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100" stroke-opacity="0" />
+              </svg>
+              <div class="kpi-ring-center">
+                <span id="kpi-vil-pct" class="ring-number ring-number-sm">--</span>
+                <span class="ring-unit">global</span>
+              </div>
+            </div>
+            <div class="kpi-text">
+              <div id="kpi-vil-sub" class="kpi-primary kpi-primary-sm">Global extractable seam balance</div>
+              <div class="kpi-sub">Across all four faces</div>
+            </div>
+          </div>
           <div id="kpi-vil-foot" class="kpi-foot">-- miners &middot; -- refineries &middot; -- gens</div>
         </article>
 
-        <article class="kpi-card">
+        <article class="kpi-card kpi-pop">
           <div class="kpi-head">
-            <span class="kpi-title">Population</span>
-            <span id="kpi-peak-pill" class="meta-chip">Peak --</span>
+            <h3 class="kpi-title">Population</h3>
+            <span id="kpi-peak-pill" class="pill">Peak --</span>
           </div>
-          <div id="kpi-pop-online" class="kpi-primary">-- Online</div>
-          <div id="kpi-pop-sub" class="kpi-sub">-- living citizens &middot; -- accounts</div>
-          <div id="kpi-pop-bars" class="kpi-split-stats">
-            <span>Fallen: <strong id="kpi-pop-fallen">--</strong></span>
-            <span>NPCs: <strong id="kpi-pop-npcs">--</strong></span>
+          <div class="kpi-main">
+            <div class="kpi-ring" title="Online citizens as a share of this session's peak">
+              <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                <circle class="ring-track" cx="60" cy="60" r="50" />
+                <circle id="ring-pop" class="ring-value ring-pop-value" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100" stroke-opacity="0" />
+              </svg>
+              <div class="kpi-ring-center">
+                <span id="kpi-pop-online" class="ring-number">--</span>
+                <span class="ring-unit">online</span>
+              </div>
+            </div>
+            <div class="kpi-text">
+              <div id="kpi-pop-sub" class="kpi-primary kpi-primary-sm">-- living &middot; -- accounts</div>
+              <div class="kpi-sub">Living citizens &amp; registered accounts</div>
+            </div>
           </div>
-          <div id="kpi-pop-foot" class="kpi-foot">Lanterns lit: --</div>
+          <div class="kpi-split-stats">
+            <span>Fallen <strong id="kpi-pop-fallen">--</strong></span>
+            <span>Active NPCs <strong id="kpi-pop-npcs">--</strong></span>
+          </div>
+          <div id="kpi-pop-foot" class="kpi-foot">Peak -- online &middot; lanterns lit --</div>
         </article>
 
-        <article class="kpi-card">
+        <article class="kpi-card kpi-atmos">
           <div class="kpi-head">
-            <span class="kpi-title">Atmosphere &amp; World</span>
-            <span id="kpi-holiday-pill" class="meta-chip">Standard Day</span>
+            <h3 class="kpi-title">Atmosphere &amp; World</h3>
+            <span id="kpi-holiday-pill" class="pill">Standard Day</span>
           </div>
-          <div id="kpi-weather-label" class="kpi-primary">--</div>
-          <div id="kpi-weather-sub" class="kpi-sub">Wind --% &middot; Sun --x &middot; Fog --</div>
+          <div class="kpi-main">
+            <div class="kpi-ring" title="Local time &mdash; progress through the day cycle">
+              <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                <circle class="ring-track" cx="60" cy="60" r="50" />
+                <circle id="ring-day" class="ring-value ring-day" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100" stroke-opacity="0" />
+              </svg>
+              <div class="kpi-ring-center">
+                <span id="kpi-weather-clock" class="ring-number ring-number-clock">--:--</span>
+                <span class="ring-unit">local time</span>
+              </div>
+            </div>
+            <div class="kpi-text">
+              <div id="kpi-weather-label" class="kpi-primary kpi-primary-sm">--</div>
+              <div id="kpi-weather-sub" class="kpi-sub">Wind --% &middot; Sun --&times; &middot; Fog --</div>
+            </div>
+          </div>
           <div class="kpi-split-stats">
-            <span>Chunks: <strong id="kpi-world-chunks">--</strong></span>
-            <span>Structs: <strong id="kpi-world-structs">--</strong></span>
+            <span>Chunks <strong id="kpi-world-chunks">--</strong></span>
+            <span>Structures <strong id="kpi-world-structs">--</strong></span>
           </div>
-          <div id="kpi-weather-foot" class="kpi-foot">Terrain edits: --</div>
+          <div id="kpi-weather-foot" class="kpi-foot">Terrain edits: -- &middot; Veins mined: --</div>
         </article>
       </div>
 
-      <section class="panel-block" aria-label="Tetrahedron Faces">
+      <section class="panel-block faces-panel" aria-labelledby="faces-title">
         <div class="panel-head">
-          <h2>Four Faces Telemetry</h2>
-          <span class="panel-note">Ambient surface conditions, active occupancy, and persisted chunk edits per face</span>
+          <div>
+            <p class="eyebrow">The tetrahedron</p>
+            <h3 id="faces-title" class="panel-title">Four Faces Telemetry</h3>
+          </div>
+          <p class="panel-note">Ambient surface conditions, active occupancy and persisted chunk edits per face. Bars show each face's share of shard NPCs and edited chunks.</p>
         </div>
         <div id="faces-grid" class="faces-grid"></div>
       </section>
 
-      <section class="panel-block" aria-label="Online Players">
+      <section class="panel-block players-panel" aria-labelledby="players-title">
         <div class="panel-head">
-          <h2>Active BCU Transponders <span id="online-count-badge" class="count-pill">0</span></h2>
-          <span class="panel-note">Live vitals, metabolic load, gravity tilt, and coarse district (zero PII or exact coordinates)</span>
+          <div>
+            <p class="eyebrow">Connected now</p>
+            <h3 id="players-title" class="panel-title">Active BCU Transponders <span id="online-count-badge" class="count-pill">0</span></h3>
+          </div>
+          <p class="panel-note">Live vitals, metabolic load, gravity tilt and coarse district &mdash; zero PII or exact coordinates.</p>
         </div>
         <div id="online-players-body"></div>
       </section>
 
-      <section class="panel-block" aria-label="Shard Registries and World Operations">
-        <div class="tablist" role="tablist" aria-label="Shard Telemetry Views">
-          <button type="button" role="tab" id="tab-citizens" class="tab-btn" aria-selected="true" aria-controls="panel-citizens">
-            Citizen Registry (<span id="tab-count-citizens">0</span>)
+      <section class="panel-block registry-panel" aria-labelledby="registry-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Records &amp; operations</p>
+            <h3 id="registry-title" class="panel-title">Shard Registries</h3>
+          </div>
+          <p class="panel-note">Persisted citizens, autonomous NPCs, VEGAB industry and world operations, and the fallen.</p>
+        </div>
+        <div class="tablist" role="tablist" aria-label="Shard telemetry views">
+          <button type="button" role="tab" id="tab-citizens" class="tab-btn" aria-selected="true" aria-controls="panel-citizens" tabindex="0">
+            Citizen Registry <span class="tab-count" id="tab-count-citizens">0</span>
           </button>
-          <button type="button" role="tab" id="tab-npcs" class="tab-btn" aria-selected="false" aria-controls="panel-npcs">
-            Autonomous NPCs (<span id="tab-count-npcs">0</span>)
+          <button type="button" role="tab" id="tab-npcs" class="tab-btn" aria-selected="false" aria-controls="panel-npcs" tabindex="-1">
+            Autonomous NPCs <span class="tab-count" id="tab-count-npcs">0</span>
           </button>
-          <button type="button" role="tab" id="tab-ops" class="tab-btn" aria-selected="false" aria-controls="panel-ops">
+          <button type="button" role="tab" id="tab-ops" class="tab-btn" aria-selected="false" aria-controls="panel-ops" tabindex="-1">
             VEGAB Industrial &amp; World Ops
           </button>
-          <button type="button" role="tab" id="tab-fallen" class="tab-btn" aria-selected="false" aria-controls="panel-fallen">
-            Fallen Memorial (<span id="tab-count-fallen">0</span>)
+          <button type="button" role="tab" id="tab-fallen" class="tab-btn" aria-selected="false" aria-controls="panel-fallen" tabindex="-1">
+            Fallen Memorial <span class="tab-count" id="tab-count-fallen">0</span>
           </button>
         </div>
 
@@ -184,53 +345,350 @@
       </section>
     </section>
 
-    <section class="grid">
-      <div class="card">
-        <h2>Desktop Playtest</h2>
-        <p>
-          Download and run <code>Tetra.exe</code> directly on Windows (standalone binary, no installer).
-          Generate or recover a zero-PII 12-word phrase in Account Settings to keep one citizen across machines.
+    <!-- ============================= QUARTER ============================= -->
+    <section class="section quarter" id="quarter" aria-labelledby="quarter-title">
+      <header class="section-head">
+        <div class="section-head-main">
+          <p class="eyebrow">Community build &middot; Lower Third</p>
+          <h2 id="quarter-title">The RecloySo Quarter</h2>
+        </div>
+        <p class="section-desc">
+          Sixteen buildings from a ten-file Blender submission now stand around the Lower Third spawn on Innangaard &mdash;
+          a new quarter laid out from scratch, not the artist's town diorama.
         </p>
-      </div>
-      <div class="card">
-        <h2>Controls Overview</h2>
-        <p>
-          Mouse look, Scroll pace (<code>Creep..Run</code>), <code>C</code> crouch, <code>X</code> prone, <code>Space</code> stand/jump,
-          <code>B</code> ghost blueprints, <code>F</code> interact/collect, <code>LMB</code> dig/use slot, <code>Tab</code> BCU terminal, <code>M</code> RTS map.
-        </p>
-      </div>
-      <div class="card">
-        <h2>World &amp; Canon</h2>
-        <p>
-          Innangaard blends dense pedestrian/rail European blocks with wide desert corridors across the Breakthrough Seam into Chasma.
-          Read the <a href="/lore/">Lore &amp; Attribution Codex</a> and <a href="https://github.com/sworrl/tetra/blob/main/CREDITS.md" target="_blank" rel="noopener">CREDITS.md</a>.
-        </p>
-      </div>
-      <div class="card">
-        <h2>Contribute / Open Roles</h2>
-        <p>
-          Help shape the pre-New-Year alpha (no coding required): see
-          <a href="https://github.com/sworrl/tetra/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing</a>,
-          <a href="https://github.com/sworrl/tetra/blob/main/docs/ASSET-SPEC.md" target="_blank" rel="noopener">Asset Spec</a>,
-          and <a href="https://github.com/sworrl/tetra/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22" target="_blank" rel="noopener">Open Help Wanted Issues</a>.
-        </p>
+      </header>
+
+      <div class="quarter-layout">
+        <figure class="quarter-media">
+          <img src="assets/recloyso-quarter.png" width="1600" height="900" loading="lazy" decoding="async"
+               alt="Godot 4.8 client view of the RecloySo Quarter: Arcanum Church, the Molstadt Library and office buildings around the square, with the shard HUD showing 16 buildings and 157k triangles." />
+          <figcaption>
+            <span class="caption-tag">In-client</span>
+            The Godot 4.8 vertical slice looking across Kuppelplatz from the gateway anchor at <code>(-40, -140)</code>.
+            HUD: 16 buildings on 16 placements, 157k triangles placed.
+          </figcaption>
+        </figure>
+
+        <div class="quarter-body">
+          <p class="quarter-intro">
+            <strong>RecloySo</strong> contributed low-poly Tetra housing, offices, a library, the Arcanum Church, the Sport Arena and
+            the colossal Kuppel dome. The curated pack ships <strong>17 GLBs</strong>: 16 are placed by a reviewed layout around
+            the Lower Third anchor, while the 370.9 m dome stays in the catalog as a future-skyline landmark. The layout was
+            validated against the manifest footprints and live Rust terrain: <strong>0 overlaps</strong> at a 0.8 m gap margin.
+          </p>
+
+          <dl class="quarter-stats">
+            <div class="quarter-stat">
+              <dt>GLBs in catalog</dt>
+              <dd>17</dd>
+              <span class="quarter-stat-note">10 Blender source files</span>
+            </div>
+            <div class="quarter-stat">
+              <dt>Buildings placed</dt>
+              <dd>16</dd>
+              <span class="quarter-stat-note">0 footprint overlaps</span>
+            </div>
+            <div class="quarter-stat">
+              <dt>Placed triangles</dt>
+              <dd>157,378</dd>
+              <span class="quarter-stat-note">of 170,803 catalog total</span>
+            </div>
+            <div class="quarter-stat">
+              <dt>Prop clear radius</dt>
+              <dd>114.07<span class="unit">m</span></dd>
+              <span class="quarter-stat-note">158 worldgen buildings hidden</span>
+            </div>
+          </dl>
+
+          <ul class="quarter-facts">
+            <li><span class="fact-mark" aria-hidden="true"></span><span><strong>Kuppel dome is catalog-only.</strong> Exported at true scale (370.9 m across, 224.7 m tall) but not placed: one placement would add a 371 &times; 225 m AABB collider and blow out the quarter's clear radius.</span></li>
+            <li><span class="fact-mark" aria-hidden="true"></span><span><strong>Combined-AABB collisions.</strong> Each placed prefab uses a static combined-AABB collider in the current slice; Arcanum Church and Office Building 3 close the square's north front, the Molstadt Library closes the south.</span></li>
+            <li><span class="fact-mark" aria-hidden="true"></span><span><strong>Missing textures, documented palette.</strong> The shared <code>.blend</code> files referenced external images that were not included. The exported GLBs embed zero textures and use a material-name-keyed PBR palette; geometry is RecloySo's, colours are approximations.</span></li>
+            <li><span class="fact-mark" aria-hidden="true"></span><span><strong>Grounded in Rust terrain.</strong> Placements snap to the live heightfield with a &minus;0.12 m sink; terrain relief at the sampled centres is 0.3&ndash;2.8 m, with no terrain flattening.</span></li>
+          </ul>
+
+          <p class="quarter-credit">
+            Models by <strong>RecloySo</strong>, contributed to Tetra under <strong>CC BY-NC 4.0</strong>.
+            <a href="https://github.com/sworrl/tetra/blob/main/CREDITS.md" target="_blank" rel="noopener noreferrer">Credits <span aria-hidden="true">&#8599;</span></a>
+            <span class="dot-sep" aria-hidden="true">&middot;</span>
+            <a href="https://github.com/sworrl/tetra/blob/main/docs/SUBMISSIONS.md" target="_blank" rel="noopener noreferrer">Provenance &amp; export notes <span aria-hidden="true">&#8599;</span></a>
+          </p>
+        </div>
       </div>
     </section>
 
-    <footer>
-      <span>Code: GNU AGPLv3 | Lore &amp; derived art: Jeffiot (CC BY-NC 4.0)</span>
-      <span>
-        <a href="https://github.com/sworrl/tetra" target="_blank" rel="noopener">github.com/sworrl/tetra</a>
-        &middot;
-        <a href="/lore/">Lore Codex</a>
-        &middot;
-        <a href="https://github.com/sworrl/tetra/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute</a>
-        &middot;
-        <a href="https://github.com/sworrl/tetra/blob/main/ROADMAP.md" target="_blank" rel="noopener">Roadmap</a>
-        &middot;
-        <a href="https://jeffiot.net/tetra" target="_blank" rel="noopener">jeffiot.net/tetra</a>
-      </span>
-    </footer>
+    <!-- ============================= ARCHITECTURE ============================= -->
+    <section class="section architecture" id="architecture" aria-labelledby="architecture-title">
+      <header class="section-head">
+        <div class="section-head-main">
+          <p class="eyebrow">Under the hood</p>
+          <h2 id="architecture-title">Rust owns the world.<br />Godot owns the view.</h2>
+        </div>
+        <p class="section-desc">
+          The 2026-12-17 split keeps every rule in Rust and moves presentation to Godot. Bevy is not embedded in Godot,
+          the server was not rewritten in GDScript, and the gateway is deliberately narrow.
+        </p>
+      </header>
+
+      <div class="arch-grid">
+        <article class="arch-card arch-server">
+          <span class="arch-num">01</span>
+          <h3>Rust authoritative server</h3>
+          <p>World state and rules stay in the existing server: seeded terrain, world clock and weather, players, NPC simulation, survival ticks, persistence and chunk edits.</p>
+          <ul class="arch-list">
+            <li>Seeded terrain heightfields, ground classification and world props</li>
+            <li>Accounts, sessions, characters, metabolism, persistence</li>
+            <li>SQLite WAL world state and admin tooling</li>
+          </ul>
+          <span class="pill tone-shipped arch-pill">Single source of truth</span>
+        </article>
+
+        <article class="arch-card arch-bridge">
+          <span class="arch-num">02</span>
+          <h3>Two narrow seams</h3>
+          <p>The live WebSocket stays the legacy JSON protocol. A new read-only HTTP gateway streams world data to Godot on the same server.</p>
+          <div class="endpoint-list" aria-label="Godot gateway endpoints">
+            <div class="endpoint"><span class="endpoint-method">GET</span><code>/api/godot/bootstrap</code></div>
+            <div class="endpoint"><span class="endpoint-method">GET</span><code>/api/godot/chunks/{face}/{cx}/{cy}</code></div>
+          </div>
+          <ul class="arch-list">
+            <li><strong>Protocol v1</strong> &mdash; seed, tick rate, chunk metadata, faces, ground-sampled spawns, persisted deltas</li>
+            <li><strong>16 &times; 16</strong> tile heightfield (17 &times; 17 heights), 2 m tiles, <strong>32 m</strong> chunks</li>
+            <li><strong>WebSocket</strong> &mdash; <code>Join</code>, <code>Move</code> in; <code>Welcome</code>, <code>WorldTick</code>, <code>CharacterSync</code>, <code>SystemLog</code> out</li>
+          </ul>
+          <span class="pill tone-shipped arch-pill">Additive &middot; read-only HTTP</span>
+        </article>
+
+        <article class="arch-card arch-client">
+          <span class="arch-num">03</span>
+          <h3>Godot 4.8 desktop client</h3>
+          <p>The new dev client is a vertical slice: it joins over the existing WebSocket, requests chunks from the gateway, meshes and colours Rust terrain, and places the RecloySo buildings at Rust ground height.</p>
+          <ul class="arch-list">
+            <li>First-person walk / sprint / jump on terrain and AABB building colliders</li>
+            <li>Remote players and NPCs interpolated from <code>WorldTick</code>; styled HUD and shard log</li>
+            <li><code>--spawn=auto</code> starts at the Lower Third gateway anchor; <code>--spawn=welcome</code> keeps the rolled spawn</li>
+          </ul>
+          <span class="pill tone-warn arch-pill">Desktop only &mdash; not web-playable</span>
+        </article>
+
+        <article class="arch-card arch-legacy">
+          <span class="arch-num">Legacy</span>
+          <h3>Bevy client &amp; WASM player</h3>
+          <p>The original Bevy 0.15.3 client stays intact during the migration and still carries the full feature set, including the browser player.</p>
+          <ul class="arch-list">
+            <li>Inventory, crafting, building menus, dialogue and lore codex</li>
+            <li>Volumetric digging and deformation, interiors and hinged doors, structural collapse, soft-body props, audio</li>
+            <li>Runs as <code>Tetra.exe</code> on Windows x64 or in a WebGL2 browser</li>
+          </ul>
+          <div class="arch-links">
+            <a class="text-link" href="/play/">Open legacy browser client <span aria-hidden="true">&#8599;</span></a>
+            <a class="text-link" href="/downloads/Tetra.exe" download>Download Tetra.exe <span aria-hidden="true">&#8595;</span></a>
+          </div>
+        </article>
+      </div>
+
+      <aside class="authority-callout" aria-label="Authority status">
+        <span class="callout-tag">Authority status</span>
+        <p>
+          The Rust server is authoritative for sessions, characters, the world clock, weather, NPCs, survival ticks, persistence and edits.
+          The Godot slice currently sends the legacy client-trusted <code>Move { pos, yaw }</code> message while local collision runs in Godot.
+          <strong>Server-validated movement intents and reconciliation are next</strong> &mdash; this first slice does not claim them.
+        </p>
+      </aside>
+      <p class="arch-more">
+        Read the full boundary, transport flow and porting list in
+        <a href="https://github.com/sworrl/tetra/blob/main/docs/GODOT-ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">docs/GODOT-ARCHITECTURE.md <span aria-hidden="true">&#8599;</span></a>
+        and the asset provenance in
+        <a href="https://github.com/sworrl/tetra/blob/main/docs/SUBMISSIONS.md" target="_blank" rel="noopener noreferrer">docs/SUBMISSIONS.md <span aria-hidden="true">&#8599;</span></a>.
+      </p>
+    </section>
+
+    <!-- ============================= DEV NOTES ============================= -->
+    <section class="section editorial dev-notes" id="dev-notes" aria-labelledby="dev-notes-title">
+      <header class="section-head">
+        <div class="section-head-main">
+          <p class="eyebrow">From the workbench</p>
+          <h2 id="dev-notes-title">Dev Notes</h2>
+        </div>
+        <p class="section-desc">
+          Current engineering notes, not a release pitch: what is shipped in the slice, what is still legacy, and what is missing.
+          Maintained in <code>web/data/dev-notes.json</code>.
+          <span class="updated-line">Last updated <time id="dev-notes-updated" datetime="2026-12-17">17 December 2026</time>.</span>
+        </p>
+      </header>
+      <ol id="dev-notes-list" class="dev-notes-list" aria-live="polite"></ol>
+      <noscript>
+        <p class="noscript-note">Dev notes are loaded from <code>web/data/dev-notes.json</code>; enable JavaScript or read the repository docs linked above.</p>
+      </noscript>
+    </section>
+
+    <!-- ============================= CHANGELOG ============================= -->
+    <section class="section changelog" id="changelog" aria-labelledby="changelog-title">
+      <header class="section-head">
+        <div class="section-head-main">
+          <p class="eyebrow">How we got here</p>
+          <h2 id="changelog-title">Changelog</h2>
+        </div>
+        <p class="section-desc">
+          Dated milestones from the repository, verified against git history. Maintained in <code>web/data/changelog.json</code>.
+        </p>
+      </header>
+      <ol id="changelog-list" class="timeline"></ol>
+      <noscript>
+        <p class="noscript-note">The changelog is loaded from <code>web/data/changelog.json</code>; enable JavaScript or read the repository commit history.</p>
+      </noscript>
+    </section>
+
+    <!-- ============================= PLAY ============================= -->
+    <section class="section play" id="play" aria-labelledby="play-title">
+      <header class="section-head">
+        <div class="section-head-main">
+          <p class="eyebrow">Get in</p>
+          <h2 id="play-title">Play &amp; build</h2>
+        </div>
+        <p class="section-desc">
+          Two clients, one shared shard. Pick the legacy Bevy client for the full feature set today, or run the Godot 4.8 slice from source.
+        </p>
+      </header>
+
+      <div class="play-grid">
+        <article class="info-card info-clients">
+          <h3>Choose your client</h3>
+          <div class="client-option">
+            <div class="client-head">
+              <h4>Godot 4.8 Desktop</h4>
+              <span class="pill tone-shipped">New dev client</span>
+            </div>
+            <p>
+              Run the vertical slice from source with Godot 4.8: <code>godot --path godot</code>. It joins the live shard over WebSocket and streams
+              terrain through the Rust gateway. Desktop only &mdash; there is no browser build.
+            </p>
+            <a class="text-link" href="https://github.com/sworrl/tetra/blob/main/godot/README.md" target="_blank" rel="noopener noreferrer">Godot client README &amp; commands <span aria-hidden="true">&#8599;</span></a>
+          </div>
+          <div class="client-option">
+            <div class="client-head">
+              <h4>Bevy Desktop &amp; Browser</h4>
+              <span class="pill tone-legacy">Legacy</span>
+            </div>
+            <p>
+              The original Bevy 0.15.3 client carries the fuller feature set. Open the WebGL2 browser player, or download the standalone
+              <code>Tetra.exe</code> for Windows x64 &mdash; no installer. Generate or recover a zero-PII 12-word phrase in Account Settings to keep one citizen across machines.
+            </p>
+            <div class="client-links">
+              <a class="text-link" href="/play/">Open legacy browser client <span aria-hidden="true">&#8599;</span></a>
+              <a class="text-link" href="/downloads/Tetra.exe" download>Download Tetra.exe <span aria-hidden="true">&#8595;</span></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="info-card">
+          <h3>Controls &mdash; legacy Bevy client</h3>
+          <p class="info-note">The Godot slice uses its own first-person controls; see its README for the current bindings.</p>
+          <dl class="controls-list">
+            <div><dt>Mouse</dt><dd>Look</dd></div>
+            <div><dt>W A S D</dt><dd>Move &middot; <code>Shift</code> sprint</dd></div>
+            <div><dt>Scroll</dt><dd>Pace (<code>Creep..Run</code>)</dd></div>
+            <div><dt>C / X / Space</dt><dd>Crouch &middot; prone &middot; stand / jump</dd></div>
+            <div><dt>B</dt><dd>Ghost blueprints</dd></div>
+            <div><dt>F</dt><dd>Interact / collect</dd></div>
+            <div><dt>LMB</dt><dd>Dig / use slot</dd></div>
+            <div><dt>Tab</dt><dd>BCU terminal</dd></div>
+            <div><dt>M</dt><dd>RTS map</dd></div>
+          </dl>
+        </article>
+
+        <article class="info-card">
+          <h3>World &amp; canon</h3>
+          <p>
+            Innangaard blends dense pedestrian and rail European blocks with wide desert corridors across the Breakthrough Seam into Chasma.
+            Read the <a href="/lore/">Lore &amp; Attribution Codex</a> and
+            <a href="https://github.com/sworrl/tetra/blob/main/CREDITS.md" target="_blank" rel="noopener noreferrer">CREDITS.md <span aria-hidden="true">&#8599;</span></a>.
+          </p>
+          <p>
+            Tetra is set on Jeffiot's Tetrahedron: four faces, cold gravity, and a canon that treats lore and attribution as first-class.
+            Original world lore and derived art are licensed CC BY-NC 4.0.
+          </p>
+          <a class="text-link" href="https://jeffiot.net/tetra" target="_blank" rel="noopener noreferrer">jeffiot.net/tetra <span aria-hidden="true">&#8599;</span></a>
+        </article>
+
+        <article class="info-card">
+          <h3>Contribute / open roles</h3>
+          <p>
+            Help shape the pre-New-Year alpha &mdash; no coding required. Modelers can submit <code>.blend</code> sources and
+            <code>.glb</code> exports; checkers, writers, audio designers and Rust/Godot developers are all welcome.
+          </p>
+          <ul class="link-list">
+            <li><a href="https://github.com/sworrl/tetra/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contributing guide <span aria-hidden="true">&#8599;</span></a></li>
+            <li><a href="https://github.com/sworrl/tetra/blob/main/docs/ASSET-SPEC.md" target="_blank" rel="noopener noreferrer">Asset spec <span aria-hidden="true">&#8599;</span></a></li>
+            <li><a href="https://github.com/sworrl/tetra/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22" target="_blank" rel="noopener noreferrer">Open help-wanted issues <span aria-hidden="true">&#8599;</span></a></li>
+            <li><a href="https://github.com/sworrl/tetra/blob/main/ROADMAP.md" target="_blank" rel="noopener noreferrer">Roadmap <span aria-hidden="true">&#8599;</span></a></li>
+          </ul>
+        </article>
+      </div>
+
+      <div id="client-build-bar" class="build-bar" aria-live="polite">
+        <div class="build-head">
+          <span class="build-label">Legacy client binary</span>
+          <span class="build-note">The <code>Tetra.exe</code> download currently ships the legacy Bevy client &mdash; not the Godot slice.</span>
+        </div>
+        <div class="build-details">
+          <span id="build-meta" class="build-meta">Verifying Tetra.exe release metadata&hellip;</span>
+          <div class="build-hash-wrap">
+            <code id="build-sha" class="build-sha">SHA-256 pending</code>
+            <button type="button" id="copy-sha-btn" class="btn-mini" data-label="Copy SHA-256" disabled>Copy SHA-256</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-brand-row">
+          <svg class="brand-mark" viewBox="0 0 32 36" aria-hidden="true" focusable="false">
+            <path d="M16 2 30 31H2L16 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+            <path d="M16 2 10 31M16 2l9 16M2 31h28" fill="none" stroke="currentColor" stroke-width=".8" opacity=".55" />
+          </svg>
+          <span class="footer-word">Tetra</span>
+        </div>
+        <p>Four faces. Cold gravity. One living shard.</p>
+        <p class="footer-credit">
+          Code: <strong>GNU AGPLv3</strong> &middot; Lore &amp; derived art: <strong>Jeffiot</strong> (CC BY-NC 4.0) &middot;
+          RecloySo building pack: <strong>CC BY-NC 4.0</strong>
+        </p>
+      </div>
+      <nav class="footer-cols" aria-label="Footer">
+        <div class="footer-col">
+          <h3>This page</h3>
+          <a href="#telemetry">Live telemetry</a>
+          <a href="#quarter">RecloySo Quarter</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#dev-notes">Dev notes</a>
+          <a href="#changelog">Changelog</a>
+        </div>
+        <div class="footer-col">
+          <h3>Play</h3>
+          <a href="/play/">Legacy browser client</a>
+          <a href="/downloads/Tetra.exe" download>Download Tetra.exe</a>
+          <a href="https://github.com/sworrl/tetra/blob/main/godot/README.md" target="_blank" rel="noopener noreferrer">Godot client README</a>
+          <a href="/lore/">Lore Codex</a>
+        </div>
+        <div class="footer-col">
+          <h3>Project</h3>
+          <a href="https://github.com/sworrl/tetra" target="_blank" rel="noopener noreferrer">GitHub &middot; sworrl/tetra</a>
+          <a href="https://github.com/sworrl/tetra/blob/main/CREDITS.md" target="_blank" rel="noopener noreferrer">Credits &amp; licensing</a>
+          <a href="https://github.com/sworrl/tetra/blob/main/docs/SUBMISSIONS.md" target="_blank" rel="noopener noreferrer">Submissions &amp; provenance</a>
+          <a href="https://github.com/sworrl/tetra/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contribute</a>
+          <a href="https://github.com/sworrl/tetra/blob/main/ROADMAP.md" target="_blank" rel="noopener noreferrer">Roadmap</a>
+          <a href="https://jeffiot.net/tetra" target="_blank" rel="noopener noreferrer">jeffiot.net/tetra</a>
+        </div>
+      </nav>
+    </div>
+    <div class="footer-base">
+      <span>Tetra &mdash; live shard observatory.</span>
+      <span>Telemetry from <code>/api/status</code>, refreshed every 5 s. Editorial content lives in <code>web/data/</code>.</span>
+    </div>
+  </footer>
 </body>
 </html>

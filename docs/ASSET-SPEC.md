@@ -1,6 +1,8 @@
 # Tetra 3D & 2D Asset Spec
 
-Target engine: **Bevy `0.15.3`** with **Avian3D** physics (`1 unit = 1 meter`).
+Primary target engine: **Godot `4.8`** (`1 unit = 1 meter`). The original **Bevy `0.15.3` + Avian3D** client is still supported during migration.
+
+Godot imports the exported `.glb` directly; it does not open `.blend` files at runtime. Keep Blender as the editable source and export one building/assembly per `.glb` (or clearly named child nodes for doors and other moving parts).
 
 ## Global 3D Rules
 
@@ -39,7 +41,7 @@ Used for playable buildings where players walk inside, loot furniture, break wal
 
 - **2D Icons / Sprites**: Square PNG (`128x128` or `256x256`), transparent background.
 - **Posters / Signage**: `256x512` or `512x512` PNG (`VEGAB`, `MEGAB`, `TTV`, `Molstadt`, `Forn-Fem`).
-- **Audio**: `.ogg` (preferred by Bevy) or `.wav`, `44.1 kHz` or `48 kHz`, mono for 3D world SFX and stereo for ambient loops, normalized around `-14 LUFS` / `-3 dB` peak so nothing clips.
+- **Audio**: `.ogg` (preferred for Godot) or `.wav`, `44.1 kHz` or `48 kHz`, mono for 3D world SFX and stereo for ambient loops, normalized around `-14 LUFS` / `-3 dB` peak so nothing clips.
 
 ## Repo Folder Target
 
@@ -48,3 +50,7 @@ Used for playable buildings where players walk inside, loot furniture, break wal
 - `assets/models/props/` (furniture, clocks, tools, industrial rigs)
 - `assets/audio/` (`ambient/`, `sfx/`)
 - `assets/sprites/` (UI/world 2D textures & posters)
+
+## Accepted Community Pack
+
+The first integrated community submission is the **RecloySo** low-poly building pack. Original `.blend` files are archived under `assets/source/submissions/recloyso/`; curated runtime `.glb`s, their manifest, and the new quarter layout are in `godot/assets/models/buildings/recloyso/`. See `docs/SUBMISSIONS.md` for provenance, per-asset exports, and regeneration commands. Submitting `.blend` plus `.glb` is preferred, but the repository's `tools/blender/` scripts can export the next pack from Blender sources.

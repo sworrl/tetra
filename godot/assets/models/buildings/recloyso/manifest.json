@@ -1,0 +1,2218 @@
+{
+  "contributor": "RecloySo",
+  "pack": "RecloySo building pack",
+  "pack_name": "RecloySo Quarter",
+  "version": 1,
+  "generated_by": "tools/blender/export_recloyso.py",
+  "generator": "Blender 5.3.1 glTF exporter (binary glTF 2.0)",
+  "source_root": "assets/source/submissions/recloyso",
+  "blend_dir": "assets/source/submissions/recloyso",
+  "source_files": [
+    {
+      "file": "Arcanum Church.blend",
+      "bytes": 688919,
+      "sha256": "ed4cbfa61b9fa0de27d234b7958566f89295b175f21196cd8de9276d75664cb9"
+    },
+    {
+      "file": "Dome Distant Test 3.blend",
+      "bytes": 5253761,
+      "sha256": "da6e383e52ffd6ce07bb5d15998ffd10b10f5d1a911ba847624e38fe1c379c3f"
+    },
+    {
+      "file": "Dome Distant.blend",
+      "bytes": 1464372,
+      "sha256": "a446ab06479bc1b4eb6c8b2279a1c0d2cb67d21eda7301006b1c56e17a140b99"
+    },
+    {
+      "file": "Dome test 2.blend",
+      "bytes": 625171,
+      "sha256": "47d298cbb2ad6352abd85e747a0ddd2497e0696873288a95fa3e9362538c4d80"
+    },
+    {
+      "file": "Dome test Distance 2.blend",
+      "bytes": 484166,
+      "sha256": "56cd791e3de286b544f2ff4a47d1ff8156fe12ce394cccc6da296bc397125b41"
+    },
+    {
+      "file": "Foreground scene.blend",
+      "bytes": 4819467,
+      "sha256": "ee699bea532e5974dd083d8caf6f20c81b60c727e6ea4fb24528f4019a526eb5"
+    },
+    {
+      "file": "House models.blend",
+      "bytes": 718166,
+      "sha256": "460aac5359b33c75a5633dc53d5557884e21717183a881e84d74605e328b5a76"
+    },
+    {
+      "file": "House models1.blend",
+      "bytes": 1131234,
+      "sha256": "756c65622c7f275e5237c8813803759365430c2cba19ce317785604bfa2ddce0"
+    },
+    {
+      "file": "Sport arena.blend",
+      "bytes": 467699,
+      "sha256": "c14d73d2ad8152311d48ab0a2a61d28e63aa8eddb0b54cc043abceebf8a846a5"
+    },
+    {
+      "file": "Sports Arena 2.blend",
+      "bytes": 920494,
+      "sha256": "8f80eab4ef3816a0c1ea078ad9038832a7e6e4841193f7a6d076a8d1eda0f8c2"
+    }
+  ],
+  "layout": "layouts/quarter.json",
+  "units": "meters",
+  "coordinate_system": {
+    "up": "+Y",
+    "front": "+Z",
+    "gltf_standard": true,
+    "pivot": "bottom-center: X/Z footprint centred on the origin, bottom at Y=0",
+    "yaw_deg": "rotation around +Y applied as rotation.y = deg_to_rad(yaw_deg); a building's front faces local +Z, so yaw = atan2(target_x - x, target_z - z)"
+  },
+  "triangle_total": 170803,
+  "asset_count": 17,
+  "contributor_credit": "RecloySo - low-poly Tetra buildings (Arcanum Church, Kuppel domes, town houses, offices, library, sport arenas, George House)",
+  "license": "CC BY-NC 4.0 (project lore/content licence); submitted by RecloySo for Tetra. See CREDITS.md.",
+  "texture_policy": {
+    "summary": "No original texture images were included in the shared folders. Every external image reference in the .blend files resolves to a missing 0x0 file. Runtime GLBs therefore carry no textures and no embedded images; geometry, object names, pivots and dimensions are the artist's, while materials are a curated flat PBR fallback palette keyed by source material name (matte brick/plaster/timber/slate, glazed blue-grey windows, bronze/dark metal).",
+    "embedded_images": 0,
+    "source_images_missing": true,
+    "palette_file": "tools/blender/recloyso_palette.py",
+    "details": "docs/SUBMISSIONS.md"
+  },
+  "notes": [
+    "Every GLB in this folder is listed in `assets`; `file` is relative to this manifest.",
+    "Each prefab is a single merged mesh node (multi-material primitives), with modifiers applied, world transforms baked and no lights/cameras/empties/animations.",
+    "Building fronts face +Z in glTF/Godot space. Layout yaw is chosen so fronts face the square.",
+    "Not placed in the compact quarter: kuppel-dome (371 m wide, 225 m tall colossal skyline landmark); it is exported separately at true scale and kept out of layouts/quarter.json."
+  ],
+  "assets": [
+    {
+      "id": "arcanum-church",
+      "name": "Arcanum Church",
+      "file": "arcanum-church.glb",
+      "category": "landmark",
+      "source_blend": "Arcanum Church.blend",
+      "source_scene": "Scene",
+      "source_objects": [
+        "Main church building obj"
+      ],
+      "source_object_count": 31,
+      "triangles": 13292,
+      "vertices": 14018,
+      "bounds": {
+        "size": [
+          22.9157,
+          22.3066,
+          26.2128
+        ],
+        "min": [
+          -11.4578,
+          0.0,
+          -13.1064
+        ],
+        "max": [
+          11.4578,
+          22.3066,
+          13.1064
+        ]
+      },
+      "description": "The Arcanum Church: twin spired bell towers, central gable with clock tower/cross, stained-glass rose window, side dining hall and doorway arches. 22.9 x 26.2 m footprint, 22.3 m tall; the hero landmark of the quarter, set on the square's north side.",
+      "tags": [
+        "church",
+        "civic",
+        "gothic",
+        "hero",
+        "walk-up"
+      ],
+      "materials": [
+        {
+          "name": "Wood Material",
+          "fallback_hex": "#8B5B37",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Stone Wall Material",
+          "fallback_hex": "#8F897E",
+          "roughness": 0.94,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Roof Material",
+          "fallback_hex": "#3C3C41",
+          "roughness": 0.85,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Christian Flag material",
+          "fallback_hex": "#E6DFCE",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Window Material",
+          "fallback_hex": "#54758A",
+          "roughness": 0.18,
+          "metallic": 0.15,
+          "emission_strength": 0.0,
+          "palette_source": "heuristic:window material"
+        },
+        {
+          "name": "Door Material",
+          "fallback_hex": "#4A2A1D",
+          "roughness": 0.72,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Metal Material",
+          "fallback_hex": "#59595C",
+          "roughness": 0.45,
+          "metallic": 0.9,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Saxo Flag Material",
+          "fallback_hex": "#4F8A67",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Stained glass window",
+          "fallback_hex": "#3F6E92",
+          "roughness": 0.12,
+          "metallic": 0.2,
+          "emission_strength": 0.25,
+          "palette_source": "palette"
+        }
+      ],
+      "glb_bytes": 423940,
+      "glb_sha256": "41916b09968188f91590feb5a999acf20eff5c74a3cd0dae85fd7e2c8a93c637",
+      "textures_embedded": 0,
+      "material_policy": "flat PBR fallback palette (external submitted textures unavailable)"
+    },
+    {
+      "id": "molstadt-library",
+      "name": "Molstadt Library",
+      "file": "molstadt-library.glb",
+      "category": "civic",
+      "source_blend": "House models1.blend",
+      "source_scene": "House Models Collections",
+      "source_objects": [
+        "Library obj"
+      ],
+      "source_object_count": 166,
+      "triangles": 9424,
+      "vertices": 12213,
+      "bounds": {
+        "size": [
+          39.0144,
+          37.6428,
+          60.96
+        ],
+        "min": [
+          -19.5072,
+          0.0,
+          -30.48
+        ],
+        "max": [
+          19.5072,
+          37.6428,
+          30.48
+        ]
+      },
+      "description": "Grand red-brick public library with central dome, corner spires, colonnaded entrance and tall arched window bays. 39.0 x 61.0 m footprint, 37.6 m to spire tips - the largest human-scale building in the pack.",
+      "tags": [
+        "library",
+        "civic",
+        "hero",
+        "dome"
+      ],
+      "materials": [
+        {
+          "name": "Red Brick Material",
+          "fallback_hex": "#9C4F3D",
+          "roughness": 0.88,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "White Wall Material",
+          "fallback_hex": "#D9D0BD",
+          "roughness": 0.87,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "House Concrete Material",
+          "fallback_hex": "#ADA69A",
+          "roughness": 0.9,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Building Rocks Material",
+          "fallback_hex": "#7C756B",
+          "roughness": 0.94,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Walkway Material",
+          "fallback_hex": "#9C9488",
+          "roughness": 0.9,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Metal Material",
+          "fallback_hex": "#232323",
+          "roughness": 0.52,
+          "metallic": 0.9,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Window Panels 2 Material",
+          "fallback_hex": "#26303A",
+          "roughness": 0.55,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Window Black",
+          "fallback_hex": "#1B2228",
+          "roughness": 0.22,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        }
+      ],
+      "glb_bytes": 356560,
+      "glb_sha256": "4afa77915853572e71f08fc51feb767fa77bcb92a381ff0aaaf6ce0ab3adb2fb",
+      "textures_embedded": 0,
+      "material_policy": "flat PBR fallback palette (external submitted textures unavailable)"
+    },
+    {
+      "id": "office-building-3",
+      "name": "Office Building 3",
+      "file": "office-building-3.glb",
+      "category": "civic",
+      "source_blend": "House models1.blend",
+      "source_scene": "House Models Collections",
+      "source_objects": [
+        "Office Building 3 obj"
+      ],
+      "source_object_count": 61,
+      "triangles": 8456,
+      "vertices": 9879,
+      "bounds": {
+        "size": [
+          38.4048,
+          37.5514,
+          20.7264
+        ],
+        "min": [
+          -19.2024,
+          0.0,
+          -10.3632
+        ],
+        "max": [
+          19.2024,
+          37.5514,
+          10.3632
+        ]
+      },
+      "description": "Broad red-brick office block with corner turrets, central clock tower, steep roofs and curved-top window bays. 38.4 x 20.7 m footprint, 37.6 m tall.",
+      "tags": [
+        "office",
+        "tower",
+        "civic",
+        "hero"
+      ],
+      "materials": [
+        {
+          "name": "Red Brick Material",
+          "fallback_hex": "#9C4F3D",
+          "roughness": 0.88,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood Door Material",
+          "fallback_hex": "#6E4529",
+          "roughness": 0.8,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Curved Window Top Material",
+          "fallback_hex": "#55778B",
+          "roughness": 0.16,
+          "metallic": 0.15,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Metal Material",
+          "fallback_hex": "#232323",
+          "roughness": 0.52,
+          "metallic": 0.9,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Building Brick Material",
+          "fallback_hex": "#8E5140",
+          "roughness": 0.88,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Wall Material",
+          "fallback_hex": "#4C4742",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "White Wall Material",
+          "fallback_hex": "#D9D0BD",
+          "roughness": 0.87,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Building Rocks Material",
+          "fallback_hex": "#7C756B",
+          "roughness": 0.94,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Wood board Material",
+          "fallback_hex": "#503726",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Walkway Material",
+          "fallback_hex": "#9C9488",
+          "roughness": 0.9,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Window Panels 2 Material",
+          "fallback_hex": "#26303A",
+          "roughness": 0.55,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Window Black",
+          "fallback_hex": "#1B2228",
+          "roughness": 0.22,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        }
+      ],
+      "glb_bytes": 297996,
+      "glb_sha256": "7dd42e6c5ebeb07da315d234e1a05cf5bc457cde5c5dcce5b9312edbbe848df3",
+      "textures_embedded": 0,
+      "material_policy": "flat PBR fallback palette (external submitted textures unavailable)"
+    },
+    {
+      "id": "office-building-1",
+      "name": "Office Building 1",
+      "file": "office-building-1.glb",
+      "category": "civic",
+      "source_blend": "House models1.blend",
+      "source_scene": "House Models Collections",
+      "source_objects": [
+        "Office Building obj"
+      ],
+      "source_object_count": 31,
+      "triangles": 2716,
+      "vertices": 3866,
+      "bounds": {
+        "size": [
+          14.6304,
+          30.0228,
+          24.0792
+        ],
+        "min": [
+          -7.3152,
+          0.0,
+          -12.0396
+        ],
+        "max": [
+          7.3152,
+          30.0228,
+          12.0396
+        ]
+      },
+      "description": "Public office hall with a white central dome, stepped entrance and pilastered red-brick facade. 14.6 x 24.1 m footprint, 30.0 m tall.",
+      "tags": [
+        "office",
+        "dome",
+        "civic"
+      ],
+      "materials": [
+        {
+          "name": "White Wall Material",
+          "fallback_hex": "#D9D0BD",
+          "roughness": 0.87,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Red Brick Material",
+          "fallback_hex": "#9C4F3D",
+          "roughness": 0.88,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Building Rocks Material",
+          "fallback_hex": "#7C756B",
+          "roughness": 0.94,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Walkway Material",
+          "fallback_hex": "#9C9488",
+          "roughness": 0.9,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "House Concrete Material",
+          "fallback_hex": "#ADA69A",
+          "roughness": 0.9,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Metal Material",
+          "fallback_hex": "#232323",
+          "roughness": 0.52,
+          "metallic": 0.9,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Window Panels 2 Material",
+          "fallback_hex": "#26303A",
+          "roughness": 0.55,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Window Black",
+          "fallback_hex": "#1B2228",
+          "roughness": 0.22,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        }
+      ],
+      "glb_bytes": 115944,
+      "glb_sha256": "fd61d8fdec05b04c9f8349210c279e922edbe61151f845b6f8bff26277ef91c5",
+      "textures_embedded": 0,
+      "material_policy": "flat PBR fallback palette (external submitted textures unavailable)"
+    },
+    {
+      "id": "office-building-2b",
+      "name": "Office Building 2b",
+      "file": "office-building-2b.glb",
+      "category": "civic",
+      "source_blend": "House models1.blend",
+      "source_scene": "House Models Collections",
+      "source_objects": [
+        "Office Building 2b obj"
+      ],
+      "source_object_count": 32,
+      "triangles": 6270,
+      "vertices": 7751,
+      "bounds": {
+        "size": [
+          11.5824,
+          22.5247,
+          24.0792
+        ],
+        "min": [
+          -5.7912,
+          0.0,
+          -12.0396
+        ],
+        "max": [
+          5.7912,
+          22.5247,
+          12.0396
+        ]
+      },
+      "description": "Narrow six-storey red-brick office with repeated curved-top window bays and a pair of ground-floor doors. 11.6 x 24.1 m footprint, 22.5 m tall.",
+      "tags": [
+        "office",
+        "mid-rise",
+        "civic"
+      ],
+      "materials": [
+        {
+          "name": "Red Brick Material",
+          "fallback_hex": "#9C4F3D",
+          "roughness": 0.88,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood Door Material",
+          "fallback_hex": "#6E4529",
+          "roughness": 0.8,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Curved Window Top Material",
+          "fallback_hex": "#55778B",
+          "roughness": 0.16,
+          "metallic": 0.15,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Metal Material",
+          "fallback_hex": "#232323",
+          "roughness": 0.52,
+          "metallic": 0.9,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Building Brick Material",
+          "fallback_hex": "#8E5140",
+          "roughness": 0.88,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "White Wall Material",
+          "fallback_hex": "#D9D0BD",
+          "roughness": 0.87,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "House Concrete Material",
+          "fallback_hex": "#ADA69A",
+          "roughness": 0.9,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Building Detail Material",
+          "fallback_hex": "#C9B99B",
+          "roughness": 0.82,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Wood board Material",
+          "fallback_hex": "#503726",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Walkway Material",
+          "fallback_hex": "#9C9488",
+          "roughness": 0.9,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        }
+      ],
+      "glb_bytes": 232188,
+      "glb_sha256": "74fe6055e97b20e12d797a904fb71a3eee9e14825f2f7f026f89f76e8280b852",
+      "textures_embedded": 0,
+      "material_policy": "flat PBR fallback palette (external submitted textures unavailable)"
+    },
+    {
+      "id": "office-building-2",
+      "name": "Office Building 2",
+      "file": "office-building-2.glb",
+      "category": "civic",
+      "source_blend": "House models1.blend",
+      "source_scene": "House Models Collections",
+      "source_objects": [
+        "Office Building 2 obj"
+      ],
+      "source_object_count": 20,
+      "triangles": 3822,
+      "vertices": 4698,
+      "bounds": {
+        "size": [
+          11.5824,
+          15.2095,
+          24.0792
+        ],
+        "min": [
+          -5.7912,
+          0.0,
+          -12.0396
+        ],
+        "max": [
+          5.7912,
+          15.2095,
+          12.0396
+        ]
+      },
+      "description": "Compact three-storey office with curved-top window bays and a recessed entrance. 11.6 x 24.1 m footprint, 15.2 m tall.",
+      "tags": [
+        "office",
+        "mid-rise",
+        "civic"
+      ],
+      "materials": [
+        {
+          "name": "Red Brick Material",
+          "fallback_hex": "#9C4F3D",
+          "roughness": 0.88,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood Door Material",
+          "fallback_hex": "#6E4529",
+          "roughness": 0.8,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Curved Window Top Material",
+          "fallback_hex": "#55778B",
+          "roughness": 0.16,
+          "metallic": 0.15,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Metal Material",
+          "fallback_hex": "#232323",
+          "roughness": 0.52,
+          "metallic": 0.9,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Building Brick Material",
+          "fallback_hex": "#8E5140",
+          "roughness": 0.88,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "White Wall Material",
+          "fallback_hex": "#D9D0BD",
+          "roughness": 0.87,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "House Concrete Material",
+          "fallback_hex": "#ADA69A",
+          "roughness": 0.9,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Building Detail Material",
+          "fallback_hex": "#C9B99B",
+          "roughness": 0.82,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Wood board Material",
+          "fallback_hex": "#503726",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Walkway Material",
+          "fallback_hex": "#9C9488",
+          "roughness": 0.9,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        }
+      ],
+      "glb_bytes": 144212,
+      "glb_sha256": "f1e16ab68bf82ff50805346b6c6df0b680afcddcfb07cdd8f82d2fa68eb4b0b7",
+      "textures_embedded": 0,
+      "material_policy": "flat PBR fallback palette (external submitted textures unavailable)"
+    },
+    {
+      "id": "european-house-1",
+      "name": "European House 1",
+      "file": "european-house-1.glb",
+      "category": "residential",
+      "source_blend": "House models1.blend",
+      "source_scene": "House Models Collections",
+      "source_objects": [
+        "European House 1 obj"
+      ],
+      "source_object_count": 34,
+      "triangles": 2565,
+      "vertices": 3772,
+      "bounds": {
+        "size": [
+          11.2522,
+          10.5664,
+          13.3858
+        ],
+        "min": [
+          -5.6261,
+          0.0,
+          -6.6929
+        ],
+        "max": [
+          5.6261,
+          10.5664,
+          6.6929
+        ]
+      },
+      "description": "Tall narrow European townhouse with three storeys, steep roof, side staircase and an octagonal corner turret. 11.3 x 13.4 m footprint, 10.6 m tall.",
+      "tags": [
+        "house",
+        "townhouse",
+        "staircase"
+      ],
+      "materials": [
+        {
+          "name": "House Concrete Material",
+          "fallback_hex": "#ADA69A",
+          "roughness": 0.9,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood Material",
+          "fallback_hex": "#8B5B37",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood Door Material",
+          "fallback_hex": "#6E4529",
+          "roughness": 0.8,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Metal Material",
+          "fallback_hex": "#232323",
+          "roughness": 0.52,
+          "metallic": 0.9,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Window Panels Material",
+          "fallback_hex": "#2B353D",
+          "roughness": 0.55,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "White Wall Material",
+          "fallback_hex": "#D9D0BD",
+          "roughness": 0.87,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Building Rocks Material",
+          "fallback_hex": "#7C756B",
+          "roughness": 0.94,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Wood board Material",
+          "fallback_hex": "#503726",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        }
+      ],
+      "glb_bytes": 112784,
+      "glb_sha256": "44d69d1fb68bbf1f7cf9907d9e9da63c592ccf83f49fd23ade3846d0ea1d1a73",
+      "textures_embedded": 0,
+      "material_policy": "flat PBR fallback palette (external submitted textures unavailable)"
+    },
+    {
+      "id": "multi-house",
+      "name": "Multi House (row of three)",
+      "file": "multi-house.glb",
+      "category": "residential",
+      "source_blend": "House models1.blend",
+      "source_scene": "House Models Collections",
+      "source_objects": [
+        "MultiHouse LOW POLY obj"
+      ],
+      "source_object_count": 16,
+      "triangles": 610,
+      "vertices": 984,
+      "bounds": {
+        "size": [
+          18.8976,
+          11.0033,
+          9.144
+        ],
+        "min": [
+          -9.4488,
+          0.0,
+          -4.572
+        ],
+        "max": [
+          9.4488,
+          11.0033,
+          4.572
+        ]
+      },
+      "description": "Long low-poly terrace of three joined two-storey homes with dormers and party walls. 18.9 x 9.1 m footprint, 11.0 m tall.",
+      "tags": [
+        "house",
+        "rowhouse",
+        "low-poly",
+        "terrace"
+      ],
+      "materials": [
+        {
+          "name": "Wood Door Material",
+          "fallback_hex": "#6E4529",
+          "roughness": 0.8,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood Board Material",
+          "fallback_hex": "#9D6F47",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Building Brick Material",
+          "fallback_hex": "#8E5140",
+          "roughness": 0.88,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "House Concrete Material",
+          "fallback_hex": "#ADA69A",
+          "roughness": 0.9,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Wood board Material",
+          "fallback_hex": "#503726",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood Material",
+          "fallback_hex": "#8B5B37",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Metal Material",
+          "fallback_hex": "#232323",
+          "roughness": 0.52,
+          "metallic": 0.9,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Big Window Material",
+          "fallback_hex": "#6F93A8",
+          "roughness": 0.16,
+          "metallic": 0.15,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        }
+      ],
+      "glb_bytes": 34148,
+      "glb_sha256": "1375592e4bf28e34b4d23d2be007b9005ae0a78abce145eb34f024c16474efa2",
+      "textures_embedded": 0,
+      "material_policy": "flat PBR fallback palette (external submitted textures unavailable)"
+    },
+    {
+      "id": "small-house-1",
+      "name": "Small House 1",
+      "file": "small-house-1.glb",
+      "category": "residential",
+      "source_blend": "House models1.blend",
+      "source_scene": "House Models Collections",
+      "source_objects": [
+        "Small House 1 obj"
+      ],
+      "source_object_count": 24,
+      "triangles": 764,
+      "vertices": 1240,
+      "bounds": {
+        "size": [
+          11.5824,
+          7.62,
+          10.3741
+        ],
+        "min": [
+          -5.7912,
+          0.0,
+          -5.187
+        ],
+        "max": [
+          5.7912,
+          7.62,
+          5.187
+        ]
+      },
+      "description": "Single-storey pitched-roof cottage with front steps, porch and small-paned windows. 11.6 x 10.4 m footprint, 7.6 m tall.",
+      "tags": [
+        "house",
+        "cottage",
+        "low-poly"
+      ],
+      "materials": [
+        {
+          "name": "Wood Door Material",
+          "fallback_hex": "#6E4529",
+          "roughness": 0.8,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "House corners Material",
+          "fallback_hex": "#4A3E35",
+          "roughness": 0.78,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood Material",
+          "fallback_hex": "#8B5B37",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood Board Material",
+          "fallback_hex": "#9D6F47",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Wood board Material",
+          "fallback_hex": "#503726",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Small Window Material",
+          "fallback_hex": "#5C7F93",
+          "roughness": 0.16,
+          "metallic": 0.15,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Big Window Material",
+          "fallback_hex": "#6F93A8",
+          "roughness": 0.16,
+          "metallic": 0.15,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        }
+      ],
+      "glb_bytes": 40404,
+      "glb_sha256": "fbc2604fb36f20f07f9c99aaefae41e2481b7ae4c7e799b9813b9cbc96203191",
+      "textures_embedded": 0,
+      "material_policy": "flat PBR fallback palette (external submitted textures unavailable)"
+    },
+    {
+      "id": "small-house-2",
+      "name": "Small House 2",
+      "file": "small-house-2.glb",
+      "category": "residential",
+      "source_blend": "House models1.blend",
+      "source_scene": "House Models Collections",
+      "source_objects": [
+        "Small House 2 obj"
+      ],
+      "source_object_count": 14,
+      "triangles": 762,
+      "vertices": 1296,
+      "bounds": {
+        "size": [
+          8.0627,
+          6.5532,
+          6.4008
+        ],
+        "min": [
+          -4.0313,
+          0.0,
+          -3.2004
+        ],
+        "max": [
+          4.0313,
+          6.5532,
+          3.2004
+        ]
+      },
+      "description": "Compact gabled cottage with side steps, chimney-like dormer and shuttered windows. 8.1 x 6.4 m footprint, 6.6 m tall.",
+      "tags": [
+        "house",
+        "cottage",
+        "low-poly"
+      ],
+      "materials": [
+        {
+          "name": "Wood Door Material",
+          "fallback_hex": "#6E4529",
+          "roughness": 0.8,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood Material",
+          "fallback_hex": "#8B5B37",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood Board Material",
+          "fallback_hex": "#9D6F47",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Wood board Material",
+          "fallback_hex": "#503726",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "House corners Material",
+          "fallback_hex": "#4A3E35",
+          "roughness": 0.78,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Big Window Material",
+          "fallback_hex": "#6F93A8",
+          "roughness": 0.16,
+          "metallic": 0.15,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Small Window Material",
+          "fallback_hex": "#5C7F93",
+          "roughness": 0.16,
+          "metallic": 0.15,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        }
+      ],
+      "glb_bytes": 41764,
+      "glb_sha256": "6b6acf2b93bfe18be6d1a7330c8caf04c830fc8915f8afae4c0235a3f1a530ca",
+      "textures_embedded": 0,
+      "material_policy": "flat PBR fallback palette (external submitted textures unavailable)"
+    },
+    {
+      "id": "dense-housing-a",
+      "name": "Dense Housing 1A (narrow gable)",
+      "file": "dense-housing-a.glb",
+      "category": "residential",
+      "source_blend": "House models1.blend",
+      "source_scene": "House Models Collections",
+      "source_objects": [
+        "Dense Housing 1 obj"
+      ],
+      "source_object_count": 21,
+      "triangles": 646,
+      "vertices": 1049,
+      "bounds": {
+        "size": [
+          4.2672,
+          11.6332,
+          9.5758
+        ],
+        "min": [
+          -2.1336,
+          0.0,
+          -4.7879
+        ],
+        "max": [
+          2.1336,
+          11.6332,
+          4.7879
+        ]
+      },
+      "description": "Narrow three-storey gabled row house with shop-style ground floor and panelled windows. Used by the artist as the base 'Dense Housing 1' module. 4.3 x 9.6 m footprint, 11.6 m tall.",
+      "tags": [
+        "house",
+        "rowhouse",
+        "dense",
+        "low-poly"
+      ],
+      "materials": [
+        {
+          "name": "House Concrete Material",
+          "fallback_hex": "#ADA69A",
+          "roughness": 0.9,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "White Wall Material",
+          "fallback_hex": "#D9D0BD",
+          "roughness": 0.87,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Window Panels 2 Material",
+          "fallback_hex": "#26303A",
+          "roughness": 0.55,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Red Brick Material",
+          "fallback_hex": "#9C4F3D",
+          "roughness": 0.88,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Building Rocks Material",
+          "fallback_hex": "#7C756B",
+          "roughness": 0.94,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Wood board Material",
+          "fallback_hex": "#503726",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "House corners Material",
+          "fallback_hex": "#4A3E35",
+          "roughness": 0.78,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Metal Material",
+          "fallback_hex": "#232323",
+          "roughness": 0.52,
+          "metallic": 0.9,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood Door Material",
+          "fallback_hex": "#6E4529",
+          "roughness": 0.8,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        }
+      ],
+      "glb_bytes": 36716,
+      "glb_sha256": "c782c71fab17bc779c80f841dc320501961be1691373d4cbb9ba8e86a1436837",
+      "textures_embedded": 0,
+      "material_policy": "flat PBR fallback palette (external submitted textures unavailable)"
+    },
+    {
+      "id": "dense-housing-b",
+      "name": "Dense Housing 1B (tall gable)",
+      "file": "dense-housing-b.glb",
+      "category": "residential",
+      "source_blend": "House models1.blend",
+      "source_scene": "House Models Collections",
+      "source_objects": [
+        "Dense Housing 1 obj.001"
+      ],
+      "source_object_count": 27,
+      "triangles": 754,
+      "vertices": 1217,
+      "bounds": {
+        "size": [
+          4.2672,
+          15.2908,
+          9.5758
+        ],
+        "min": [
+          -2.1336,
+          0.0,
+          -4.7879
+        ],
+        "max": [
+          2.1336,
+          15.2908,
+          4.7879
+        ]
+      },
+      "description": "Taller four-storey dense row house variant (the artist's 'Dense Housing 2' collection). 4.3 x 9.6 m footprint, 15.3 m tall.",
+      "tags": [
+        "house",
+        "rowhouse",
+        "dense",
+        "low-poly"
+      ],
+      "materials": [
+        {
+          "name": "House Concrete Material",
+          "fallback_hex": "#ADA69A",
+          "roughness": 0.9,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "White Wall Material",
+          "fallback_hex": "#D9D0BD",
+          "roughness": 0.87,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Window Panels 2 Material",
+          "fallback_hex": "#26303A",
+          "roughness": 0.55,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Red Brick Material",
+          "fallback_hex": "#9C4F3D",
+          "roughness": 0.88,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Building Rocks Material",
+          "fallback_hex": "#7C756B",
+          "roughness": 0.94,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Wood board Material",
+          "fallback_hex": "#503726",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "House corners Material",
+          "fallback_hex": "#4A3E35",
+          "roughness": 0.78,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Metal Material",
+          "fallback_hex": "#232323",
+          "roughness": 0.52,
+          "metallic": 0.9,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood Door Material",
+          "fallback_hex": "#6E4529",
+          "roughness": 0.8,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        }
+      ],
+      "glb_bytes": 41408,
+      "glb_sha256": "b261be07dcc0b2a2723a31a8370ab12de8e7b8c8db5f8795bb272012e4171278",
+      "textures_embedded": 0,
+      "material_policy": "flat PBR fallback palette (external submitted textures unavailable)"
+    },
+    {
+      "id": "dense-housing-c",
+      "name": "Dense Housing 1C (mid gable)",
+      "file": "dense-housing-c.glb",
+      "category": "residential",
+      "source_blend": "House models1.blend",
+      "source_scene": "House Models Collections",
+      "source_objects": [
+        "Dense Housing 1 obj.002"
+      ],
+      "source_object_count": 21,
+      "triangles": 646,
+      "vertices": 1049,
+      "bounds": {
+        "size": [
+          4.2672,
+          13.1572,
+          9.5758
+        ],
+        "min": [
+          -2.1336,
+          0.0,
+          -4.7879
+        ],
+        "max": [
+          2.1336,
+          13.1572,
+          4.7879
+        ]
+      },
+      "description": "Mid-height dense row house variant (the artist's 'Dense Housing 3' collection). 4.3 x 9.6 m footprint, 13.2 m tall.",
+      "tags": [
+        "house",
+        "rowhouse",
+        "dense",
+        "low-poly"
+      ],
+      "materials": [
+        {
+          "name": "House Concrete Material",
+          "fallback_hex": "#ADA69A",
+          "roughness": 0.9,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "White Wall Material",
+          "fallback_hex": "#D9D0BD",
+          "roughness": 0.87,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Window Panels 2 Material",
+          "fallback_hex": "#26303A",
+          "roughness": 0.55,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Red Brick Material",
+          "fallback_hex": "#9C4F3D",
+          "roughness": 0.88,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Building Rocks Material",
+          "fallback_hex": "#7C756B",
+          "roughness": 0.94,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Wood board Material",
+          "fallback_hex": "#503726",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "House corners Material",
+          "fallback_hex": "#4A3E35",
+          "roughness": 0.78,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Metal Material",
+          "fallback_hex": "#232323",
+          "roughness": 0.52,
+          "metallic": 0.9,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood Door Material",
+          "fallback_hex": "#6E4529",
+          "roughness": 0.8,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        }
+      ],
+      "glb_bytes": 36716,
+      "glb_sha256": "6c1eac2922392c8db7cb3de843185ec736d20b16e03da32be3a4d80b5198bf11",
+      "textures_embedded": 0,
+      "material_policy": "flat PBR fallback palette (external submitted textures unavailable)"
+    },
+    {
+      "id": "dense-housing-d",
+      "name": "Dense Housing 1D (wide gable)",
+      "file": "dense-housing-d.glb",
+      "category": "residential",
+      "source_blend": "House models1.blend",
+      "source_scene": "House Models Collections",
+      "source_objects": [
+        "Dense Housing 1 obj.003"
+      ],
+      "source_object_count": 21,
+      "triangles": 646,
+      "vertices": 1049,
+      "bounds": {
+        "size": [
+          6.096,
+          11.6332,
+          9.5758
+        ],
+        "min": [
+          -3.048,
+          0.0,
+          -4.7879
+        ],
+        "max": [
+          3.048,
+          11.6332,
+          4.7879
+        ]
+      },
+      "description": "Wide dense row house variant (the artist's 'Dense Housing 4' collection). 6.1 x 9.6 m footprint, 11.6 m tall.",
+      "tags": [
+        "house",
+        "rowhouse",
+        "dense",
+        "low-poly"
+      ],
+      "materials": [
+        {
+          "name": "House Concrete Material",
+          "fallback_hex": "#ADA69A",
+          "roughness": 0.9,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "White Wall Material",
+          "fallback_hex": "#D9D0BD",
+          "roughness": 0.87,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Window Panels 2 Material",
+          "fallback_hex": "#26303A",
+          "roughness": 0.55,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Red Brick Material",
+          "fallback_hex": "#9C4F3D",
+          "roughness": 0.88,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Building Rocks Material",
+          "fallback_hex": "#7C756B",
+          "roughness": 0.94,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Wood board Material",
+          "fallback_hex": "#503726",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "House corners Material",
+          "fallback_hex": "#4A3E35",
+          "roughness": 0.78,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark Metal Material",
+          "fallback_hex": "#232323",
+          "roughness": 0.52,
+          "metallic": 0.9,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood Door Material",
+          "fallback_hex": "#6E4529",
+          "roughness": 0.8,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        }
+      ],
+      "glb_bytes": 36716,
+      "glb_sha256": "1f0e60f7d518252c3d911b903a5b165f2a738044f2ac3c8b096b29c7684bfb18",
+      "textures_embedded": 0,
+      "material_policy": "flat PBR fallback palette (external submitted textures unavailable)"
+    },
+    {
+      "id": "george-house",
+      "name": "George House",
+      "file": "george-house.glb",
+      "category": "residential",
+      "source_blend": "Foreground scene.blend",
+      "source_scene": "Scene",
+      "source_objects": [
+        "House Exterior obj"
+      ],
+      "source_object_count": 113,
+      "triangles": 33165,
+      "vertices": 45392,
+      "bounds": {
+        "size": [
+          16.2408,
+          8.321,
+          13.9852
+        ],
+        "min": [
+          -8.1204,
+          0.0,
+          -6.9926
+        ],
+        "max": [
+          8.1204,
+          8.321,
+          6.9926
+        ]
+      },
+      "description": "The fully detailed 'George House' from the Foreground scene / Dome Distant Test 3 set: brick two-storey home wrapping a walk-in interior (rooms, red carpet, wooden floors, hinged door leaves, window frames with handles and sills), garage, front porch with timber balustrade and a garden window. 144 source objects merged; hidden boolean/control helpers dropped. 16.2 x 14.0 m footprint, 8.3 m tall - the pack's showcase walk-up house.",
+      "tags": [
+        "house",
+        "walk-in",
+        "interior",
+        "hero",
+        "detailed"
+      ],
+      "materials": [
+        {
+          "name": "Red Wall Material",
+          "fallback_hex": "#8A3D32",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood Floor Material",
+          "fallback_hex": "#8B6A44",
+          "roughness": 0.7,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Black Ceiling Material",
+          "fallback_hex": "#191919",
+          "roughness": 0.88,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood Material",
+          "fallback_hex": "#8B5B37",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "White Wall Material.001",
+          "fallback_hex": "#D9D2C4",
+          "roughness": 0.88,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Door_material",
+          "fallback_hex": "#6A4426",
+          "roughness": 0.74,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Red Carpet Material",
+          "fallback_hex": "#7C2B25",
+          "roughness": 0.95,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Default Material",
+          "fallback_hex": "#9A9285",
+          "roughness": 0.82,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "heuristic:default material"
+        },
+        {
+          "name": "Roof Material",
+          "fallback_hex": "#3C3C41",
+          "roughness": 0.85,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Green Wall Material",
+          "fallback_hex": "#668A5B",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Yellow Tile Floor Material",
+          "fallback_hex": "#C9A659",
+          "roughness": 0.35,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Plastic_Handle_material",
+          "fallback_hex": "#C9C2B2",
+          "roughness": 0.45,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Dark metal Material",
+          "fallback_hex": "#262626",
+          "roughness": 0.42,
+          "metallic": 0.85,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Brick Exterior Material",
+          "fallback_hex": "#9A5A45",
+          "roughness": 0.9,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "PVC",
+          "fallback_hex": "#C2BEB4",
+          "roughness": 0.5,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Plastic",
+          "fallback_hex": "#C9C5BB",
+          "roughness": 0.5,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Glass",
+          "fallback_hex": "#7E9AA6",
+          "roughness": 0.1,
+          "metallic": 0.2,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Marble",
+          "fallback_hex": "#DAD6CC",
+          "roughness": 0.35,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Window_material",
+          "fallback_hex": "#2E3E49",
+          "roughness": 0.18,
+          "metallic": 0.15,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Glass_material",
+          "fallback_hex": "#7E9AA6",
+          "roughness": 0.1,
+          "metallic": 0.2,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Sill_material",
+          "fallback_hex": "#CFC8BA",
+          "roughness": 0.82,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        }
+      ],
+      "glb_bytes": 1305736,
+      "glb_sha256": "2e6451c852492d81b4ff9c54095ad30bd2a58597195a24a0de0046d7b4b1a802",
+      "textures_embedded": 0,
+      "material_policy": "flat PBR fallback palette (external submitted textures unavailable)"
+    },
+    {
+      "id": "sport-arena",
+      "name": "Sport Arena (Lower Third Hall)",
+      "file": "sport-arena.glb",
+      "category": "landmark",
+      "source_blend": "Sport arena.blend",
+      "source_scene": "Scene",
+      "source_objects": [
+        "Air Duct obj",
+        "Arch obj",
+        "Bleachers obj",
+        "Bleachers obj.001",
+        "Bleachers obj.002",
+        "Ceiling Banisters obj",
+        "Ceiling Light obj",
+        "Cylinder",
+        "Cylinder.001",
+        "Glass railling obj",
+        "Handle obj",
+        "Handle obj.001",
+        "Handle obj.002",
+        "Handle obj.003",
+        "Handle obj.004",
+        "Short Tower obj",
+        "Short Tower obj.001",
+        "Small Tower obj",
+        "Small Tower obj.001",
+        "Small Tower obj.002",
+        "Small Tower obj.003",
+        "Small Tower obj.004",
+        "Small Tower obj.005",
+        "Sport field obj",
+        "Steps obj",
+        "Steps obj.001",
+        "Steps obj.002",
+        "Steps obj.003",
+        "Steps obj.004",
+        "Steps obj.005",
+        "Target post obj",
+        "Target post obj.001",
+        "Target post obj.002",
+        "Tower obj",
+        "Tower obj.001"
+      ],
+      "source_object_count": 35,
+      "triangles": 72840,
+      "vertices": 69100,
+      "bounds": {
+        "size": [
+          43.0,
+          27.0,
+          46.84
+        ],
+        "min": [
+          -21.5,
+          -5.0,
+          -23.42
+        ],
+        "max": [
+          21.5,
+          22.0,
+          23.42
+        ]
+      },
+      "description": "Enclosed municipal sport arena: panelled timber/bronze shell, roof plant, internal bleachers, timber stairs, bronze hoops/handles, glass railings, target posts and sports field. 35 source objects merged; modelled with entry stairs descending below the main floor plane. 43.0 x 46.8 m footprint, ~27 m tall including the sunken stair flights.",
+      "tags": [
+        "arena",
+        "hall",
+        "sport",
+        "landmark",
+        "interior"
+      ],
+      "materials": [
+        {
+          "name": "Silver Metal Material",
+          "fallback_hex": "#A3A3A3",
+          "roughness": 0.45,
+          "metallic": 0.9,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wall Dark Material",
+          "fallback_hex": "#33312F",
+          "roughness": 0.58,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood medium material",
+          "fallback_hex": "#8E6B4A",
+          "roughness": 0.84,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Wood Material",
+          "fallback_hex": "#8B5B37",
+          "roughness": 0.86,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Light Material",
+          "fallback_hex": "#FFE7AC",
+          "roughness": 0.4,
+          "metallic": 0.0,
+          "emission_strength": 1.4,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Tower White Material",
+          "fallback_hex": "#E3D9D2",
+          "roughness": 0.5,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Blue Tower Material",
+          "fallback_hex": "#1C2C63",
+          "roughness": 0.5,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Orange Tower Material",
+          "fallback_hex": "#C4552B",
+          "roughness": 0.5,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Glass Material",
+          "fallback_hex": "#7E9AA6",
+          "roughness": 0.12,
+          "metallic": 0.25,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Metal Bronze Material",
+          "fallback_hex": "#8A5A35",
+          "roughness": 0.48,
+          "metallic": 0.9,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Sport Field Lines Material",
+          "fallback_hex": "#B89A6A",
+          "roughness": 0.8,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Tower Red Material",
+          "fallback_hex": "#7C1F24",
+          "roughness": 0.5,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Target light",
+          "fallback_hex": "#B8F2A8",
+          "roughness": 0.4,
+          "metallic": 0.0,
+          "emission_strength": 1.6,
+          "palette_source": "palette"
+        }
+      ],
+      "glb_bytes": 2106232,
+      "glb_sha256": "63763edf8bea826fef71672c013924f971a9f3f0bded326b9b221ab5f4d31898",
+      "textures_embedded": 0,
+      "material_policy": "flat PBR fallback palette (external submitted textures unavailable)",
+      "pivot_note": "Pivot sits on the arena's base/floor plane (source Z = -4 m), not on the tip of the two sunken stair flights; those extend 5 m below Y=0 (buried when placed on terrain). bounds.min.y is therefore -5.0 for this asset only.",
+      "below_ground_extent_m": 5.0
+    },
+    {
+      "id": "kuppel-dome",
+      "name": "Kuppel City Dome",
+      "file": "kuppel-dome.glb",
+      "category": "landmark",
+      "source_blend": "Dome Distant Test 3.blend",
+      "source_scene": "Scene",
+      "source_objects": [
+        "Dome Base obj",
+        "Kuppel Dome frame obj"
+      ],
+      "source_object_count": 2,
+      "triangles": 13425,
+      "vertices": 18117,
+      "bounds": {
+        "size": [
+          370.9177,
+          224.6875,
+          370.9177
+        ],
+        "min": [
+          -185.4588,
+          0.0,
+          -185.4589
+        ],
+        "max": [
+          185.4588,
+          224.6875,
+          185.4589
+        ]
+      },
+      "description": "The megalithic Kuppel city dome from the latest Dome Distant Test 3 scene: copper geodesic rib frame over dark glazed panels on a 371 m circular base drum with four entrance portals. 225 m tall, 371 m across - a distant-skyline landmark, exported at true scale. NOT placed in the compact quarter layout (see docs/SUBMISSIONS.md); reserved for skyline/backdrop use.",
+      "tags": [
+        "dome",
+        "kuppel",
+        "skyline",
+        "colossal",
+        "landmark"
+      ],
+      "materials": [
+        {
+          "name": "Concrete Material",
+          "fallback_hex": "#B2ADA2",
+          "roughness": 0.9,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Tiling floor Material",
+          "fallback_hex": "#8D8476",
+          "roughness": 0.78,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Black Windows Material",
+          "fallback_hex": "#2C3B47",
+          "roughness": 0.18,
+          "metallic": 0.2,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        },
+        {
+          "name": "Copper Material",
+          "fallback_hex": "#6E2D1E",
+          "roughness": 0.32,
+          "metallic": 1.0,
+          "emission_strength": 0.0,
+          "palette_source": "palette"
+        }
+      ],
+      "glb_bytes": 518956,
+      "glb_sha256": "aad3ba4a1b9f07e0df20f5c34f4f69b50bc7f3d6b8d8239ebb961d602d2b179d",
+      "textures_embedded": 0,
+      "material_policy": "flat PBR fallback palette (external submitted textures unavailable)"
+    }
+  ],
+  "excluded": [
+    {
+      "file": "House models.blend",
+      "reason": "Superseded snapshot: same building set laid out in a street row with older versions of Office Building 2b / European House 1 and no awnings. House models1.blend is the newer superset used for all house/office exports. Retained as source; not exported.",
+      "triangles": 42101
+    },
+    {
+      "file": "Dome Distant.blend",
+      "reason": "Full 5 km city diorama (2,136,048 tris; 2.06 M in the subdivided landscape, plus cloned houses, trees and a 2.4 km sky dome). It is a completed composition, not a usable reusable prefab; individual buildings and the dome come from the lighter files.",
+      "triangles": 2136048
+    },
+    {
+      "file": "Dome test 2.blend",
+      "reason": "Earlier close-up dome prototype (403,650 tris, 290 k-triangle skinned wireframe on a 465 m base). Same landmark idea as the latest Kuppel dome in Dome Distant Test 3, which is 30x lighter and matches the final city set. Retained as source; not exported.",
+      "triangles": 403650
+    },
+    {
+      "file": "Dome test Distance 2.blend",
+      "reason": "Earlier distance-test diorama (37,785 tris incl. 4.9 km landscape master and a second far-away dome instance) superseded by Dome Distant Test 3. Its geodesic frames are the same generator as the exported Kuppel dome.",
+      "triangles": 37785
+    },
+    {
+      "file": "Foreground scene.blend",
+      "reason": "Exported as the George House only; its other contents (Rocky Hillside 12,024 tris, Cliffside, mushroom-tree curves, road/path curves) are scene dressing, not buildings. The file is byte-for-byte the same foreground as Dome Distant Test 3's house group.",
+      "triangles": 45767
+    },
+    {
+      "file": "Sports Arena 2.blend",
+      "reason": "Experimental mega-arena variant: 3,722,578 tris, 3.24 M of them in three procedural bleacher arrays, on a ~190 m bowl with 50+ repeated 'Hoop obstacle' meshes. Not practical for the Godot runtime without destructive LOD work; the finished 72.8 k-tri Sport arena represents the arena submission. Retained as source; not exported.",
+      "triangles": 3722578
+    },
+    {
+      "file": "House models1.blend (/Town landscape scene)",
+      "reason": "The artist's own town layout (79 collection-instance empties of Dense Housing banks, offices, small houses and walkway floors on a 5,000-tri landscape). Deliberately not exported - the quarter is laid out from scratch in layouts/quarter.json from the individual building prefabs.",
+      "triangles": 1564
+    },
+    {
+      "file": "House models1.blend (/House Models Collections scene, 'Apartment building 1' collection)",
+      "reason": "WIP walk-up shell, not a finished building: evaluating the whole collection (57 mesh objects incl. 3 zero-poly Skin-modifier awning wires, 12,034 tris, 37.8 x 19.9 x 28.7 m) gives a roof slab, two complete side facades, a low back wall, a row of ground-floor shopfronts with awnings and a stair annex - but no upper front/back facades, floors or interior. It reads as an open cut-away scaffold, so it is documented and excluded rather than placed in the quarter. Its finished shopfront pieces ('Shops Facade obj' with awnings) are part of that same assembly and are not standalone buildings."
+    },
+    {
+      "file": "House models1.blend (/House Models Collections scene, unused pieces)",
+      "reason": "Modular sub-parts (standalone Shops Facade / Walkway floor / Walkway stairs / Apartment corner / cube pieces, the 'Dense houses 1-3' row collections and the 'Buildings' layout collection) are ingredients of the WIP apartment shell or of the rejected town layout; not exported as separate prefabs. The four Dense Housing variants are exported individually from their root objects."
+    },
+    {
+      "file": "Arcanum Church.blend (non-church objects)",
+      "reason": "Hills obj (646 tris), Tree obj (92 tris), two Person reference objs (12 tris each), plus camera/light are diorama dressing or references, not part of the church."
+    },
+    {
+      "file": "Dome Distant Test 3.blend (non-dome objects)",
+      "reason": "Rocky mountains / hillside, cliff, road & mushroom-tree curves, George House, church clones and the second 1 km-away dome frame (Kuppel Dome frame obj.002) are diorama dressing / duplicates not included in the Kuppel dome export."
+    },
+    {
+      "file": "*.blend1",
+      "reason": "Blender autosave backups were intentionally not downloaded; old duplicates."
+    }
+  ]
+}

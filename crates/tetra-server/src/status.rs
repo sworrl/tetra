@@ -18,6 +18,9 @@ use tetra_core::{
 use tetra_worldgen::{classify_district, WorldGenerator};
 
 pub const PUBLIC_TICK_RATE_HZ: u32 = 10;
+/// Wall-clock spacing between authoritative simulation ticks; derived from the advertised rate
+/// so `bootstrap.tick_hz` and the tick loop cannot drift apart.
+pub const PUBLIC_TICK_INTERVAL_MS: u64 = 1000 / PUBLIC_TICK_RATE_HZ as u64;
 pub const INDUSTRIAL_TICK_SECS: u32 = 12;
 const MAX_ONLINE_PLAYERS_IN_STATUS: usize = 64;
 

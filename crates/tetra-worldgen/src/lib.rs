@@ -1,6 +1,8 @@
 pub mod biomes;
 pub mod districts;
+pub mod hydrology;
 pub mod interiors;
+pub mod rail;
 pub mod sdf;
 
 pub use biomes::*;
@@ -128,7 +130,10 @@ impl WorldGenerator {
         )
     }
 
-    pub fn sample_height(&self, face: Face, wx: f32, wz: f32) -> f32 {
+    /// Pre-hydrology terrain: all of the original geomorphology, urban
+    /// grading, quarry and breach-pass shaping, before any river/lake bed
+    /// incision. `sample_height` is this minus the hydrology carve.
+    pub(crate) fn base_height(&self, face: Face, wx: f32, wz: f32) -> f32 {
         let grav = sample_tetra_gravity(face, wx, wz);
         let (mut h, _, _) = sample_geomorphology(
             face,
@@ -239,11 +244,32 @@ impl WorldGenerator {
         }
     }
 
+    /// Final rendered terrain height: pre-hydrology terrain minus the carved
+    /// river/lake bed. Always consistent with `sample_water` (the water surface
+    /// is `sample_height + water.depth`).
+    pub fn sample_height(&self, face: Face, wx: f32, wz: f32) -> f32 {
+        let base = self.base_height(face, wx, wz);
+        let atlas = hydrology::atlas_for(self.seed, face);
+        let sample = hydrology::evaluate(&atlas, face, wx, wz, base);
+        base - sample.carve
+    }
+
+    /// Hydrology sample at a world position: depth, surface flow velocity,
+    /// water-surface effective head and the bed carve. Deterministic for a seed
+    /// and shared across all `WorldGenerator` instances.
+    pub fn sample_water(&self, face: Face, wx: f32, wz: f32) -> hydrology::WaterSample {
+        let base = self.base_height(face, wx, wz);
+        let atlas = hydrology::atlas_for(self.seed, face);
+        hydrology::evaluate(&atlas, face, wx, wz, base)
+    }
+
     pub fn sample_ground_height(&self, face: Face, wx: f32, wz: f32) -> f32 {
         self.sample_height(face, wx, wz)
     }
 
     pub fn sample_ground(&self, face: Face, wx: f32, wz: f32, h: f32) -> GroundKind {
+        let water = self.sample_water(face, wx, wz);
+        let wet = water.depth > 0.08;
         let grav = sample_tetra_gravity(face, wx, wz);
         let district =
             classify_district(face, wx, wz, h, grav.dist_to_edge_m, grav.in_breach_seam);
@@ -251,7 +277,9 @@ impl WorldGenerator {
 
         match face {
             Face::Chasma => {
-                if (wx > breach_seam_edge_x(0.0) - RIDGE_BELT_M - 120.0 && wz.abs() < 6.0)
+                if wet {
+                    GroundKind::Water
+                } else if (wx > breach_seam_edge_x(0.0) - RIDGE_BELT_M - 120.0 && wz.abs() < 6.0)
                     || district == DistrictKind::ChasmaCompound
                 {
                     GroundKind::RailBed
@@ -261,9 +289,24 @@ impl WorldGenerator {
                     GroundKind::ChasmaShale
                 }
             }
-            Face::Perata => GroundKind::MountainRock,
-            Face::Neder => GroundKind::ChasmaShale,
+            Face::Perata => {
+                if wet {
+                    GroundKind::Water
+                } else {
+                    GroundKind::MountainRock
+                }
+            }
+            Face::Neder => {
+                if wet {
+                    GroundKind::Water
+                } else {
+                    GroundKind::ChasmaShale
+                }
+            }
             Face::Innangaard => {
+                if wet {
+                    return GroundKind::Water;
+                }
                 if district == DistrictKind::BreakthroughPass {
                     return if wz.abs() < 5.5 {
                         GroundKind::RailBed
@@ -273,9 +316,6 @@ impl WorldGenerator {
                 }
                 if district == DistrictKind::OlympusEdgeWall || h > 56.0 {
                     return GroundKind::MountainRock;
-                }
-                if h < -4.2 && district != DistrictKind::FjellvikOutpost {
-                    return GroundKind::Water;
                 }
                 if (wx - Self::rail_center_x(wz)).abs() < 3.6
                     || (wx > 60.0 && wz.abs() < 4.0)
@@ -351,6 +391,22 @@ impl WorldGenerator {
             ground,
             props,
         }
+    }
+
+    /// Water payload for one chunk: 17x17 arrays (`vz * 17 + vx`) aligned to the
+    /// chunk heightfield vertex grid at 2 m spacing.
+    pub fn chunk_water(&self, coord: ChunkCoord) -> hydrology::ChunkWater {
+        hydrology::chunk_water(self, coord)
+    }
+
+    /// Terrain + water in one call, reusing the same cached hydrology atlas.
+    pub fn generate_chunk_with_water(
+        &self,
+        coord: ChunkCoord,
+    ) -> (ChunkTerrain, hydrology::ChunkWater) {
+        let terrain = self.generate_chunk(coord);
+        let water = self.chunk_water(coord);
+        (terrain, water)
     }
 
     pub fn chunk_world_size(&self) -> f32 {

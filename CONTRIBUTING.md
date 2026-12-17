@@ -1,11 +1,12 @@
 # Contributing to Tetra
 
-Tetra is an open-source survival game, logistics sim, and multiplayer RPG set on Jeffiot's Tetrahedron ([jeffiot.net/tetra](https://jeffiot.net/tetra)). The core client, server, worldgen, and simulation run in Rust (Bevy `0.15.3`, Avian3D physics, `fast-surface-nets`, SQLite WAL), and the goal is to reach a solid playable alpha before January 1, 2027.
+Tetra is an open-source survival game, logistics sim, and multiplayer RPG set on Jeffiot's Tetrahedron ([jeffiot.net/tetra](https://jeffiot.net/tetra)). The authoritative server, worldgen, shared simulation, and persistence are Rust; the primary player client is Godot `4.8` (GDScript), with the original Bevy `0.15.3` client kept in-tree while features are ported. The goal is to reach a solid playable alpha before January 1, 2027.
 
 Most of what the project needs right now does **not** require writing Rust.
 
 - Open tasks and roles: [Help Wanted Issues](https://github.com/sworrl/tetra/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
 - 3D/2D model guidelines: [docs/ASSET-SPEC.md](docs/ASSET-SPEC.md)
+- Rust/Godot split and gateway contract: [docs/GODOT-ARCHITECTURE.md](docs/GODOT-ARCHITECTURE.md)
 - Open lore & gameplay questions: [docs/LORE-AND-DESIGN.md](docs/LORE-AND-DESIGN.md)
 - Pre-New-Year milestone plan: [ROADMAP.md](ROADMAP.md)
 
@@ -34,17 +35,22 @@ See [docs/ASSET-SPEC.md](docs/ASSET-SPEC.md) for scale, pivot, and collision rul
 ### 5. Audio & Sound Design
 - Ambient wind, Mörker generator hum, municipal clunk-lights snapping on, footsteps by material, pickaxe/mining, structural creaking/collapse, and TTV radio static.
 
-### 6. Rust / Bevy / Networking Developers
-- Wire community `.glb` loading (`crates/tetra-client`) and hinged door opening/colliders.
-- Profile terrain/mesh chunk streaming, improve multiplayer sync, and help test the `wasm32` web build.
+### 6. Rust / Networking Developers
+- Own the authoritative server, worldgen, simulation, and the `/api/godot/*` gateway in `crates/`.
+- Harden movement to server-validated intents, add gameplay commands to the gateway, and keep the Bevy/WASM client compiling.
 
-### 7. Playtesters & Bug Hunters
-- Download `Tetra.exe` from [tetra.falcontechnix.com](https://tetra.falcontechnix.com), join the live shard, try to break physics/interiors/multiplayer, and file a bug report.
+### 7. Godot / GDScript Developers
+- Port Bevy-client gameplay slices into `godot/`: inventory/crafting UI, hinged doors and interiors, mining/deformation presentation, dialogue, and audio.
+- Improve terrain streaming, interpolation, character presentation, and waterfront/weather visuals without moving simulation rules into GDScript.
+- See [godot/README.md](godot/README.md) for the runnable slice and CLI test flags.
+
+### 8. Playtesters & Bug Hunters
+- Run the Godot client against a local or live shard, or download the legacy `Tetra.exe` from [tetra.falcontechnix.com](https://tetra.falcontechnix.com). Try to break movement, terrain collision, multiplayer sync, and the new RecloySo Quarter, then file a bug report.
 
 ## How to Submit Work
 
 - **Not a Git user**: Open a [GitHub Issue](https://github.com/sworrl/tetra/issues/new/choose) with links/attachments (or reply/DM in the `#tetra-forum` thread on Jeffiot's Discord), and I'll integrate it and add you to [CREDITS.md](CREDITS.md).
-- **Pull requests**: Fork the repo, run `cargo test --workspace` for Rust changes, and target `main`.
+- **Pull requests**: Fork the repo, run `cargo test --workspace` for Rust changes, validate Godot scripts with Godot `4.8`, and target `main`. Blender source files are welcome alongside exported `.glb`s; see [docs/SUBMISSIONS.md](docs/SUBMISSIONS.md) for how the first community pack was handled.
 
 ## Licensing and Attribution Rules
 

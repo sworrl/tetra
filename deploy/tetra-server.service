@@ -15,7 +15,9 @@ Environment=TETRA_WEB_DIR=/opt/tetra/web
 Environment=RUST_LOG=info
 Restart=always
 RestartSec=3
-MemoryMax=512M
+# The cold gravity-hydrology atlas build peaks several hundred MB; 900 MB leaves
+# headroom while steady-state play sits far lower. Keep the container at >=1 GB.
+MemoryMax=900M
 CPUQuota=200%
 
 [Install]

@@ -1,6 +1,6 @@
 # Deploying Tetra (Debian 13 LXC)
 
-Target host profile: Debian 13 (trixie), `x86_64`, `2 vCPU`, `512 MB` RAM at runtime (`1536 MB` temporary RAM recommended when compiling `tetra-server` on the container), `8 GB` disk.
+Target host profile: Debian 13 (trixie), `x86_64`, `2 vCPU`, **`1024 MB` RAM at runtime** (`1536 MB` temporary RAM recommended when compiling `tetra-server` on the container), `8 GB` disk. The increase from 512 MB is required by the `tetra-gravity-head-v1` hydrology atlas warm-up: the first cold `/api/godot/bootstrap` builds four face atlases sequentially (~19 s on 2 vCPU), peaking several hundred MB. Steady state is much lower; the included service allows `MemoryMax=900M`. Give the first cold bootstrap up to ~45 s (the Godot client timeout is set accordingly).
 
 ## Setup inside the LXC
 

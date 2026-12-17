@@ -1,0 +1,318 @@
+{
+  "name": "RecloySo Quarter",
+  "description": "RecloySo Quarter ('Kuppelplatz'): a compact town square on the LowerThird terrace east of the Innangaard spawn (-40,-140), with a residential lane on the ridge beside the spawn. The Arcanum Church and Office Building 3 form the square's north front (facing the plaza); Office Building 2b, Office Building 2 and George House line the east side; the Molstadt Library closes the south side, with Office Building 1 on the lane behind it. European House 1, Small Houses 1-2 and Dense Housing 1A/1B line the west lane facing east; the old Sport Arena is set into the hillside at the lane's north end; Multi House and Dense Housing 1C/1D form a back row behind the church. Buildings face the square; the spawn forecourt, the ravine lane and the plaza stay free of footprints.",
+  "anchor": {
+    "face": "Innangaard",
+    "x": -40.0,
+    "z": -140.0
+  },
+  "units": "meters",
+  "coordinate_system": {
+    "up": "+Y",
+    "front": "+Z",
+    "yaw_deg": "rotation about +Y applied as rotation.y = deg_to_rad(yaw_deg); building fronts point at local +Z; yaw = atan2(facing_x - x, facing_z - z)",
+    "yaw_deg_convention": "yaw 0 faces +Z, 90 faces +X, 180 faces -Z, -90 faces -X"
+  },
+  "terrain": {
+    "snapping": "runtime: the Godot client samples Rust gateway terrain at each placement's (x,z) and sets Y; terrain_y values here are samples from GET /api/godot/chunks/Innangaard for reference only",
+    "note": "The ridge+terrace terrain is gently uneven (6-10 m); buildings are snapped at their footprint centre and the client sinks them 0.12 m. terrain_relief_m reports the sampled height spread under each footprint (max - min), so QA knows where corners may sit slightly proud or buried.",
+    "gateway": "http://127.0.0.1:8080/api/godot/chunks/Innangaard/{cx}/{cy} (world_seed 4207374, chunk 32 m, tile 2 m)",
+    "anchor_height_m": 7.528734
+  },
+  "placements": [
+    {
+      "asset_id": "european-house-1",
+      "x": -36.0,
+      "z": -124.0,
+      "yaw_deg": 90.0,
+      "scale": 1.0,
+      "role": "west lane: tall townhouse, first house across from the spawn forecourt",
+      "terrain_y": 7.36,
+      "terrain_relief_m": 1.5
+    },
+    {
+      "asset_id": "small-house-1",
+      "x": -34.6,
+      "z": -109.5,
+      "yaw_deg": 90.0,
+      "scale": 1.0,
+      "role": "west lane: cottage facing the ravine lane and library",
+      "terrain_y": 7.9,
+      "terrain_relief_m": 1.1
+    },
+    {
+      "asset_id": "small-house-2",
+      "x": -34.3,
+      "z": -97.5,
+      "yaw_deg": 90.0,
+      "scale": 1.0,
+      "role": "west lane: small cottage",
+      "terrain_y": 7.94,
+      "terrain_relief_m": 0.57
+    },
+    {
+      "asset_id": "dense-housing-a",
+      "x": -33.5,
+      "z": -90.5,
+      "yaw_deg": 90.0,
+      "scale": 1.0,
+      "role": "west lane: dense row-house terrace start",
+      "terrain_y": 7.84,
+      "terrain_relief_m": 0.29
+    },
+    {
+      "asset_id": "dense-housing-b",
+      "x": -33.5,
+      "z": -85.4,
+      "yaw_deg": 90.0,
+      "scale": 1.0,
+      "role": "west lane: tall dense row house",
+      "terrain_y": 7.85,
+      "terrain_relief_m": 0.35
+    },
+    {
+      "asset_id": "sport-arena",
+      "x": -53.0,
+      "z": -59.0,
+      "yaw_deg": 90.0,
+      "scale": 1.0,
+      "role": "north-west landmark: the old Sport Arena hall set into the hillside, facing east down the lane",
+      "terrain_y": 5.61,
+      "terrain_relief_m": 2.79
+    },
+    {
+      "asset_id": "office-building-2b",
+      "x": 44.0,
+      "z": -131.0,
+      "yaw_deg": -90.0,
+      "scale": 1.0,
+      "role": "east side of the square: six-storey office facade facing the plaza",
+      "terrain_y": 9.31,
+      "terrain_relief_m": 0.57
+    },
+    {
+      "asset_id": "office-building-2",
+      "x": 44.0,
+      "z": -117.0,
+      "yaw_deg": -90.0,
+      "scale": 1.0,
+      "role": "east side of the square: three-storey office facade facing the plaza",
+      "terrain_y": 9.72,
+      "terrain_relief_m": 1.5
+    },
+    {
+      "asset_id": "george-house",
+      "x": 50.0,
+      "z": -102.0,
+      "yaw_deg": -90.0,
+      "scale": 1.0,
+      "role": "south-east corner: showcase walk-up house, fronting the square",
+      "terrain_y": 9.25,
+      "terrain_relief_m": 1.53
+    },
+    {
+      "asset_id": "arcanum-church",
+      "x": -2.0,
+      "z": -148.0,
+      "yaw_deg": 0.0,
+      "scale": 1.0,
+      "role": "hero: Arcanum Church closes the north side of the square, twin spires facing the plaza",
+      "terrain_y": 8.02,
+      "terrain_relief_m": 0.91
+    },
+    {
+      "asset_id": "office-building-3",
+      "x": 32.0,
+      "z": -150.0,
+      "yaw_deg": 0.0,
+      "scale": 1.0,
+      "role": "north side of the square: broad red-brick office block with clock tower",
+      "terrain_y": 9.5,
+      "terrain_relief_m": 1.03
+    },
+    {
+      "asset_id": "molstadt-library",
+      "x": 19.0,
+      "z": -72.0,
+      "yaw_deg": 180.0,
+      "scale": 1.0,
+      "role": "hero: Molstadt Library closes the south side of the square, dome and portico facing the plaza",
+      "terrain_y": 9.3,
+      "terrain_relief_m": 2.61
+    },
+    {
+      "asset_id": "office-building-1",
+      "x": 48.0,
+      "z": -79.0,
+      "yaw_deg": 180.0,
+      "scale": 1.0,
+      "role": "south-east side street: tall office hall fronting the lane behind the library",
+      "terrain_y": 9.32,
+      "terrain_relief_m": 0.74
+    },
+    {
+      "asset_id": "multi-house",
+      "x": 0.0,
+      "z": -168.0,
+      "yaw_deg": 0.0,
+      "scale": 1.0,
+      "role": "north back-street row: long low-poly terrace behind the church",
+      "terrain_y": 8.62,
+      "terrain_relief_m": 2.01
+    },
+    {
+      "asset_id": "dense-housing-c",
+      "x": 13.0,
+      "z": -168.0,
+      "yaw_deg": 0.0,
+      "scale": 1.0,
+      "role": "north back-street row: dense row house",
+      "terrain_y": 8.55,
+      "terrain_relief_m": 1.51
+    },
+    {
+      "asset_id": "dense-housing-d",
+      "x": 20.0,
+      "z": -168.0,
+      "yaw_deg": 0.0,
+      "scale": 1.0,
+      "role": "north back-street row: wide dense row house",
+      "terrain_y": 8.79,
+      "terrain_relief_m": 1.94
+    }
+  ],
+  "not_placed": [
+    {
+      "asset_id": "kuppel-dome",
+      "reason": "371 m wide / 225 m tall colossal skyline landmark: exported at true scale in the manifest but deliberately left out of this compact square (it would dominate the AABB collider, the quarter clear radius and the quarter title marker). Available for a future distant-skyline pass."
+    }
+  ],
+  "spawn": {
+    "x": -40.0,
+    "z": -140.0,
+    "clear_radius_m": 8.0,
+    "anchor_height_m": 7.528734,
+    "note": "Bootstrap LowerThird spawn / gateway anchor. Rolled characters can spawn within +-24 m of the anchor (e.g. -55,-123.23; an earlier account rolled -55,-124.65); the anchor and both rolled-spawn samples are kept at least 8 m clear of every building footprint, so the client keeps the rolled spawn as-is. The plaza, forecourt and lane intentionally stay free of footprints; kept trees/lamps/pumps remain as street furniture. The recommended hero-vista yaw in `view` is composed for the gateway anchor (-40,-140); the rolled spawn sits behind the west lane row and sees mostly European House 1, so the Godot client defaults to the anchor there (--spawn=auto) and uses --spawn=welcome for the rolled position."
+  },
+  "view": {
+    "hero_vista": "From the gateway anchor spawn (-40,-140) look east / east-south-east (toward the terrace): the Arcanum Church spires and Office Building 3 stand across the square ~40-55 m ahead-left, the Molstadt Library dome closes the view ~55 m ahead-right, Office Building 2b/2 and George House front the square beyond, European House 1 + the Small Houses/Dense Housing line the lane to the immediate left, and the old Sport Arena sits into the hillside further north.",
+    "recommended_spawn_yaw_deg": -110.0,
+    "composed_for": "gateway anchor spawn (-40,-140) — NOT the rolled 'welcome' spawn",
+    "rolled_spawn_note": "A rolled character spawns within +-24 m of the anchor behind the west lane row (e.g. -55,-123.23): the -110 deg vista mostly frames European House 1's wall there, so the Godot client's --spawn=auto starts at the anchor + this yaw; --spawn=welcome keeps the rolled position (plaza/church only partly visible from it).",
+    "yaw_formula": "camera forward = (-sin(yaw), -cos(yaw)). yaw=-110 deg -> forward (+0.94, +0.34), i.e. east-southeast (toward +X and slightly +Z)."
+  },
+  "layout_report": {
+    "anchor": [
+      -40.0,
+      -140.0
+    ],
+    "spawn_points_checked": [
+      [
+        -40.0,
+        -140.0
+      ],
+      [
+        -55.0,
+        -124.65
+      ],
+      [
+        -55.0,
+        -123.23
+      ]
+    ],
+    "spawn_clear_radius_m": 8.0,
+    "gap_margin_m": 0.8,
+    "clear_radius_m_client": 114.07,
+    "kept_props_in_clear_radius": [
+      [
+        -36,
+        -146
+      ],
+      [
+        -46,
+        -126
+      ],
+      [
+        -66,
+        -126
+      ],
+      [
+        -76,
+        -206
+      ],
+      [
+        -6,
+        -156
+      ],
+      [
+        -6,
+        -126
+      ],
+      [
+        -16,
+        -106
+      ],
+      [
+        -16,
+        -236
+      ],
+      [
+        -16,
+        -226
+      ],
+      [
+        24,
+        -226
+      ],
+      [
+        24,
+        -106
+      ],
+      [
+        14,
+        -96
+      ],
+      [
+        34,
+        -186
+      ],
+      [
+        34,
+        -166
+      ],
+      [
+        -22,
+        -224
+      ],
+      [
+        -22,
+        -196
+      ],
+      [
+        -22,
+        -168
+      ],
+      [
+        -22,
+        -140
+      ],
+      [
+        -22,
+        -112
+      ],
+      [
+        -22,
+        -84
+      ],
+      [
+        40.2,
+        -150.2
+      ],
+      [
+        40.2,
+        -100.2
+      ]
+    ],
+    "anchor_height_m": 7.528734
+  }
+}

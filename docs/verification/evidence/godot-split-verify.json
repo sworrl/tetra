@@ -1,0 +1,872 @@
+{
+  "started_at": "2026-12-17T16:25:36+00:00",
+  "duration_s": 2.24,
+  "url": "http://127.0.0.1:18333",
+  "ws_url": "ws://127.0.0.1:18333/ws",
+  "chunk_radius": 5,
+  "result": "pass",
+  "passed": 106,
+  "failed": 0,
+  "warnings": [],
+  "checks": [
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /health: HTTP 200, JSON",
+      "ok": true,
+      "detail": "status=200, content-type=application/json"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /health: status=ok with seed, season, day, online_players, vilhaelmite fields",
+      "ok": true,
+      "detail": "seed=4207374 season=Bloom day=1 online_players=0"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/bootstrap: HTTP 200, JSON, Cache-Control: no-store, nosniff",
+      "ok": true,
+      "detail": "status=200, content-type=application/json, cache-control=no-store, x-content-type-options=nosniff"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/bootstrap: has all documented top-level fields",
+      "ok": true,
+      "detail": "keys=['chunk_size', 'chunk_world_size', 'faces', 'protocol_version', 'spawn_points', 'tick_hz', 'tile_size', 'world_seed']"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/bootstrap: protocol_version=1, tick_hz=10, chunk_size=16, tile_size=2.0, chunk_world_size=32.0",
+      "ok": true,
+      "detail": "protocol_version=1 tick_hz=10 chunk_size=16 tile_size=2.0 chunk_world_size=32.0"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/bootstrap: chunk_world_size == chunk_size * tile_size",
+      "ok": true,
+      "detail": "16 * 2.0 = 32.0"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/bootstrap: world_seed is a positive integer and matches /health",
+      "ok": true,
+      "detail": "bootstrap.world_seed=4207374 health.seed=4207374"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/bootstrap: faces is the canonical four-face list",
+      "ok": true,
+      "detail": "faces=['Innangaard', 'Chasma', 'Perata', 'Neder']"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/bootstrap: spawn_points has the four documented region keys",
+      "ok": true,
+      "detail": "keys=['ChasmaFrontier', 'LowerThird', 'MolstadtOutskirts', 'RailCorridor']"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/bootstrap: spawn_points match the documented face/x/z anchors with finite y",
+      "ok": true,
+      "detail": "4 anchors verified"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/0/-4: HTTP 200, JSON, Cache-Control: no-store, nosniff",
+      "ok": true,
+      "detail": "status=200, content-type=application/json, cache-control=no-store, x-content-type-options=nosniff"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/0/-4: protocol_version=1 and seed matches bootstrap.world_seed",
+      "ok": true,
+      "detail": "protocol_version=1 seed=4207374 (bootstrap 4207374)"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/0/-4: terrain.coord and delta.coord match the requested chunk",
+      "ok": true,
+      "detail": "terrain.coord={'face': 'Innangaard', 'cx': 0, 'cy': -4} delta.coord={'face': 'Innangaard', 'cx': 0, 'cy': -4}"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/0/-4: terrain grid = (chunk_size+1)^2 finite heights + chunk_size^2 valid ground kinds + valid props",
+      "ok": true,
+      "detail": "heights=289 range=[8.34, 10.62] ground=256 kinds=['SlumMud'] props=7"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/0/-4: delta has version and the four edit arrays",
+      "ok": true,
+      "detail": "version=0 edits=0 height_deltas=0 voxel_ops=0 removed_pieces=0"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/-2/-5: HTTP 200, JSON, Cache-Control: no-store, nosniff",
+      "ok": true,
+      "detail": "status=200, content-type=application/json, cache-control=no-store, x-content-type-options=nosniff"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/-2/-5: protocol_version=1 and seed matches bootstrap.world_seed",
+      "ok": true,
+      "detail": "protocol_version=1 seed=4207374 (bootstrap 4207374)"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/-2/-5: terrain.coord and delta.coord match the requested chunk",
+      "ok": true,
+      "detail": "terrain.coord={'face': 'Innangaard', 'cx': -2, 'cy': -5} delta.coord={'face': 'Innangaard', 'cx': -2, 'cy': -5}"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/-2/-5: terrain grid = (chunk_size+1)^2 finite heights + chunk_size^2 valid ground kinds + valid props",
+      "ok": true,
+      "detail": "heights=289 range=[1.27, 8.05] ground=256 kinds=['SlumMud'] props=5"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/-2/-5: delta has version and the four edit arrays",
+      "ok": true,
+      "detail": "version=0 edits=0 height_deltas=0 voxel_ops=0 removed_pieces=0"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/-2/2: HTTP 200, JSON, Cache-Control: no-store, nosniff",
+      "ok": true,
+      "detail": "status=200, content-type=application/json, cache-control=no-store, x-content-type-options=nosniff"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/-2/2: protocol_version=1 and seed matches bootstrap.world_seed",
+      "ok": true,
+      "detail": "protocol_version=1 seed=4207374 (bootstrap 4207374)"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/-2/2: terrain.coord and delta.coord match the requested chunk",
+      "ok": true,
+      "detail": "terrain.coord={'face': 'Innangaard', 'cx': -2, 'cy': 2} delta.coord={'face': 'Innangaard', 'cx': -2, 'cy': 2}"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/-2/2: terrain grid = (chunk_size+1)^2 finite heights + chunk_size^2 valid ground kinds + valid props",
+      "ok": true,
+      "detail": "heights=289 range=[1.98, 5.99] ground=256 kinds=['Cobble', 'DryRoad'] props=4"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/-2/2: delta has version and the four edit arrays",
+      "ok": true,
+      "detail": "version=0 edits=0 height_deltas=0 voxel_ops=0 removed_pieces=0"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/0/0: HTTP 200, JSON, Cache-Control: no-store, nosniff",
+      "ok": true,
+      "detail": "status=200, content-type=application/json, cache-control=no-store, x-content-type-options=nosniff"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/0/0: protocol_version=1 and seed matches bootstrap.world_seed",
+      "ok": true,
+      "detail": "protocol_version=1 seed=4207374 (bootstrap 4207374)"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/0/0: terrain.coord and delta.coord match the requested chunk",
+      "ok": true,
+      "detail": "terrain.coord={'face': 'Innangaard', 'cx': 0, 'cy': 0} delta.coord={'face': 'Innangaard', 'cx': 0, 'cy': 0}"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/0/0: terrain grid = (chunk_size+1)^2 finite heights + chunk_size^2 valid ground kinds + valid props",
+      "ok": true,
+      "detail": "heights=289 range=[2.43, 7.99] ground=256 kinds=['Cobble', 'DryRoad'] props=6"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/0/0: delta has version and the four edit arrays",
+      "ok": true,
+      "detail": "version=0 edits=0 height_deltas=0 voxel_ops=0 removed_pieces=0"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/1/-4: HTTP 200, JSON, Cache-Control: no-store, nosniff",
+      "ok": true,
+      "detail": "status=200, content-type=application/json, cache-control=no-store, x-content-type-options=nosniff"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/1/-4: protocol_version=1 and seed matches bootstrap.world_seed",
+      "ok": true,
+      "detail": "protocol_version=1 seed=4207374 (bootstrap 4207374)"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/1/-4: terrain.coord and delta.coord match the requested chunk",
+      "ok": true,
+      "detail": "terrain.coord={'face': 'Innangaard', 'cx': 1, 'cy': -4} delta.coord={'face': 'Innangaard', 'cx': 1, 'cy': -4}"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/1/-4: terrain grid = (chunk_size+1)^2 finite heights + chunk_size^2 valid ground kinds + valid props",
+      "ok": true,
+      "detail": "heights=289 range=[2.85, 10.49] ground=256 kinds=['GrassValley', 'RailBed', 'SlumMud'] props=12"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/1/-4: delta has version and the four edit arrays",
+      "ok": true,
+      "detail": "version=0 edits=0 height_deltas=0 voxel_ops=0 removed_pieces=0"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/0/-3: HTTP 200, JSON, Cache-Control: no-store, nosniff",
+      "ok": true,
+      "detail": "status=200, content-type=application/json, cache-control=no-store, x-content-type-options=nosniff"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/0/-3: protocol_version=1 and seed matches bootstrap.world_seed",
+      "ok": true,
+      "detail": "protocol_version=1 seed=4207374 (bootstrap 4207374)"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/0/-3: terrain.coord and delta.coord match the requested chunk",
+      "ok": true,
+      "detail": "terrain.coord={'face': 'Innangaard', 'cx': 0, 'cy': -3} delta.coord={'face': 'Innangaard', 'cx': 0, 'cy': -3}"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/0/-3: terrain grid = (chunk_size+1)^2 finite heights + chunk_size^2 valid ground kinds + valid props",
+      "ok": true,
+      "detail": "heights=289 range=[7.82, 9.93] ground=256 kinds=['SlumMud'] props=5"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Innangaard/0/-3: delta has version and the four edit arrays",
+      "ok": true,
+      "detail": "version=0 edits=0 height_deltas=0 voxel_ops=0 removed_pieces=0"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Chasma/10/-2: HTTP 200, JSON, Cache-Control: no-store, nosniff",
+      "ok": true,
+      "detail": "status=200, content-type=application/json, cache-control=no-store, x-content-type-options=nosniff"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Chasma/10/-2: protocol_version=1 and seed matches bootstrap.world_seed",
+      "ok": true,
+      "detail": "protocol_version=1 seed=4207374 (bootstrap 4207374)"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Chasma/10/-2: terrain.coord and delta.coord match the requested chunk",
+      "ok": true,
+      "detail": "terrain.coord={'face': 'Chasma', 'cx': 10, 'cy': -2} delta.coord={'face': 'Chasma', 'cx': 10, 'cy': -2}"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Chasma/10/-2: terrain grid = (chunk_size+1)^2 finite heights + chunk_size^2 valid ground kinds + valid props",
+      "ok": true,
+      "detail": "heights=289 range=[13.31, 62.13] ground=256 kinds=['MountainRock', 'RailBed'] props=10"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Chasma/10/-2: delta has version and the four edit arrays",
+      "ok": true,
+      "detail": "version=0 edits=0 height_deltas=0 voxel_ops=0 removed_pieces=0"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Chasma/-3/-2: HTTP 200, JSON, Cache-Control: no-store, nosniff",
+      "ok": true,
+      "detail": "status=200, content-type=application/json, cache-control=no-store, x-content-type-options=nosniff"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Chasma/-3/-2: protocol_version=1 and seed matches bootstrap.world_seed",
+      "ok": true,
+      "detail": "protocol_version=1 seed=4207374 (bootstrap 4207374)"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Chasma/-3/-2: terrain.coord and delta.coord match the requested chunk",
+      "ok": true,
+      "detail": "terrain.coord={'face': 'Chasma', 'cx': -3, 'cy': -2} delta.coord={'face': 'Chasma', 'cx': -3, 'cy': -2}"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Chasma/-3/-2: terrain grid = (chunk_size+1)^2 finite heights + chunk_size^2 valid ground kinds + valid props",
+      "ok": true,
+      "detail": "heights=289 range=[33.48, 54.64] ground=256 kinds=['ChasmaShale', 'MountainRock'] props=2"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Chasma/-3/-2: delta has version and the four edit arrays",
+      "ok": true,
+      "detail": "version=0 edits=0 height_deltas=0 voxel_ops=0 removed_pieces=0"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Perata/0/0: HTTP 200, JSON, Cache-Control: no-store, nosniff",
+      "ok": true,
+      "detail": "status=200, content-type=application/json, cache-control=no-store, x-content-type-options=nosniff"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Perata/0/0: protocol_version=1 and seed matches bootstrap.world_seed",
+      "ok": true,
+      "detail": "protocol_version=1 seed=4207374 (bootstrap 4207374)"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Perata/0/0: terrain.coord and delta.coord match the requested chunk",
+      "ok": true,
+      "detail": "terrain.coord={'face': 'Perata', 'cx': 0, 'cy': 0} delta.coord={'face': 'Perata', 'cx': 0, 'cy': 0}"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Perata/0/0: terrain grid = (chunk_size+1)^2 finite heights + chunk_size^2 valid ground kinds + valid props",
+      "ok": true,
+      "detail": "heights=289 range=[93.15, 97.00] ground=256 kinds=['MountainRock'] props=2"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Perata/0/0: delta has version and the four edit arrays",
+      "ok": true,
+      "detail": "version=0 edits=0 height_deltas=0 voxel_ops=0 removed_pieces=0"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Neder/0/0: HTTP 200, JSON, Cache-Control: no-store, nosniff",
+      "ok": true,
+      "detail": "status=200, content-type=application/json, cache-control=no-store, x-content-type-options=nosniff"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Neder/0/0: protocol_version=1 and seed matches bootstrap.world_seed",
+      "ok": true,
+      "detail": "protocol_version=1 seed=4207374 (bootstrap 4207374)"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Neder/0/0: terrain.coord and delta.coord match the requested chunk",
+      "ok": true,
+      "detail": "terrain.coord={'face': 'Neder', 'cx': 0, 'cy': 0} delta.coord={'face': 'Neder', 'cx': 0, 'cy': 0}"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Neder/0/0: terrain grid = (chunk_size+1)^2 finite heights + chunk_size^2 valid ground kinds + valid props",
+      "ok": true,
+      "detail": "heights=289 range=[-14.35, -11.11] ground=256 kinds=['ChasmaShale'] props=2"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET /api/godot/chunks/Neder/0/0: delta has version and the four edit arrays",
+      "ok": true,
+      "detail": "version=0 edits=0 height_deltas=0 voxel_ops=0 removed_pieces=0"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "GET chunk again (determinism): HTTP 200, JSON, Cache-Control: no-store, nosniff",
+      "ok": true,
+      "detail": "status=200, content-type=application/json, cache-control=no-store, x-content-type-options=nosniff"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "chunk payload is deterministic: repeat GET Innangaard/0/-4 returns identical terrain and delta",
+      "ok": true,
+      "detail": "terrain_equal=True delta_equal=True"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "terrain seams match: Innangaard 0/-4 east edge == 1/-4 west edge (17 vertices)",
+      "ok": true,
+      "detail": "max_abs_diff=0 m"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "terrain seams match: Innangaard 0/-4 north edge == 0/-3 south edge (17 vertices)",
+      "ok": true,
+      "detail": "max_abs_diff=0 m"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "bootstrap spawn y values equal the chunk heightfield vertex at each anchor (4/4)",
+      "ok": true,
+      "detail": "max_abs_diff=0 m; LowerThird=0, MolstadtOutskirts=0, RailCorridor=0, ChasmaFrontier=0"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "invalid request /api/godot/chunks/Atlantis/0/0: HTTP 400 JSON {'error': ...} with gateway headers",
+      "ok": true,
+      "detail": "status=400 body={'error': 'unknown face \"Atlantis\"; expected one of Innangaard, Chasma, Perata, Neder'}"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "invalid request /api/godot/chunks/innangaard/0/0: HTTP 400 JSON {'error': ...} with gateway headers",
+      "ok": true,
+      "detail": "status=400 body={'error': 'unknown face \"innangaard\"; expected one of Innangaard, Chasma, Perata, Neder'}"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "invalid request /api/godot/chunks/INNANGAARD/0/0: HTTP 400 JSON {'error': ...} with gateway headers",
+      "ok": true,
+      "detail": "status=400 body={'error': 'unknown face \"INNANGAARD\"; expected one of Innangaard, Chasma, Perata, Neder'}"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "invalid request /api/godot/chunks/Innangaard/abc/0: HTTP 400 JSON {'error': ...} with gateway headers",
+      "ok": true,
+      "detail": "status=400 body={'error': 'invalid chunk x \"abc\"; expected a 32-bit signed integer'}"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "invalid request /api/godot/chunks/Innangaard/0/1.5: HTTP 400 JSON {'error': ...} with gateway headers",
+      "ok": true,
+      "detail": "status=400 body={'error': 'invalid chunk y \"1.5\"; expected a 32-bit signed integer'}"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "invalid request /api/godot/chunks/Innangaard/999999999999/0: HTTP 400 JSON {'error': ...} with gateway headers",
+      "ok": true,
+      "detail": "status=400 body={'error': 'invalid chunk x \"999999999999\"; expected a 32-bit signed integer'}"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "invalid request /api/godot/chunks/Innangaard/0/-999999999999: HTTP 400 JSON {'error': ...} with gateway headers",
+      "ok": true,
+      "detail": "status=400 body={'error': 'invalid chunk y \"-999999999999\"; expected a 32-bit signed integer'}"
+    },
+    {
+      "section": "HTTP contract (/health, /api/godot/bootstrap, /api/godot/chunks)",
+      "name": "valid chunk request still succeeds after the invalid-request cases",
+      "ok": true,
+      "detail": "GET /api/godot/chunks/Perata/0/0 -> HTTP 200"
+    },
+    {
+      "section": "WebSocket contract (real Join / Welcome / SystemLog / WorldTick / Move)",
+      "name": "WS A (QaV-b68a80-A): Join accepted; Welcome carries seed=4207374, character, clock, weather and NPCs",
+      "ok": true,
+      "detail": "id=50ba2753-2738-4245-a538-a8a080358038 pos={'face': 'Innangaard', 'x': -55.0, 'y': 6.786487, 'z': -124.65} npcs=20 seed=4207374"
+    },
+    {
+      "section": "WebSocket contract (real Join / Welcome / SystemLog / WorldTick / Move)",
+      "name": "WS A: SystemLog announces the join",
+      "ok": true,
+      "detail": "message='QaV-b68a80-A (of Milena) entered the shard.'"
+    },
+    {
+      "section": "WebSocket contract (real Join / Welcome / SystemLog / WorldTick / Move)",
+      "name": "WS A: WorldTick lists A with its Welcome position and player id",
+      "ok": true,
+      "detail": "players=1 npcs=20 pos={'face': 'Innangaard', 'x': -55.0, 'y': 6.786487, 'z': -124.65} (ok)"
+    },
+    {
+      "section": "WebSocket contract (real Join / Welcome / SystemLog / WorldTick / Move)",
+      "name": "WS B (QaV-b68a80-B): Join accepted with its own character id",
+      "ok": true,
+      "detail": "id=4662a0b4-78b3-4259-8138-4e8947efd2b9 pos={'face': 'Innangaard', 'x': -65.0, 'y': 4.7410135, 'z': -144.65}"
+    },
+    {
+      "section": "WebSocket contract (real Join / Welcome / SystemLog / WorldTick / Move)",
+      "name": "WS A: sees B join via WorldTick.players and SystemLog",
+      "ok": true,
+      "detail": "B in A's tick: id=4662a0b4-78b3-4259-8138-4e8947efd2b9 pos={'face': 'Innangaard', 'x': -65.0, 'y': 4.7410135, 'z': -144.65} (ok)"
+    },
+    {
+      "section": "WebSocket contract (real Join / Welcome / SystemLog / WorldTick / Move)",
+      "name": "WS B: sees A in WorldTick.players at A's Welcome position (players see each other)",
+      "ok": true,
+      "detail": "A in B's tick: id=50ba2753-2738-4245-a538-a8a080358038 pos={'face': 'Innangaard', 'x': -55.0, 'y': 6.786487, 'z': -124.65} (ok)"
+    },
+    {
+      "section": "WebSocket contract (real Join / Welcome / SystemLog / WorldTick / Move)",
+      "name": "WS B: receives the SystemLog announcing its own join",
+      "ok": true,
+      "detail": "log contains QaV-b68a80-B 'entered the shard'"
+    },
+    {
+      "section": "WebSocket contract (real Join / Welcome / SystemLog / WorldTick / Move)",
+      "name": "/health online_players reflects the two connected WS clients (>= 2)",
+      "ok": true,
+      "detail": "online_players=2"
+    },
+    {
+      "section": "WebSocket contract (real Join / Welcome / SystemLog / WorldTick / Move)",
+      "name": "A's Move is reflected in a later WorldTick on A (position + yaw)",
+      "ok": true,
+      "detail": "sent pos={'face': 'Innangaard', 'x': -48.5, 'y': 6.786487, 'z': -128.9} yaw=1.25; tick pos={'face': 'Innangaard', 'x': -48.5, 'y': 6.786487, 'z': -128.9} yaw=1.25; latency=78 ms"
+    },
+    {
+      "section": "WebSocket contract (real Join / Welcome / SystemLog / WorldTick / Move)",
+      "name": "A's Move is broadcast to B: B's later tick shows A at the new position + yaw",
+      "ok": true,
+      "detail": "tick arrived after 188 ms"
+    },
+    {
+      "section": "WebSocket contract (real Join / Welcome / SystemLog / WorldTick / Move)",
+      "name": "B's Move is reflected in a later WorldTick on B (position + yaw)",
+      "ok": true,
+      "detail": "sent pos={'face': 'Innangaard', 'x': -70.25, 'y': 4.7410135, 'z': -141.15} yaw=1.111; tick pos={'face': 'Innangaard', 'x': -70.25, 'y': 4.7410135, 'z': -141.15} yaw=1.111; latency=109 ms"
+    },
+    {
+      "section": "WebSocket contract (real Join / Welcome / SystemLog / WorldTick / Move)",
+      "name": "B's Move is broadcast to A: A's later tick shows B at the new position + yaw",
+      "ok": true,
+      "detail": "tick arrived after 203 ms"
+    },
+    {
+      "section": "WebSocket contract (real Join / Welcome / SystemLog / WorldTick / Move)",
+      "name": "WorldTick cadence is live and consistent with the 10 Hz contract (>= 5 ticks, 2-25 Hz observed)",
+      "ok": true,
+      "detail": "18 ticks observed over 1.61 s = 10.57 Hz (server advertises tick_hz=10)"
+    },
+    {
+      "section": "WebSocket contract (real Join / Welcome / SystemLog / WorldTick / Move)",
+      "name": "no Error frames received; required tags Welcome, WorldTick, SystemLog all observed",
+      "ok": true,
+      "detail": "tags=['CharacterSync', 'SystemLog', 'Welcome', 'WorldTick']"
+    },
+    {
+      "section": "WebSocket contract (real Join / Welcome / SystemLog / WorldTick / Move)",
+      "name": "/health online_players returns to 0 after both WS clients disconnect",
+      "ok": true,
+      "detail": "online_players=0"
+    },
+    {
+      "section": "Artifact checks (RecloySo manifest / layout / GLB files / screenshots)",
+      "name": "RecloySo manifest.json exists",
+      "ok": true,
+      "detail": "E:\\Dev\\GitHub\\Tetra\\godot\\assets\\models\\buildings\\recloyso\\manifest.json"
+    },
+    {
+      "section": "Artifact checks (RecloySo manifest / layout / GLB files / screenshots)",
+      "name": "manifest has an assets array",
+      "ok": true,
+      "detail": "type=list count=17"
+    },
+    {
+      "section": "Artifact checks (RecloySo manifest / layout / GLB files / screenshots)",
+      "name": "manifest ids are unique non-empty strings",
+      "ok": true,
+      "detail": "17 ids, 17 unique"
+    },
+    {
+      "section": "Artifact checks (RecloySo manifest / layout / GLB files / screenshots)",
+      "name": "manifest asset_count = 17, triangle_total = 170803 = sum(assets.triangles)",
+      "ok": true,
+      "detail": "assets=17 asset_count=17 triangle_total=170803 sum=170803"
+    },
+    {
+      "section": "Artifact checks (RecloySo manifest / layout / GLB files / screenshots)",
+      "name": "every manifest asset has valid metadata, a referenced GLB, matching bytes/SHA-256, and a valid glTF 2.0 header (no embedded textures)",
+      "ok": true,
+      "detail": "17 GLBs verified"
+    },
+    {
+      "section": "Artifact checks (RecloySo manifest / layout / GLB files / screenshots)",
+      "name": "GLB files on disk match the manifest exactly (17 .glb files, no extras/missing)",
+      "ok": true,
+      "detail": "on_disk=17 manifest=17 missing=[] extra=[]"
+    },
+    {
+      "section": "Artifact checks (RecloySo manifest / layout / GLB files / screenshots)",
+      "name": "RecloySo layout file exists",
+      "ok": true,
+      "detail": "E:\\Dev\\GitHub\\Tetra\\godot\\assets\\models\\buildings\\recloyso\\layouts\\quarter.json"
+    },
+    {
+      "section": "Artifact checks (RecloySo manifest / layout / GLB files / screenshots)",
+      "name": "layout has anchor {face,x,z}, placements array, and view.recommended_spawn_yaw_deg",
+      "ok": true,
+      "detail": "anchor={'face': 'Innangaard', 'x': -40.0, 'z': -140.0} placements=16 yaw=-110.0"
+    },
+    {
+      "section": "Artifact checks (RecloySo manifest / layout / GLB files / screenshots)",
+      "name": "layout has 16 placements",
+      "ok": true,
+      "detail": "placements=16"
+    },
+    {
+      "section": "Artifact checks (RecloySo manifest / layout / GLB files / screenshots)",
+      "name": "every placement references a manifest asset with valid x/z/yaw_deg/scale=1.0 and face",
+      "ok": true,
+      "detail": "16 placements valid"
+    },
+    {
+      "section": "Artifact checks (RecloySo manifest / layout / GLB files / screenshots)",
+      "name": "no duplicate placements; every asset is placed or explicitly catalog-only (kuppel-dome)",
+      "ok": true,
+      "detail": "placed=16 not_placed=['kuppel-dome'] unaccounted=[]"
+    },
+    {
+      "section": "Artifact checks (RecloySo manifest / layout / GLB files / screenshots)",
+      "name": "all placements lie within the streamed terrain radius around the anchor (5 chunks x 32 m = 160 m)",
+      "ok": true,
+      "detail": "max_distance_from_anchor=107.07 m (limit 160 m)"
+    },
+    {
+      "section": "Artifact checks (RecloySo manifest / layout / GLB files / screenshots)",
+      "name": "all placements lie within the streamed chunk radius of the rolled Welcome spawn A (-5..+5 chunks = 160 m)",
+      "ok": true,
+      "detail": "rolled_spawn=(-55.00,-124.65) max_distance=112.66 m (limit 160 m)"
+    },
+    {
+      "section": "Artifact checks (RecloySo manifest / layout / GLB files / screenshots)",
+      "name": "layout reference terrain_y values match live gateway heights at all placements (seed 4207374, bilinear sample, tolerance 0.05 m)",
+      "ok": true,
+      "detail": "max_abs_diff=0.0048 m across 16 placements"
+    },
+    {
+      "section": "Artifact checks (RecloySo manifest / layout / GLB files / screenshots)",
+      "name": "layout terrain.anchor_height_m equals bootstrap LowerThird spawn y",
+      "ok": true,
+      "detail": "layout=7.528734 bootstrap=7.528734"
+    },
+    {
+      "section": "Artifact checks (RecloySo manifest / layout / GLB files / screenshots)",
+      "name": "screenshot godot-client-landing.png: 1600x900-class PNG with non-black, varied content",
+      "ok": true,
+      "detail": "1600x900, 1155 KiB, mean_luma=26.33, std_luma=34.53, distinct_colors=4280"
+    },
+    {
+      "section": "Artifact checks (RecloySo manifest / layout / GLB files / screenshots)",
+      "name": "screenshot godot-client-quarter.png: 1600x900-class PNG with non-black, varied content",
+      "ok": true,
+      "detail": "1600x900, 859 KiB, mean_luma=91.57, std_luma=49.27, distinct_colors=5710"
+    },
+    {
+      "section": "Artifact checks (RecloySo manifest / layout / GLB files / screenshots)",
+      "name": "at least one godot-client*.png QA screenshot exists in E:\\Dev\\GitHub\\Tetra\\docs\\images",
+      "ok": true,
+      "detail": "2 file(s)"
+    }
+  ],
+  "evidence": {
+    "health_initial": {
+      "status": "ok",
+      "seed": 4207374,
+      "season": "Bloom",
+      "day": 1,
+      "online_players": 0,
+      "global_vilhaelmite_pct": 18.5
+    },
+    "bootstrap_seed": 4207374,
+    "chunks": [
+      {
+        "face": "Innangaard",
+        "cx": 0,
+        "cy": -4,
+        "height_min": 8.3376,
+        "height_max": 10.6226,
+        "ground_kinds": [
+          "SlumMud"
+        ],
+        "props": 7
+      },
+      {
+        "face": "Innangaard",
+        "cx": -2,
+        "cy": -5,
+        "height_min": 1.2742,
+        "height_max": 8.0455,
+        "ground_kinds": [
+          "SlumMud"
+        ],
+        "props": 5
+      },
+      {
+        "face": "Innangaard",
+        "cx": -2,
+        "cy": 2,
+        "height_min": 1.9832,
+        "height_max": 5.9859,
+        "ground_kinds": [
+          "Cobble",
+          "DryRoad"
+        ],
+        "props": 4
+      },
+      {
+        "face": "Innangaard",
+        "cx": 0,
+        "cy": 0,
+        "height_min": 2.4305,
+        "height_max": 7.9938,
+        "ground_kinds": [
+          "Cobble",
+          "DryRoad"
+        ],
+        "props": 6
+      },
+      {
+        "face": "Innangaard",
+        "cx": 1,
+        "cy": -4,
+        "height_min": 2.8508,
+        "height_max": 10.491,
+        "ground_kinds": [
+          "GrassValley",
+          "RailBed",
+          "SlumMud"
+        ],
+        "props": 12
+      },
+      {
+        "face": "Innangaard",
+        "cx": 0,
+        "cy": -3,
+        "height_min": 7.8231,
+        "height_max": 9.9342,
+        "ground_kinds": [
+          "SlumMud"
+        ],
+        "props": 5
+      },
+      {
+        "face": "Chasma",
+        "cx": 10,
+        "cy": -2,
+        "height_min": 13.3077,
+        "height_max": 62.1279,
+        "ground_kinds": [
+          "MountainRock",
+          "RailBed"
+        ],
+        "props": 10
+      },
+      {
+        "face": "Chasma",
+        "cx": -3,
+        "cy": -2,
+        "height_min": 33.4786,
+        "height_max": 54.6429,
+        "ground_kinds": [
+          "ChasmaShale",
+          "MountainRock"
+        ],
+        "props": 2
+      },
+      {
+        "face": "Perata",
+        "cx": 0,
+        "cy": 0,
+        "height_min": 93.1502,
+        "height_max": 96.9968,
+        "ground_kinds": [
+          "MountainRock"
+        ],
+        "props": 2
+      },
+      {
+        "face": "Neder",
+        "cx": 0,
+        "cy": 0,
+        "height_min": -14.3513,
+        "height_max": -11.1112,
+        "ground_kinds": [
+          "ChasmaShale"
+        ],
+        "props": 2
+      }
+    ],
+    "spawn_height_diffs": [
+      [
+        "LowerThird",
+        0.0
+      ],
+      [
+        "MolstadtOutskirts",
+        0.0
+      ],
+      [
+        "RailCorridor",
+        0.0
+      ],
+      [
+        "ChasmaFrontier",
+        0.0
+      ]
+    ],
+    "ws": {
+      "handles": [
+        "QaV-b68a80-A",
+        "QaV-b68a80-B"
+      ],
+      "ids": [
+        "50ba2753-2738-4245-a538-a8a080358038",
+        "4662a0b4-78b3-4259-8138-4e8947efd2b9"
+      ],
+      "welcome_a_pos": {
+        "face": "Innangaard",
+        "x": -55.0,
+        "y": 6.786487,
+        "z": -124.65
+      },
+      "welcome_b_pos": {
+        "face": "Innangaard",
+        "x": -65.0,
+        "y": 4.7410135,
+        "z": -144.65
+      },
+      "move_a": {
+        "pos": {
+          "face": "Innangaard",
+          "x": -48.5,
+          "y": 6.786487,
+          "z": -128.9
+        },
+        "yaw": 1.25
+      },
+      "move_b": {
+        "pos": {
+          "face": "Innangaard",
+          "x": -70.25,
+          "y": 4.7410135,
+          "z": -141.15
+        },
+        "yaw": 1.111
+      },
+      "latency_ms": [
+        78.0,
+        109.0
+      ],
+      "tick_count": 18,
+      "observed_hz": 10.57,
+      "tags": [
+        "CharacterSync",
+        "SystemLog",
+        "Welcome",
+        "WorldTick"
+      ]
+    },
+    "screenshots": [
+      {
+        "path": "docs\\images\\godot-client-landing.png",
+        "bytes": 1183177,
+        "png": true,
+        "width": 1600,
+        "height": 900,
+        "mode": "RGB",
+        "mean_luma": 26.33,
+        "std_luma": 34.53,
+        "distinct_colors_160x90": 4280
+      },
+      {
+        "path": "docs\\images\\godot-client-quarter.png",
+        "bytes": 879846,
+        "png": true,
+        "width": 1600,
+        "height": 900,
+        "mode": "RGB",
+        "mean_luma": 91.57,
+        "std_luma": 49.27,
+        "distinct_colors_160x90": 5710
+      }
+    ]
+  }
+}
