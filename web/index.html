@@ -15,7 +15,7 @@
   <meta property="og:site_name" content="Tetra" />
   <meta property="og:url" content="https://tetra.falcontechnix.com/" />
   <meta property="og:title" content="Tetra | Shard Observatory — Live Rust &rarr; Godot Era" />
-  <meta property="og:description" content="Four faces. Cold gravity. One living shard. Gravity-driven hydrology, a continuous VEGAB railway, the RecloySo Quarter and enterable Walk-In buildings, with honest engineering notes." />
+  <meta property="og:description" content="Four faces. Cold gravity. One living shard. Gravity-driven hydrology, a continuous VEGAB railway, the RecloySo Quarter and enterable Walk-In buildings, with dev notes and QA." />
   <meta property="og:image" content="https://tetra.falcontechnix.com/assets/og-card.jpg" />
   <meta property="og:image:secure_url" content="https://tetra.falcontechnix.com/assets/og-card.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
@@ -72,9 +72,8 @@
             <p class="hero-lede">Four faces. Cold gravity. One living shard.</p>
             <p class="hero-desc">
               A Rust-authoritative survival and industrial simulation set on Jeffiot's Tetrahedron.
-              The new Godot 4.8 slice now adds <strong>gravity-driven water</strong>, a <strong>continuous VEGAB railway</strong>
-              and an enterable <strong>Walk-In Row</strong> beside the <strong>RecloySo Quarter</strong> at the Lower Third,
-              while the legacy Bevy client keeps the full feature set alive.
+              The Godot 4.8 slice now has gravity-driven water, a continuous railway with coupled trains and
+              enterable houses around the Lower Third. The legacy Bevy client still has the full feature set.
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="/play/">
@@ -146,8 +145,8 @@
           <span class="era-v">/api/godot/* &middot; protocol v1</span>
         </div>
         <div class="era-item" role="listitem">
-          <span class="era-k">World rework</span>
-          <span class="era-v">Hydrology &middot; rail &middot; walk-ins</span>
+          <span class="era-k">World generation</span>
+          <span class="era-v">Water &middot; rail &middot; walk-ins</span>
         </div>
       </div>
     </section>
@@ -424,11 +423,11 @@
       <header class="section-head">
         <div class="section-head-main">
           <p class="eyebrow">World generation &middot; 17 December 2026</p>
-          <h2 id="world-rework-title">The world, rewritten.</h2>
+          <h2 id="world-rework-title">Water, rail and walk-in buildings</h2>
         </div>
         <p class="section-desc">
-          Water follows gravity downhill, the VEGAB mainline is one continuous track with coupled trains, and
-          four houses on the Lower Third are now genuinely walk-in &mdash; doors, interiors and all.
+          Water now routes downhill from the tetra gravity field, the VEGAB mainline is one continuous track
+          with coupled trains, and four houses west of the Lower Third spawn have working doors and furnished interiors.
         </p>
       </header>
 
@@ -438,8 +437,8 @@
                alt="Godot 4.8 client view of the Lower Third Slagwater Run flowing into the basin, with village houses, the quarter and the VEGAB railway beyond." />
           <figcaption>
             <span class="caption-tag">In-client</span>
-            The Lower Third Slagwater Run feeding the basin, with the quarter and VEGAB mainline beyond.
-            QA hotspot <code>(-2, -252)</code>: depth 0.82 m, flow 1.01 m/s.
+            The Lower Third Slagwater Run flowing into the basin, with the village, quarter and VEGAB mainline behind it.
+            Hotspot <code>(-2, -252)</code>: depth 0.82 m, flow 1.01 m/s.
           </figcaption>
           <div class="world-thumbs" aria-label="More world-rework proof screenshots">
             <a href="assets/world-rework-train.png" target="_blank" rel="noopener noreferrer" title="Open full-size VEGAB train screenshot">
@@ -456,11 +455,11 @@
 
         <div class="quarter-body">
           <p class="quarter-intro">
-            A dedicated world-generation pass replaces the old blue-tile water and tile-stepped rail props.
-            <strong>tetra-gravity-head-v1</strong> routes water by effective hydraulic head from the tetrahedral gravity
-            field: all four faces now carry carved river beds, lakes and terminal basins. One analytic mainline carries
-            two coupled freight consists. And a generated <strong>CC0 Walk-In Row</strong> adds working hinged doors,
-            trimesh collision and furnished interiors &mdash; while the RecloySo shells remain a human rework target.
+            The old blue-tile water and stepped tile rail props are gone. <strong>tetra-gravity-head-v1</strong> routes
+            water by effective hydraulic head from the tetrahedral gravity field, with carved river beds, lakes and a
+            terminal basin on each face. One mainline carries two coupled freight trains. Four generated CC0 houses
+            west of spawn have working doors, trimesh collision and furnished interiors. The RecloySo shells are still
+            static exteriors and need a human interiors pass.
           </p>
 
           <dl class="quarter-stats">
@@ -487,10 +486,10 @@
           </dl>
 
           <ul class="quarter-facts">
-            <li><span class="fact-mark" aria-hidden="true"></span><span><strong>Water follows effective head.</strong> 10 m per-face routing atlases feed 2 m carved beds and per-chunk depth/flow/speed fields. Independent QA found 0 head rises across 1,189 flow arrows and 8,249 follow-the-arrow steps. It is a static equilibrium model, not a live CFD/rain sim, and each face is endorheic in v1.</span></li>
-            <li><span class="fact-mark" aria-hidden="true"></span><span><strong>One mainline, not a row of props.</strong> <code>x = 58 + 6 cos(0.004 z)</code>, sampled every 1.9 m with 0.3 m overlaps and tangent yaw. <code>freight-lower-third</code> is a locomotive + 4 wagons about 103 m east of spawn; <code>yard-freight</code> adds a locomotive + 3 wagons. Both trains and track are interim generated meshes and currently static.</span></li>
-            <li><span class="fact-mark" aria-hidden="true"></span><span><strong>Walk in and close the door behind you.</strong> Press <strong>F</strong> at The Copper Kettle tavern, Harbor Row No. 12 tenement, Tinker &amp; Sons Workshop or Willow Cottage. Walls, floors, roofs and furniture use real trimesh collision; the tenement has a second working bedroom door. RecloySo and procedural village houses remain static exteriors, and doors are local-only.</span></li>
-            <li><span class="fact-mark" aria-hidden="true"></span><span><strong>Free CC0 art, honest human queue.</strong> The Walk-In Kit is 29 generated assets (4 buildings + 25 props, 56,026 tris). Generated textures, furniture silhouettes and train meshes are interim; RecloySo interiors, authored rolling stock and deeper hydrology are queued for human rework in <code>docs/FREE-ASSETS.md</code> and <code>docs/WORLD-REWORK.md</code>.</span></li>
+            <li><span class="fact-mark" aria-hidden="true"></span><span><strong>Water:</strong> 10 m per-face routing atlases build 2 m carved beds and per-chunk depth/flow/speed fields. QA checked 1,189 flow arrows and 8,249 follow-the-arrow steps with zero head rises. It is a static equilibrium model, not live CFD or rain, and each face drains to its own terminal basin in v1.</span></li>
+            <li><span class="fact-mark" aria-hidden="true"></span><span><strong>Rail:</strong> <code>x = 58 + 6 cos(0.004 z)</code>, sampled every 1.9 m with 0.3 m overlaps and tangent yaw. <code>freight-lower-third</code> is a locomotive + 4 wagons about 103 m east of spawn; <code>yard-freight</code> is a locomotive + 3 wagons. The track and train meshes are generated in Godot and static for now.</span></li>
+            <li><span class="fact-mark" aria-hidden="true"></span><span><strong>Walk-ins:</strong> press <strong>F</strong> at The Copper Kettle tavern, Harbor Row No. 12 tenement, Tinker &amp; Sons Workshop or Willow Cottage. Walls, floors, roofs and furniture use trimesh collision, and the tenement has a second working door into the bedroom. RecloySo shells and procedural village houses are still static exteriors, and doors are local-only.</span></li>
+            <li><span class="fact-mark" aria-hidden="true"></span><span><strong>Placeholder art:</strong> the Walk-In Kit is 29 generated CC0 assets (4 buildings, 25 props, 56,026 tris). Textures, furniture and train meshes are interim. The human rework list covers RecloySo interiors, authored rolling stock and deeper hydrology in <code>docs/FREE-ASSETS.md</code> and <code>docs/WORLD-REWORK.md</code>.</span></li>
           </ul>
 
           <p class="quarter-credit">
